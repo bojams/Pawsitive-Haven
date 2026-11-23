@@ -8,6 +8,7 @@ use App\Models\AdoptionApplication;
 use App\Models\Animal;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AdoptionService
@@ -20,7 +21,15 @@ class AdoptionService
      */
     public function submit(User $applicant, array $data): AdoptionApplication
     {
-        $animal = Animal::findOrFail($data['animal_id']);
+        $animalId = $data['animal_id'];
+
+        if (! is_string($animalId) || ! Str::isUuid($animalId)) {
+            throw ValidationException::withMessages([
+                'animal' => 'Invalid companion selected.',
+            ]);
+        }
+
+        $animal = Animal::findOrFail($animalId);
 
         if (! $animal->isAvailable()) {
             throw ValidationException::withMessages([

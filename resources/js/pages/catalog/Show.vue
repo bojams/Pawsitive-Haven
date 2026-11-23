@@ -10,7 +10,12 @@ import {
 import { computed, ref } from 'vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
 import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
-import { formatAgeLong, formatDate, genderLabels, sizeLabels } from '@/lib/labels';
+import {
+    formatAgeLong,
+    formatDate,
+    genderLabels,
+    sizeLabels,
+} from '@/lib/labels';
 import { index as catalogIndex } from '@/routes/catalog';
 import { create as applyCreate } from '@/routes/adoptions';
 import type { Animal, AdoptionStatus } from '@/types';
@@ -29,7 +34,12 @@ const props = defineProps<{
 
 const photos = computed(() => props.animal.photos ?? []);
 const activePhoto = ref(0);
-const photoUrl = computed(() => photos.value[activePhoto.value]?.photo_url ?? props.animal.photo_url ?? null);
+const photoUrl = computed(
+    () =>
+        photos.value[activePhoto.value]?.photo_url ??
+        props.animal.photo_url ??
+        null,
+);
 
 const meta = computed(() =>
     [
@@ -82,7 +92,11 @@ const meta = computed(() =>
                         :key="photo.id"
                         type="button"
                         class="h-28 flex-1 overflow-hidden rounded-lg border-2 bg-subtle"
-                        :class="index === activePhoto ? 'border-brand' : 'border-line'"
+                        :class="
+                            index === activePhoto
+                                ? 'border-brand'
+                                : 'border-line'
+                        "
                         @click="activePhoto = index"
                     >
                         <img
@@ -112,29 +126,47 @@ const meta = computed(() =>
                 </div>
 
                 <p class="text-base leading-6 text-heading">
-                    {{ animal.description ?? 'A welcoming companion awaiting a forever home.' }}
+                    {{
+                        animal.description ??
+                        'A welcoming companion awaiting a forever home.'
+                    }}
                 </p>
 
-                <div class="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
+                <div
+                    class="grid gap-4 border-t border-line pt-4 sm:grid-cols-2"
+                >
                     <div class="flex items-start gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-mint-soft">
+                        <span
+                            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-mint-soft"
+                        >
                             <ShieldCheck class="size-5 text-mint-ink" />
                         </span>
                         <div class="flex flex-col">
-                            <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading">
+                            <span
+                                class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading"
+                            >
                                 Vaccination Status
                             </span>
                             <span class="text-sm leading-5 text-body">
-                                {{ animal.health_status ?? (animal.vaccinated ? 'Complete (Up to date)' : 'Pending vaccination') }}
+                                {{
+                                    animal.health_status ??
+                                    (animal.vaccinated
+                                        ? 'Complete (Up to date)'
+                                        : 'Pending vaccination')
+                                }}
                             </span>
                         </div>
                     </div>
                     <div class="flex items-start gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-leaf-soft">
+                        <span
+                            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-leaf-soft"
+                        >
                             <HeartHandshake class="size-5 text-leaf" />
                         </span>
                         <div class="flex flex-col">
-                            <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading">
+                            <span
+                                class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading"
+                            >
                                 Sterilization
                             </span>
                             <span class="text-sm leading-5 text-body">
@@ -149,15 +181,22 @@ const meta = computed(() =>
                         </div>
                     </div>
                     <div class="flex items-start gap-3 sm:col-span-2">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft">
+                        <span
+                            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft"
+                        >
                             <MapPin class="size-5 text-brand" />
                         </span>
                         <div class="flex flex-col">
-                            <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading">
+                            <span
+                                class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading"
+                            >
                                 Shelter Location
                             </span>
                             <span class="text-sm leading-5 text-body">
-                                {{ animal.shelter_location ?? 'Pawsitive Haven South Jakarta Sanctuary' }}
+                                {{
+                                    animal.shelter_location ??
+                                    'Pawsitive Haven South Jakarta Sanctuary'
+                                }}
                             </span>
                         </div>
                     </div>
@@ -172,22 +211,34 @@ const meta = computed(() =>
                         <PawPrint class="size-5" />
                         Apply to Adopt {{ animal.name }}
                     </Link>
-                    <div v-else class="flex flex-col gap-2 rounded-lg bg-subtle p-3">
+                    <div
+                        v-else
+                        class="flex flex-col gap-2 rounded-lg bg-subtle p-3"
+                    >
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-sm text-body">
                                 You already applied for {{ animal.name }}.
                             </span>
-                            <AdoptionStatusBadge :status="userApplication.status" />
+                            <AdoptionStatusBadge
+                                :status="userApplication.status"
+                            />
                         </div>
                         <div
                             v-if="userApplication.status !== 'pending'"
                             class="border-t border-line pt-2"
                         >
-                            <p class="text-xs font-semibold tracking-[0.1px] text-body uppercase">
+                            <p
+                                class="text-xs font-semibold tracking-[0.1px] text-body uppercase"
+                            >
                                 Shelter review
                             </p>
-                            <p class="mt-1 text-sm leading-5 whitespace-pre-line text-heading">
-                                {{ userApplication.review_notes || 'No review notes were provided.' }}
+                            <p
+                                class="mt-1 text-sm leading-5 whitespace-pre-line text-heading"
+                            >
+                                {{
+                                    userApplication.review_notes ||
+                                    'No review notes were provided.'
+                                }}
                             </p>
                             <p class="mt-1 text-xs text-faint">
                                 Reviewed
@@ -199,7 +250,8 @@ const meta = computed(() =>
                         </div>
                     </div>
                     <p class="text-center text-sm leading-5 text-body">
-                        No adoption fee • Includes starter health record &amp; post-adoption support
+                        No adoption fee • Includes starter health record &amp;
+                        post-adoption support
                     </p>
                 </div>
             </section>

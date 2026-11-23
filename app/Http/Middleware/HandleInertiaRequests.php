@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\AdoptionStatus;
+use App\Models\AdoptionApplication;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -44,7 +46,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user,
             ],
             'pendingApplicationsCount' => $user?->isStaff()
-                ? \App\Models\AdoptionApplication::where('status', \App\Enums\AdoptionStatus::Pending)->count()
+                ? AdoptionApplication::where('status', AdoptionStatus::Pending)->count()
                 : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [

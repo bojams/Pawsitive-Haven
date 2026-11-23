@@ -20,8 +20,8 @@ import { index as catalogIndex } from '@/routes/catalog';
                 Temukan Sahabat Baru di Pawsitive Haven
             </h1>
             <p class="mx-auto mt-4 max-w-xl text-muted-foreground">
-                Shelter rescue hewan komunitas. Jelajahi katalog hewan yang
-                siap diadopsi, ajukan adopsi secara online, dan bantu mereka
+                Shelter rescue hewan komunitas. Jelajahi katalog hewan yang siap
+                diadopsi, ajukan adopsi secara online, dan bantu mereka
                 menemukan rumah yang layak.
             </p>
             <div class="mt-8 flex justify-center gap-3">
@@ -36,8 +36,8 @@ import { index as catalogIndex } from '@/routes/catalog';
                 <Search class="mb-3 size-6 text-orange-500" />
                 <h3 class="font-semibold">Katalog Publik</h3>
                 <p class="mt-1 text-sm text-muted-foreground">
-                    Cari hewan berdasarkan spesies, kelamin, ukuran, dan
-                    status tanpa perlu datang ke shelter.
+                    Cari hewan berdasarkan spesies, kelamin, ukuran, dan status
+                    tanpa perlu datang ke shelter.
                 </p>
             </div>
             <div class="rounded-xl border p-6">
@@ -52,8 +52,8 @@ import { index as catalogIndex } from '@/routes/catalog';
                 <ShieldCheck class="mb-3 size-6 text-orange-500" />
                 <h3 class="font-semibold">Rekam Kesehatan</h3>
                 <p class="mt-1 text-sm text-muted-foreground">
-                    Setiap hewan memiliki catatan medis, status vaksinasi,
-                    dan sterilisasi yang terdokumentasi.
+                    Setiap hewan memiliki catatan medis, status vaksinasi, dan
+                    sterilisasi yang terdokumentasi.
                 </p>
             </div>
         </section>

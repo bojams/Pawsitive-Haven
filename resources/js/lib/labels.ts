@@ -49,12 +49,15 @@ export function formatAge(months: number | null): string {
     const years = Math.floor(months / 12);
     const rest = months % 12;
 
-    return rest > 0 ? `${years} yrs ${rest} mos` : `${years} ${years === 1 ? 'yr' : 'yrs'}`;
+    return rest > 0
+        ? `${years} yrs ${rest} mos`
+        : `${years} ${years === 1 ? 'yr' : 'yrs'}`;
 }
 
 export function formatAgeLong(months: number | null): string {
     if (months === null) return 'Age unknown';
-    if (months < 12) return `${months} ${months === 1 ? 'Month' : 'Months'} Old`;
+    if (months < 12)
+        return `${months} ${months === 1 ? 'Month' : 'Months'} Old`;
 
     const years = Math.floor(months / 12);
 

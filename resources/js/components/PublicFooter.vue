@@ -18,7 +18,9 @@ const links = [
 <template>
     <footer class="border-t border-line bg-card">
         <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-6 py-8">
-            <div class="grid gap-8 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
+            <div
+                class="grid gap-8 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.3fr)]"
+            >
                 <div class="flex flex-col gap-3">
                     <div class="flex items-center gap-2.5">
                         <PawLogo :size="32" />
@@ -34,9 +36,9 @@ const links = [
                         </div>
                     </div>
                     <p class="max-w-[448px] text-sm leading-[23px] text-body">
-                        Pawsitive Haven connects rescued dogs and cats with loving forever homes.
-                        Every pet in our care is vet-checked, vaccinated, and socialized before
-                        adoption.
+                        Pawsitive Haven connects rescued dogs and cats with
+                        loving forever homes. Every pet in our care is
+                        vet-checked, vaccinated, and socialized before adoption.
                     </p>
                 </div>
 
@@ -62,17 +64,30 @@ const links = [
                     >
                         Shelter &amp; Pet Care
                     </h3>
-                    <div class="flex items-start gap-2 text-sm leading-5 text-body">
-                        <MapPin class="mt-0.5 size-[18px] shrink-0 text-brand" />
+                    <div
+                        class="flex items-start gap-2 text-sm leading-5 text-body"
+                    >
+                        <MapPin
+                            class="mt-0.5 size-[18px] shrink-0 text-brand"
+                        />
                         <span>Jl. Kemang Selatan No. 48, South Jakarta</span>
                     </div>
-                    <div class="flex items-start gap-2 text-sm leading-5 text-body">
+                    <div
+                        class="flex items-start gap-2 text-sm leading-5 text-body"
+                    >
                         <Clock class="mt-0.5 size-[18px] shrink-0 text-brand" />
                         <span>Tue–Sun, 09:00–17:00 WIB</span>
                     </div>
-                    <div class="flex items-start gap-2 text-sm leading-5 text-body">
-                        <ShieldCheck class="mt-0.5 size-[18px] shrink-0 text-leaf" />
-                        <span>All pets vaccinated, spayed/neutered &amp; microchipped</span>
+                    <div
+                        class="flex items-start gap-2 text-sm leading-5 text-body"
+                    >
+                        <ShieldCheck
+                            class="mt-0.5 size-[18px] shrink-0 text-leaf"
+                        />
+                        <span
+                            >All pets vaccinated, spayed/neutered &amp;
+                            microchipped</span
+                        >
                     </div>
                 </div>
             </div>
@@ -80,8 +95,14 @@ const links = [
             <div
                 class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs leading-[18px] text-body"
             >
-                <span>© 2026 Pawsitive Haven. Ethical rescue &amp; adoption sanctuary.</span>
-                <a href="mailto:hello@pawsitivehaven.org" class="hover:text-brand">
+                <span
+                    >© 2026 Pawsitive Haven. Ethical rescue &amp; adoption
+                    sanctuary.</span
+                >
+                <a
+                    href="mailto:hello@pawsitivehaven.org"
+                    class="hover:text-brand"
+                >
                     hello@pawsitivehaven.org
                 </a>
             </div>

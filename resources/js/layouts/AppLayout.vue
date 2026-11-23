@@ -72,12 +72,14 @@ const nav = computed(() => [
         badge: pendingCount.value,
     },
     ...(user.value.role === 'admin'
-        ? [{
-              label: 'Users',
-              href: adminUsers().url,
-              icon: Users,
-              active: page.component.startsWith('admin/users'),
-          }]
+        ? [
+              {
+                  label: 'Users',
+                  href: adminUsers().url,
+                  icon: Users,
+                  active: page.component.startsWith('admin/users'),
+              },
+          ]
         : []),
 ]);
 
@@ -97,7 +99,10 @@ const itemClass = (active: boolean) =>
             :class="mobileOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div class="flex flex-col gap-6 p-5">
-                <Link :href="adminDashboard().url" class="flex items-center gap-3">
+                <Link
+                    :href="adminDashboard().url"
+                    class="flex items-center gap-3"
+                >
                     <PawLogo :size="40" radius="rounded-lg" />
                     <span class="flex flex-col">
                         <span
@@ -105,11 +110,16 @@ const itemClass = (active: boolean) =>
                         >
                             Pawsitive Haven
                         </span>
-                        <span class="text-sm leading-5 text-body">Shelter Admin</span>
+                        <span class="text-sm leading-5 text-body"
+                            >Shelter Admin</span
+                        >
                     </span>
                 </Link>
 
-                <nav class="flex flex-col gap-1.5" aria-label="Staff navigation">
+                <nav
+                    class="flex flex-col gap-1.5"
+                    aria-label="Staff navigation"
+                >
                     <Link
                         v-for="item in nav"
                         :key="item.label"
@@ -117,7 +127,10 @@ const itemClass = (active: boolean) =>
                         :class="itemClass(item.active)"
                         @click="mobileOpen = false"
                     >
-                        <component :is="item.icon" class="size-[18px] shrink-0" />
+                        <component
+                            :is="item.icon"
+                            class="size-[18px] shrink-0"
+                        />
                         <span>{{ item.label }}</span>
                         <span
                             v-if="item.badge"
@@ -137,18 +150,27 @@ const itemClass = (active: boolean) =>
                         {{ initials(user.name) }}
                     </span>
                     <span class="flex min-w-0 flex-col">
-                        <span class="truncate text-sm leading-5 font-semibold text-heading">
+                        <span
+                            class="truncate text-sm leading-5 font-semibold text-heading"
+                        >
                             {{ user.name }}
                         </span>
                         <span class="text-sm leading-5 text-body">
-                            {{ user.role === 'admin' ? 'Lead Staff' : 'Shelter Staff' }}
+                            {{
+                                user.role === 'admin'
+                                    ? 'Lead Staff'
+                                    : 'Shelter Staff'
+                            }}
                         </span>
                     </span>
                 </div>
                 <Link
                     :href="logout().url"
                     method="post"
-                    :class="itemClass(false) + ' text-danger hover:bg-rose-soft hover:text-danger'"
+                    :class="
+                        itemClass(false) +
+                        ' text-danger hover:bg-rose-soft hover:text-danger'
+                    "
                 >
                     <LogOut class="size-[18px]" />
                     Logout

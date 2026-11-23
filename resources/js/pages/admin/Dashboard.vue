@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { PawPrint, Plus, ShieldCheck, ClipboardList, HeartHandshake } from '@lucide/vue';
+import {
+    PawPrint,
+    Plus,
+    ShieldCheck,
+    ClipboardList,
+    HeartHandshake,
+} from '@lucide/vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
 import { Button } from '@/components/ui/button';
@@ -14,7 +20,10 @@ import {
 } from '@/components/ui/table';
 import { formatDate } from '@/lib/labels';
 import { create as createAnimal } from '@/routes/admin/animals';
-import { index as applicationsIndex, show as applicationShow } from '@/routes/admin/adoptions';
+import {
+    index as applicationsIndex,
+    show as applicationShow,
+} from '@/routes/admin/adoptions';
 import type { AdoptionApplication, DashboardStats } from '@/types';
 
 const props = defineProps<{
@@ -67,7 +76,10 @@ const cards = [
             </Link>
         </template>
 
-        <section class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4" aria-label="Key shelter metrics">
+        <section
+            class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4"
+            aria-label="Key shelter metrics"
+        >
             <article
                 v-for="card in cards"
                 :key="card.title"
@@ -87,7 +99,9 @@ const cards = [
                     </span>
                 </div>
                 <div class="flex flex-col gap-1">
-                    <h2 class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading">
+                    <h2
+                        class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading"
+                    >
                         {{ card.title }}
                     </h2>
                     <p class="text-sm leading-5 text-body">{{ card.hint }}</p>
@@ -97,7 +111,9 @@ const cards = [
 
         <section class="mt-8">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 class="font-display text-2xl leading-8 font-semibold text-heading">
+                <h2
+                    class="font-display text-2xl leading-8 font-semibold text-heading"
+                >
                     Recent Applications
                 </h2>
                 <Link
@@ -108,7 +124,9 @@ const cards = [
                 </Link>
             </div>
 
-            <div class="overflow-hidden rounded-xl border border-line bg-card shadow-card">
+            <div
+                class="overflow-hidden rounded-xl border border-line bg-card shadow-card"
+            >
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -120,7 +138,10 @@ const cards = [
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        <TableRow v-for="application in recentApplications" :key="application.id">
+                        <TableRow
+                            v-for="application in recentApplications"
+                            :key="application.id"
+                        >
                             <TableCell class="font-medium text-heading">
                                 {{ application.applicant?.name ?? 'Applicant' }}
                             </TableCell>
@@ -128,20 +149,33 @@ const cards = [
                                 {{ application.animal?.name ?? 'Animal' }}
                                 ({{ application.animal?.species ?? 'Pet' }})
                             </TableCell>
-                            <TableCell>{{ formatDate(application.created_at) }}</TableCell>
+                            <TableCell>{{
+                                formatDate(application.created_at)
+                            }}</TableCell>
                             <TableCell>
-                                <AdoptionStatusBadge :status="application.status" />
+                                <AdoptionStatusBadge
+                                    :status="application.status"
+                                />
                             </TableCell>
                             <TableCell class="text-right">
-                                <Link :href="applicationShow(application.id).url">
+                                <Link
+                                    :href="applicationShow(application.id).url"
+                                >
                                     <Button variant="outline" size="sm">
-                                        {{ application.status === 'pending' ? 'Review' : 'View' }}
+                                        {{
+                                            application.status === 'pending'
+                                                ? 'Review'
+                                                : 'View'
+                                        }}
                                     </Button>
                                 </Link>
                             </TableCell>
                         </TableRow>
                         <TableRow v-if="recentApplications.length === 0">
-                            <TableCell colspan="5" class="py-10 text-center text-body">
+                            <TableCell
+                                colspan="5"
+                                class="py-10 text-center text-body"
+                            >
                                 No applications yet.
                             </TableCell>
                         </TableRow>

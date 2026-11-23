@@ -16,7 +16,8 @@ const props = withDefaults(
 const clean = (label: string) =>
     label.replace(/&laquo;|&raquo;|&amp;/g, '').trim();
 
-const isPrev = (label: string) => clean(label).toLowerCase().includes('previous');
+const isPrev = (label: string) =>
+    clean(label).toLowerCase().includes('previous');
 const isNext = (label: string) => clean(label).toLowerCase().includes('next');
 const isPage = (label: string) => /^\d+$/.test(clean(label));
 </script>
@@ -28,7 +29,8 @@ const isPage = (label: string) => /^\d+$/.test(clean(label));
     >
         <p class="text-sm leading-5 text-body">
             <template v-if="variant === 'pages'">
-                Page {{ paginator.current_page }} of {{ Math.max(paginator.last_page, 1) }}
+                Page {{ paginator.current_page }} of
+                {{ Math.max(paginator.last_page, 1) }}
             </template>
             <template v-else>
                 Showing {{ paginator.from ?? 0 }}–{{ paginator.to ?? 0 }} of
@@ -36,7 +38,10 @@ const isPage = (label: string) => /^\d+$/.test(clean(label));
             </template>
         </p>
 
-        <div v-if="paginator.last_page > 1" class="flex flex-wrap items-center gap-2">
+        <div
+            v-if="paginator.last_page > 1"
+            class="flex flex-wrap items-center gap-2"
+        >
             <template v-for="(link, index) in paginator.links" :key="index">
                 <span
                     v-if="link.url === null"
@@ -44,7 +49,9 @@ const isPage = (label: string) => /^\d+$/.test(clean(label));
                         cn(
                             'inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border px-4 text-sm leading-5 font-semibold text-faint',
                             isPage(link.label) ? 'w-11 px-0' : '',
-                            isPrev(link.label) ? 'border-line bg-subtle' : 'border-line bg-card',
+                            isPrev(link.label)
+                                ? 'border-line bg-subtle'
+                                : 'border-line bg-card',
                         )
                     "
                 >

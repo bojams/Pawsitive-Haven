@@ -78,7 +78,9 @@ const photoInput = ref<HTMLInputElement>();
 function onPhotosSelected(event: Event) {
     const files = Array.from((event.target as HTMLInputElement).files ?? []);
     form.photos.push(...files);
-    newPhotoPreviews.value.push(...files.map((file) => URL.createObjectURL(file)));
+    newPhotoPreviews.value.push(
+        ...files.map((file) => URL.createObjectURL(file)),
+    );
     if (photoInput.value) photoInput.value.value = '';
 }
 
@@ -104,9 +106,7 @@ function removeMedicalNote(index: number) {
 }
 
 function submit() {
-    const url = isEditing.value
-        ? update.url(props.animal!.id)
-        : store.url();
+    const url = isEditing.value ? update.url(props.animal!.id) : store.url();
 
     form.post(url, {
         forceFormData: true,
@@ -121,7 +121,11 @@ function submit() {
     <div class="space-y-6 p-4">
         <div>
             <h1 class="text-2xl font-bold tracking-tight">
-                {{ isEditing ? `Edit Hewan: ${animal?.name}` : 'Tambah Hewan Rescue' }}
+                {{
+                    isEditing
+                        ? `Edit Hewan: ${animal?.name}`
+                        : 'Tambah Hewan Rescue'
+                }}
             </h1>
             <p class="text-sm text-muted-foreground">
                 Lengkapi data hewan, foto, dan rekam kesehatan.

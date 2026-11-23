@@ -12,8 +12,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 class AnimalController extends Controller
 {
@@ -111,11 +113,13 @@ class AnimalController extends Controller
 
     private function editingAnimal(Request $request): ?Animal
     {
-        if (! $request->filled('edit')) {
+        $id = $request->input('edit');
+
+        if (! is_string($id) || ! Str::isUuid($id)) {
             return null;
         }
 
-        return Animal::with(['photos', 'medicalNotes'])->find($request->input('edit'));
+        return Animal::with(['photos', 'medicalNotes'])->find($id);
     }
 
     /**
@@ -135,6 +139,10 @@ class AnimalController extends Controller
         foreach ($request->file('photos', []) as $photo) {
             $path = $photo->store('animals', 'public');
 
+            if ($path === false) {
+                throw new RuntimeException('Unable to store the animal photo.');
+            }
+
             $animal->photos()->create(['photo_url' => Storage::url($path)]);
         }
     }
@@ -151,7 +159,7 @@ class AnimalController extends Controller
 
     private function syncMedicalNotes(AnimalRequest $request, Animal $animal): void
     {
-        $notes = collect($request->input('medical_notes', []));
+        $notes = $request->collect('medical_notes');
 
         $animal->medicalNotes()
             ->whereNotIn('id', $notes->pluck('id')->filter())

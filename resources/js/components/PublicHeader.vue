@@ -116,7 +116,9 @@ const itemClass = (active: boolean) =>
                     >
                         {{ initials(user.name) }}
                     </span>
-                    <span class="text-sm leading-5 font-semibold tracking-[0.1px] text-heading">
+                    <span
+                        class="text-sm leading-5 font-semibold tracking-[0.1px] text-heading"
+                    >
                         {{ user.name }}
                     </span>
                 </summary>
@@ -176,7 +178,8 @@ const itemClass = (active: boolean) =>
                             :href="adminDashboard().url"
                             class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-body hover:bg-subtle"
                         >
-                            <LayoutDashboard class="size-[18px]" /> Shelter Admin
+                            <LayoutDashboard class="size-[18px]" /> Shelter
+                            Admin
                         </Link>
                         <Link
                             :href="logout().url"

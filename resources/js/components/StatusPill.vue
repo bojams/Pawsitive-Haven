@@ -4,7 +4,14 @@ import { cn } from '@/lib/utils';
 const props = withDefaults(
     defineProps<{
         label: string;
-        tone?: 'mint' | 'amber' | 'rose' | 'leaf' | 'brand' | 'neutral' | 'logo';
+        tone?:
+            | 'mint'
+            | 'amber'
+            | 'rose'
+            | 'leaf'
+            | 'brand'
+            | 'neutral'
+            | 'logo';
         dot?: boolean;
         class?: string;
     }>(),
@@ -42,7 +49,11 @@ const dots = {
             )
         "
     >
-        <span v-if="dot" class="size-2 rounded-full" :class="dots[props.tone]" />
+        <span
+            v-if="dot"
+            class="size-2 rounded-full"
+            :class="dots[props.tone]"
+        />
         {{ label }}
     </span>
 </template>

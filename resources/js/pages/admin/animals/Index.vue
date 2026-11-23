@@ -33,7 +33,11 @@ const props = defineProps<{
 const healthSummary = (animal: Animal) =>
     [
         animal.vaccinated ? 'Vaccinated' : 'Not vaccinated',
-        animal.sterilized ? (animal.gender === 'female' ? 'Spayed' : 'Neutered') : 'Not sterilized',
+        animal.sterilized
+            ? animal.gender === 'female'
+                ? 'Spayed'
+                : 'Neutered'
+            : 'Not sterilized',
     ].join(' • ');
 
 const deleteAnimal = (animal: Animal) => {
@@ -56,15 +60,21 @@ const deleteAnimal = (animal: Animal) => {
             </Button>
         </template>
 
-        <section class="overflow-hidden rounded-xl border border-line bg-card shadow-card">
+        <section
+            class="overflow-hidden rounded-xl border border-line bg-card shadow-card"
+        >
             <Table>
                 <TableHeader>
                     <TableRow class="bg-subtle">
                         <TableHead class="h-[52px] px-6">Animal</TableHead>
-                        <TableHead class="h-[52px] px-6">Species &amp; Breed</TableHead>
+                        <TableHead class="h-[52px] px-6"
+                            >Species &amp; Breed</TableHead
+                        >
                         <TableHead class="h-[52px] px-6">Health</TableHead>
                         <TableHead class="h-[52px] px-6">Status</TableHead>
-                        <TableHead class="h-[52px] px-6 text-right">Actions</TableHead>
+                        <TableHead class="h-[52px] px-6 text-right"
+                            >Actions</TableHead
+                        >
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -84,16 +94,23 @@ const deleteAnimal = (animal: Animal) => {
                                     {{ animal.registry_code ?? 'PH' }}
                                 </span>
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-heading">{{ animal.name }}</span>
+                                    <span class="font-medium text-heading">{{
+                                        animal.name
+                                    }}</span>
                                     <span class="text-xs text-body">
-                                        {{ animal.registry_code ?? `ID #${animal.id}` }}
+                                        {{
+                                            animal.registry_code ??
+                                            `ID #${animal.id}`
+                                        }}
                                     </span>
                                 </div>
                             </div>
                         </TableCell>
                         <TableCell class="px-6 py-4 text-body">
                             {{ animal.species }}
-                            <template v-if="animal.breed"> • {{ animal.breed }}</template>
+                            <template v-if="animal.breed">
+                                • {{ animal.breed }}</template
+                            >
                         </TableCell>
                         <TableCell class="px-6 py-4 text-body">
                             {{ healthSummary(animal) }}
@@ -129,7 +146,10 @@ const deleteAnimal = (animal: Animal) => {
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="animals.data.length === 0">
-                        <TableCell colspan="5" class="px-6 py-12 text-center text-body">
+                        <TableCell
+                            colspan="5"
+                            class="px-6 py-12 text-center text-body"
+                        >
                             No animals in the registry yet.
                         </TableCell>
                     </TableRow>
@@ -137,7 +157,12 @@ const deleteAnimal = (animal: Animal) => {
             </Table>
         </section>
 
-        <Pagination class="mt-6" :paginator="animals" variant="simple" noun="animals" />
+        <Pagination
+            class="mt-6"
+            :paginator="animals"
+            variant="simple"
+            noun="animals"
+        />
 
         <AnimalFormPanel
             class="mt-6"

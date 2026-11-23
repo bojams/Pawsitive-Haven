@@ -76,10 +76,14 @@ const submit = () => {
                     <PawPrint class="size-8 text-faint/40" />
                 </span>
                 <div class="flex min-w-0 flex-col">
-                    <h1 class="font-display text-2xl leading-8 font-semibold text-heading">
+                    <h1
+                        class="font-display text-2xl leading-8 font-semibold text-heading"
+                    >
                         Applying for {{ animal.name }}
                     </h1>
-                    <p class="truncate text-sm leading-5 text-body">{{ meta }}</p>
+                    <p class="truncate text-sm leading-5 text-body">
+                        {{ meta }}
+                    </p>
                 </div>
             </div>
             <AnimalStatusBadge :status="animal.status" />
@@ -90,12 +94,14 @@ const submit = () => {
             @submit.prevent="submit"
         >
             <div class="flex flex-col gap-1">
-                <h2 class="font-display text-lg leading-[26px] font-semibold text-heading">
+                <h2
+                    class="font-display text-lg leading-[26px] font-semibold text-heading"
+                >
                     Tell us about your home
                 </h2>
                 <p class="text-sm leading-5 text-body">
-                    Your answers help our staff match each rescue companion with a safe, supportive
-                    environment.
+                    Your answers help our staff match each rescue companion with
+                    a safe, supportive environment.
                 </p>
             </div>
 
@@ -143,15 +149,25 @@ const submit = () => {
                 <InputError :message="form.errors.contact_phone" />
             </div>
 
-            <div class="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
+            <div
+                class="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4"
+            >
                 <Link
                     :href="catalogIndex().url"
                     class="inline-flex h-11 items-center justify-center rounded-lg border border-line bg-card px-5 text-sm leading-5 font-semibold tracking-[0.1px] text-heading transition-colors hover:bg-subtle"
                 >
                     Cancel
                 </Link>
-                <Button type="submit" :disabled="form.processing" class="min-w-[222px]">
-                    {{ form.processing ? 'Submitting...' : 'Submit Adoption Request' }}
+                <Button
+                    type="submit"
+                    :disabled="form.processing"
+                    class="min-w-[222px]"
+                >
+                    {{
+                        form.processing
+                            ? 'Submitting...'
+                            : 'Submit Adoption Request'
+                    }}
                 </Button>
             </div>
         </form>

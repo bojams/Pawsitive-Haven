@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\AdoptionStatus;
-use App\Enums\AnimalStatus;
 use App\Enums\UserRole;
 use App\Models\AdoptionApplication;
 use App\Models\Animal;

@@ -91,11 +91,7 @@ const resendInvite = (user: User) => {
 };
 
 const roleTone = (role: UserRole) =>
-    role === 'admin'
-        ? 'brand'
-        : role === 'staff'
-          ? 'leaf'
-          : 'neutral';
+    role === 'admin' ? 'brand' : role === 'staff' ? 'leaf' : 'neutral';
 
 const statusTone = (status: 'active' | 'pending') =>
     status === 'active' ? 'mint' : 'amber';
@@ -137,7 +133,9 @@ const statusTone = (status: 'active' | 'pending') =>
             />
         </section>
 
-        <section class="mt-6 overflow-hidden rounded-xl border border-line bg-card shadow-card">
+        <section
+            class="mt-6 overflow-hidden rounded-xl border border-line bg-card shadow-card"
+        >
             <Table>
                 <TableHeader>
                     <TableRow class="bg-subtle">
@@ -145,7 +143,9 @@ const statusTone = (status: 'active' | 'pending') =>
                         <TableHead class="h-[52px] px-6">Role</TableHead>
                         <TableHead class="h-[52px] px-6">Joined</TableHead>
                         <TableHead class="h-[52px] px-6">Status</TableHead>
-                        <TableHead class="h-[52px] px-6 text-right">Action</TableHead>
+                        <TableHead class="h-[52px] px-6 text-right"
+                            >Action</TableHead
+                        >
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -155,7 +155,8 @@ const statusTone = (status: 'active' | 'pending') =>
                                 <span
                                     class="flex size-10 shrink-0 items-center justify-center rounded-full font-display text-sm leading-5 font-semibold"
                                     :class="
-                                        (user.account_status ?? 'active') === 'pending'
+                                        (user.account_status ?? 'active') ===
+                                        'pending'
                                             ? 'bg-amber-soft text-amber-ink'
                                             : user.role === 'admin'
                                               ? 'bg-brand-soft text-brand'
@@ -167,8 +168,12 @@ const statusTone = (status: 'active' | 'pending') =>
                                     {{ initials(user.name) }}
                                 </span>
                                 <div class="flex min-w-0 flex-col">
-                                    <span class="font-medium text-heading">{{ user.name }}</span>
-                                    <span class="truncate text-sm text-body">{{ user.email }}</span>
+                                    <span class="font-medium text-heading">{{
+                                        user.name
+                                    }}</span>
+                                    <span class="truncate text-sm text-body">{{
+                                        user.email
+                                    }}</span>
                                 </div>
                             </div>
                         </TableCell>
@@ -185,17 +190,23 @@ const statusTone = (status: 'active' | 'pending') =>
                         <TableCell class="px-6 py-4">
                             <StatusPill
                                 :label="
-                                    (user.account_status ?? 'active') === 'active'
+                                    (user.account_status ?? 'active') ===
+                                    'active'
                                         ? 'Active'
                                         : 'Pending'
                                 "
-                                :tone="statusTone(user.account_status ?? 'active')"
+                                :tone="
+                                    statusTone(user.account_status ?? 'active')
+                                "
                             />
                         </TableCell>
                         <TableCell class="px-6 py-4">
                             <div class="flex justify-end gap-2">
                                 <Button
-                                    v-if="(user.account_status ?? 'active') === 'pending'"
+                                    v-if="
+                                        (user.account_status ?? 'active') ===
+                                        'pending'
+                                    "
                                     variant="link"
                                     class="h-11 px-3 text-brand"
                                     @click="resendInvite(user)"
@@ -213,7 +224,10 @@ const statusTone = (status: 'active' | 'pending') =>
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="users.data.length === 0">
-                        <TableCell colspan="5" class="px-6 py-12 text-center text-body">
+                        <TableCell
+                            colspan="5"
+                            class="px-6 py-12 text-center text-body"
+                        >
                             No users match your filters.
                         </TableCell>
                     </TableRow>
@@ -221,7 +235,12 @@ const statusTone = (status: 'active' | 'pending') =>
             </Table>
         </section>
 
-        <Pagination class="mt-6" :paginator="users" variant="simple" noun="users" />
+        <Pagination
+            class="mt-6"
+            :paginator="users"
+            variant="simple"
+            noun="users"
+        />
 
         <Dialog v-model:open="manageOpen">
             <DialogContent class="sm:max-w-md">
@@ -250,7 +269,9 @@ const statusTone = (status: 'active' | 'pending') =>
                                 { value: 'pending', label: 'Pending' },
                             ]"
                         />
-                        <InputError :message="manageForm.errors.account_status" />
+                        <InputError
+                            :message="manageForm.errors.account_status"
+                        />
                     </div>
                     <DialogFooter>
                         <Button type="submit" :disabled="manageForm.processing">

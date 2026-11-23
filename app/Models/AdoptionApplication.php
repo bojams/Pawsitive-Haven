@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
+ * @property AdoptionStatus $status
  * @property string $animal_id
  * @property string $applicant_id
  * @property string|null $reviewed_by

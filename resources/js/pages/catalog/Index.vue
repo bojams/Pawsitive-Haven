@@ -82,8 +82,8 @@ watch(
                     Health-checked rescue dogs and cats ready for adoption.
                 </span>
                 <span class="hidden sm:inline">
-                    Every dog and cat in our care is vaccinated, health-checked, and ready to bring
-                    warmth to a loving home.
+                    Every dog and cat in our care is vaccinated, health-checked,
+                    and ready to bring warmth to a loving home.
                 </span>
             </p>
         </section>
@@ -92,7 +92,9 @@ watch(
             class="mb-8 rounded-xl border border-line bg-card p-5 shadow-card"
             aria-label="Search and filter animals"
         >
-            <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))] md:gap-4">
+            <div
+                class="grid gap-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))] md:gap-4"
+            >
                 <div class="flex flex-col gap-1.5 sm:col-span-2 md:col-span-1">
                     <Label for="catalog-search">Search by name or breed</Label>
                     <IconInput
@@ -145,7 +147,11 @@ watch(
             >
                 <p class="text-sm leading-5 text-body">
                     Showing {{ animals.total }}
-                    {{ animals.total === 1 ? 'rescue companion' : 'rescue companions' }}
+                    {{
+                        animals.total === 1
+                            ? 'rescue companion'
+                            : 'rescue companions'
+                    }}
                 </p>
                 <div class="flex items-center gap-3">
                     <Label for="catalog-sort" class="text-body">Sort by</Label>
@@ -159,18 +165,33 @@ watch(
             </div>
         </section>
 
-        <section class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Rescue animal catalog">
-            <AnimalCard v-for="animal in animals.data" :key="animal.id" :animal="animal" />
+        <section
+            class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            aria-label="Rescue animal catalog"
+        >
+            <AnimalCard
+                v-for="animal in animals.data"
+                :key="animal.id"
+                :animal="animal"
+            />
         </section>
 
         <div
             v-if="animals.data.length === 0"
             class="mt-6 rounded-xl border border-line bg-card p-12 text-center shadow-card"
         >
-            <p class="font-display text-lg font-semibold text-heading">No companions found</p>
-            <p class="mt-1 text-sm text-body">Try adjusting your search or filters.</p>
+            <p class="font-display text-lg font-semibold text-heading">
+                No companions found
+            </p>
+            <p class="mt-1 text-sm text-body">
+                Try adjusting your search or filters.
+            </p>
         </div>
 
-        <Pagination class="mt-8 border-none pt-0" :paginator="animals" variant="pages" />
+        <Pagination
+            class="mt-8 border-none pt-0"
+            :paginator="animals"
+            variant="pages"
+        />
     </div>
 </template>

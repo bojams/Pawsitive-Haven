@@ -13,10 +13,30 @@ import {
 import { index as catalogIndex } from '@/routes/catalog';
 
 const impact = [
-    { value: '1,240+', label: 'Companions rehomed since 2019', icon: PawPrint, tone: 'bg-brand-soft text-brand' },
-    { value: '100%', label: 'Vaccinated & vet-cleared before adoption', icon: ShieldCheck, tone: 'bg-mint-soft text-mint-ink' },
-    { value: '45', label: 'Dedicated caregivers & volunteers', icon: HeartHandshake, tone: 'bg-leaf-soft text-leaf' },
-    { value: '24–48h', label: 'Average adoption application review', icon: Clock, tone: 'bg-logo text-logo-ink' },
+    {
+        value: '1,240+',
+        label: 'Companions rehomed since 2019',
+        icon: PawPrint,
+        tone: 'bg-brand-soft text-brand',
+    },
+    {
+        value: '100%',
+        label: 'Vaccinated & vet-cleared before adoption',
+        icon: ShieldCheck,
+        tone: 'bg-mint-soft text-mint-ink',
+    },
+    {
+        value: '45',
+        label: 'Dedicated caregivers & volunteers',
+        icon: HeartHandshake,
+        tone: 'bg-leaf-soft text-leaf',
+    },
+    {
+        value: '24–48h',
+        label: 'Average adoption application review',
+        icon: Clock,
+        tone: 'bg-logo text-logo-ink',
+    },
 ];
 
 const steps = [
@@ -43,9 +63,24 @@ const steps = [
 ];
 
 const leaders = [
-    { initials: 'MS', name: 'Dr. Maya Sari', role: 'Lead Veterinarian & Shelter Director', tone: 'bg-leaf-soft text-leaf' },
-    { initials: 'RP', name: 'Raka Pratama', role: 'Adoption & Home-Match Coordinator', tone: 'bg-brand-soft text-brand' },
-    { initials: 'SN', name: 'Siti Nurhaliza', role: 'Behavior & Daily Care Lead', tone: 'bg-logo text-logo-ink' },
+    {
+        initials: 'MS',
+        name: 'Dr. Maya Sari',
+        role: 'Lead Veterinarian & Shelter Director',
+        tone: 'bg-leaf-soft text-leaf',
+    },
+    {
+        initials: 'RP',
+        name: 'Raka Pratama',
+        role: 'Adoption & Home-Match Coordinator',
+        tone: 'bg-brand-soft text-brand',
+    },
+    {
+        initials: 'SN',
+        name: 'Siti Nurhaliza',
+        role: 'Behavior & Daily Care Lead',
+        tone: 'bg-logo text-logo-ink',
+    },
 ];
 
 const faqs = [
@@ -86,8 +121,9 @@ const faqs = [
                     A safe haven where every rescue story begins
                 </h1>
                 <p class="text-base leading-6 text-body">
-                    Pawsitive Haven rescues, rehabilitates, and rehomes abandoned dogs and cats across
-                    Greater Jakarta. Every companion receives full veterinary care, behavioral
+                    Pawsitive Haven rescues, rehabilitates, and rehomes
+                    abandoned dogs and cats across Greater Jakarta. Every
+                    companion receives full veterinary care, behavioral
                     socialization, and a thoughtful match with a loving family.
                 </p>
                 <div class="flex flex-wrap gap-3">
@@ -114,7 +150,10 @@ const faqs = [
             />
         </section>
 
-        <section class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" aria-label="Sanctuary impact">
+        <section
+            class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            aria-label="Sanctuary impact"
+        >
             <article
                 v-for="item in impact"
                 :key="item.value"
@@ -127,7 +166,9 @@ const faqs = [
                     <component :is="item.icon" class="size-5" />
                 </span>
                 <div class="flex flex-col gap-1">
-                    <p class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading">
+                    <p
+                        class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading"
+                    >
                         {{ item.value }}
                     </p>
                     <p class="text-sm leading-5 text-body">{{ item.label }}</p>
@@ -151,8 +192,8 @@ const faqs = [
                         How our adoption journey works
                     </h2>
                     <p class="text-base leading-6 text-body">
-                        We guide every adopter step by step so both you and your new companion feel
-                        confident from day one.
+                        We guide every adopter step by step so both you and your
+                        new companion feel confident from day one.
                     </p>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -162,25 +203,39 @@ const faqs = [
                         class="flex flex-col gap-1.5 rounded-lg bg-subtle p-4"
                     >
                         <div class="flex items-center gap-2">
-                            <component :is="step.icon" class="size-5 text-brand" />
-                            <h3 class="font-display text-lg leading-[26px] font-semibold text-heading">
+                            <component
+                                :is="step.icon"
+                                class="size-5 text-brand"
+                            />
+                            <h3
+                                class="font-display text-lg leading-[26px] font-semibold text-heading"
+                            >
                                 {{ step.title }}
                             </h3>
                         </div>
-                        <p class="text-sm leading-5 text-body">{{ step.body }}</p>
+                        <p class="text-sm leading-5 text-body">
+                            {{ step.body }}
+                        </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div class="flex flex-col gap-5 rounded-xl border border-line bg-card p-7 shadow-card">
+        <section
+            class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+        >
+            <div
+                class="flex flex-col gap-5 rounded-xl border border-line bg-card p-7 shadow-card"
+            >
                 <div class="flex flex-col gap-1">
-                    <h2 class="font-display text-2xl leading-8 font-semibold text-heading">
+                    <h2
+                        class="font-display text-2xl leading-8 font-semibold text-heading"
+                    >
                         Meet our sanctuary leadership
                     </h2>
                     <p class="text-sm leading-5 text-body">
-                        Experienced veterinarians and coordinators dedicated to every animal in our care.
+                        Experienced veterinarians and coordinators dedicated to
+                        every animal in our care.
                     </p>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-3">
@@ -195,23 +250,33 @@ const faqs = [
                         >
                             {{ leader.initials }}
                         </span>
-                        <h3 class="font-display text-lg leading-[26px] font-semibold text-heading">
+                        <h3
+                            class="font-display text-lg leading-[26px] font-semibold text-heading"
+                        >
                             {{ leader.name }}
                         </h3>
-                        <p class="text-sm leading-5 text-body">{{ leader.role }}</p>
+                        <p class="text-sm leading-5 text-body">
+                            {{ leader.role }}
+                        </p>
                     </article>
                 </div>
             </div>
 
-            <aside class="flex flex-col gap-5 rounded-xl border border-line bg-card p-7 shadow-card">
-                <h2 class="font-display text-2xl leading-8 font-semibold text-heading">
+            <aside
+                class="flex flex-col gap-5 rounded-xl border border-line bg-card p-7 shadow-card"
+            >
+                <h2
+                    class="font-display text-2xl leading-8 font-semibold text-heading"
+                >
                     Visit Pawsitive Haven
                 </h2>
                 <div class="flex flex-col gap-3">
                     <div class="flex items-start gap-3">
                         <MapPin class="mt-0.5 size-5 shrink-0 text-brand" />
                         <div class="flex flex-col">
-                            <span class="text-sm leading-[18px] font-medium text-heading">
+                            <span
+                                class="text-sm leading-[18px] font-medium text-heading"
+                            >
                                 South Jakarta Sanctuary
                             </span>
                             <span class="text-sm leading-5 text-body">
@@ -222,7 +287,10 @@ const faqs = [
                     <div class="flex items-start gap-3">
                         <Clock class="mt-0.5 size-5 shrink-0 text-brand" />
                         <div class="flex flex-col">
-                            <span class="text-sm leading-[18px] font-medium text-heading">Visiting Hours</span>
+                            <span
+                                class="text-sm leading-[18px] font-medium text-heading"
+                                >Visiting Hours</span
+                            >
                             <span class="text-sm leading-5 text-body">
                                 Tuesday – Sunday, 09:00 – 17:00 WIB
                             </span>
@@ -231,7 +299,10 @@ const faqs = [
                     <div class="flex items-start gap-3">
                         <Mail class="mt-0.5 size-5 shrink-0 text-brand" />
                         <div class="flex flex-col">
-                            <span class="text-sm leading-[18px] font-medium text-heading">Sanctuary Desk</span>
+                            <span
+                                class="text-sm leading-[18px] font-medium text-heading"
+                                >Sanctuary Desk</span
+                            >
                             <span class="text-sm leading-5 text-body">
                                 +62 21 719 4820 • care@pawsitivehaven.org
                             </span>
@@ -248,12 +319,21 @@ const faqs = [
             </aside>
         </section>
 
-        <section class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div class="flex flex-col gap-4 rounded-xl border border-line bg-card p-7 shadow-card">
+        <section
+            class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+        >
+            <div
+                class="flex flex-col gap-4 rounded-xl border border-line bg-card p-7 shadow-card"
+            >
                 <div class="flex flex-col gap-1">
-                    <h2 class="font-display text-2xl leading-8 font-semibold text-heading">Adoption FAQ</h2>
+                    <h2
+                        class="font-display text-2xl leading-8 font-semibold text-heading"
+                    >
+                        Adoption FAQ
+                    </h2>
                     <p class="text-sm leading-5 text-body">
-                        Quick answers about our adoption process, fees, and post-adoption care.
+                        Quick answers about our adoption process, fees, and
+                        post-adoption care.
                     </p>
                 </div>
                 <details
@@ -265,13 +345,20 @@ const faqs = [
                         class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-sm leading-5 font-semibold text-heading [&::-webkit-details-marker]:hidden"
                     >
                         {{ faq.question }}
-                        <span class="text-body transition-transform group-open:rotate-180">⌄</span>
+                        <span
+                            class="text-body transition-transform group-open:rotate-180"
+                            >⌄</span
+                        >
                     </summary>
-                    <p class="mt-3 text-sm leading-[23px] text-body">{{ faq.answer }}</p>
+                    <p class="mt-3 text-sm leading-[23px] text-body">
+                        {{ faq.answer }}
+                    </p>
                 </details>
             </div>
 
-            <aside class="flex flex-col gap-5 rounded-xl border border-line bg-card p-7 shadow-card">
+            <aside
+                class="flex flex-col gap-5 rounded-xl border border-line bg-card p-7 shadow-card"
+            >
                 <span
                     class="inline-flex w-fit items-center gap-2 rounded-full bg-rose-soft px-3 py-1 text-sm leading-[18px] font-semibold text-rose-ink"
                 >
@@ -279,30 +366,51 @@ const faqs = [
                     24/7 Rescue Support
                 </span>
                 <div class="flex flex-col gap-1">
-                    <h2 class="font-display text-2xl leading-8 font-semibold text-heading">
+                    <h2
+                        class="font-display text-2xl leading-8 font-semibold text-heading"
+                    >
                         Emergency Rescue Contact
                     </h2>
                     <p class="text-sm leading-5 text-body">
-                        Found an injured stray or need urgent post-adoption veterinary guidance? Reach our
-                        on-call team anytime.
+                        Found an injured stray or need urgent post-adoption
+                        veterinary guidance? Reach our on-call team anytime.
                     </p>
                 </div>
                 <div class="flex flex-col gap-3">
                     <div
                         v-for="contact in [
-                            { label: '24/7 Rescue Hotline', value: '+62 811 9482 019', icon: Phone },
-                            { label: 'On-Call Partner Clinic', value: 'Kemang Pet Clinic • 24h Emergency Triage', icon: Stethoscope },
-                            { label: 'Foster & Intake Desk', value: 'rescue@pawsitivehaven.org', icon: Mail },
+                            {
+                                label: '24/7 Rescue Hotline',
+                                value: '+62 811 9482 019',
+                                icon: Phone,
+                            },
+                            {
+                                label: 'On-Call Partner Clinic',
+                                value: 'Kemang Pet Clinic • 24h Emergency Triage',
+                                icon: Stethoscope,
+                            },
+                            {
+                                label: 'Foster & Intake Desk',
+                                value: 'rescue@pawsitivehaven.org',
+                                icon: Mail,
+                            },
                         ]"
                         :key="contact.label"
                         class="flex items-center gap-3 rounded-lg bg-subtle p-3.5"
                     >
-                        <component :is="contact.icon" class="size-5 shrink-0 text-danger" />
+                        <component
+                            :is="contact.icon"
+                            class="size-5 shrink-0 text-danger"
+                        />
                         <div class="flex flex-col">
-                            <span class="text-sm leading-[18px] font-medium text-heading">
+                            <span
+                                class="text-sm leading-[18px] font-medium text-heading"
+                            >
                                 {{ contact.label }}
                             </span>
-                            <span class="text-sm leading-5 text-body">{{ contact.value }}</span>
+                            <span class="text-sm leading-5 text-body">{{
+                                contact.value
+                            }}</span>
                         </div>
                     </div>
                 </div>

@@ -19,7 +19,12 @@ import {
 import { formatDate, shortReference } from '@/lib/labels';
 import { index, show } from '@/routes/admin/adoptions';
 import { show as catalogShow } from '@/routes/catalog';
-import type { AdoptionApplication, AdoptionStatus, Paginated, SelectOption } from '@/types';
+import type {
+    AdoptionApplication,
+    AdoptionStatus,
+    Paginated,
+    SelectOption,
+} from '@/types';
 
 const props = defineProps<{
     applications: Paginated<AdoptionApplication>;
@@ -62,7 +67,9 @@ const statusTone = (status: AdoptionStatus) =>
             : 'neutral';
 
 const photoUrl = (application: AdoptionApplication) =>
-    application.animal?.photos?.[0]?.photo_url ?? application.animal?.photo_url ?? null;
+    application.animal?.photos?.[0]?.photo_url ??
+    application.animal?.photo_url ??
+    null;
 </script>
 
 <template>
@@ -98,7 +105,9 @@ const photoUrl = (application: AdoptionApplication) =>
             />
         </section>
 
-        <section class="mt-6 overflow-x-auto rounded-xl border border-line bg-card shadow-card">
+        <section
+            class="mt-6 overflow-x-auto rounded-xl border border-line bg-card shadow-card"
+        >
             <Table class="min-w-[1100px]">
                 <TableHeader>
                     <TableRow class="bg-subtle">
@@ -107,22 +116,36 @@ const photoUrl = (application: AdoptionApplication) =>
                         <TableHead class="h-[52px] px-6">Animal</TableHead>
                         <TableHead class="h-[52px] px-6">Submitted</TableHead>
                         <TableHead class="h-[52px] px-6">Status</TableHead>
-                        <TableHead class="h-[52px] min-w-[300px] px-6">Review</TableHead>
-                        <TableHead class="h-[52px] px-6 text-right">Action</TableHead>
+                        <TableHead class="h-[52px] min-w-[300px] px-6"
+                            >Review</TableHead
+                        >
+                        <TableHead class="h-[52px] px-6 text-right"
+                            >Action</TableHead
+                        >
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableRow v-for="application in applications.data" :key="application.id">
+                    <TableRow
+                        v-for="application in applications.data"
+                        :key="application.id"
+                    >
                         <TableCell class="px-6 py-4 text-body">
                             {{ shortReference(application.id) }}
                         </TableCell>
                         <TableCell class="px-6 py-4">
                             <div class="flex flex-col">
                                 <span class="font-medium text-heading">
-                                    {{ application.applicant?.name ?? 'Applicant' }}
+                                    {{
+                                        application.applicant?.name ??
+                                        'Applicant'
+                                    }}
                                 </span>
                                 <span class="text-sm text-body">
-                                    {{ application.contact_phone ?? application.applicant?.phone ?? '—' }}
+                                    {{
+                                        application.contact_phone ??
+                                        application.applicant?.phone ??
+                                        '—'
+                                    }}
                                 </span>
                             </div>
                         </TableCell>
@@ -130,7 +153,9 @@ const photoUrl = (application: AdoptionApplication) =>
                             <div class="flex items-center gap-3">
                                 <Link
                                     v-if="application.animal"
-                                    :href="catalogShow(application.animal.id).url"
+                                    :href="
+                                        catalogShow(application.animal.id).url
+                                    "
                                     class="size-11 shrink-0 overflow-hidden rounded-lg bg-subtle"
                                 >
                                     <img
@@ -139,17 +164,28 @@ const photoUrl = (application: AdoptionApplication) =>
                                         :alt="application.animal.name"
                                         class="h-full w-full object-cover"
                                     />
-                                    <span v-else class="flex h-full items-center justify-center">
-                                        <PawPrint class="size-5 text-faint/40" />
+                                    <span
+                                        v-else
+                                        class="flex h-full items-center justify-center"
+                                    >
+                                        <PawPrint
+                                            class="size-5 text-faint/40"
+                                        />
                                     </span>
                                 </Link>
                                 <div class="flex flex-col">
                                     <span class="font-medium text-heading">
-                                        {{ application.animal?.name ?? 'Animal' }}
+                                        {{
+                                            application.animal?.name ?? 'Animal'
+                                        }}
                                     </span>
                                     <span class="text-sm text-body">
-                                        {{ application.animal?.species ?? 'Pet' }}
-                                        <template v-if="application.animal?.breed">
+                                        {{
+                                            application.animal?.species ?? 'Pet'
+                                        }}
+                                        <template
+                                            v-if="application.animal?.breed"
+                                        >
                                             • {{ application.animal.breed }}
                                         </template>
                                     </span>
@@ -170,7 +206,9 @@ const photoUrl = (application: AdoptionApplication) =>
                         </TableCell>
                         <TableCell class="min-w-[300px] px-6 py-4 align-top">
                             <div class="flex min-w-0 flex-col gap-1">
-                                <template v-if="application.status === 'pending'">
+                                <template
+                                    v-if="application.status === 'pending'"
+                                >
                                     <span
                                         class="inline-flex w-fit rounded-md bg-subtle px-2 py-1 text-xs leading-4 text-faint"
                                     >
@@ -179,15 +217,27 @@ const photoUrl = (application: AdoptionApplication) =>
                                 </template>
                                 <template v-else>
                                     <p
-                                        class="line-clamp-2 w-full whitespace-normal break-words text-sm leading-5 text-heading"
-                                        :title="application.review_notes || 'No review notes provided.'"
+                                        class="line-clamp-2 w-full text-sm leading-5 break-words whitespace-normal text-heading"
+                                        :title="
+                                            application.review_notes ||
+                                            'No review notes provided.'
+                                        "
                                     >
-                                        {{ application.review_notes || 'No review notes provided.' }}
+                                        {{
+                                            application.review_notes ||
+                                            'No review notes provided.'
+                                        }}
                                     </p>
                                     <p
-                                        class="w-full whitespace-normal break-words text-xs leading-4 text-faint"
+                                        class="w-full text-xs leading-4 break-words whitespace-normal text-faint"
                                     >
-                                        <template v-if="application.reviewer">by {{ application.reviewer.name }} · </template>{{ formatDate(application.updated_at) }}
+                                        <template v-if="application.reviewer"
+                                            >by
+                                            {{ application.reviewer.name }}
+                                            · </template
+                                        >{{
+                                            formatDate(application.updated_at)
+                                        }}
                                     </p>
                                 </template>
                             </div>
@@ -202,12 +252,19 @@ const photoUrl = (application: AdoptionApplication) =>
                                         : 'border-line bg-card text-heading hover:bg-subtle'
                                 "
                             >
-                                {{ application.status === 'pending' ? 'Review' : 'View' }}
+                                {{
+                                    application.status === 'pending'
+                                        ? 'Review'
+                                        : 'View'
+                                }}
                             </Link>
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="applications.data.length === 0">
-                        <TableCell colspan="7" class="px-6 py-12 text-center text-body">
+                        <TableCell
+                            colspan="7"
+                            class="px-6 py-12 text-center text-body"
+                        >
                             No applications match your filters.
                         </TableCell>
                     </TableRow>

@@ -65,7 +65,10 @@ const submit = (status: 'approved' | 'rejected') => {
 
         <template #actions>
             <StatusPill
-                :label="application.status.charAt(0).toUpperCase() + application.status.slice(1)"
+                :label="
+                    application.status.charAt(0).toUpperCase() +
+                    application.status.slice(1)
+                "
                 :tone="statusTone(application.status)"
             />
         </template>
@@ -86,12 +89,16 @@ const submit = (status: 'approved' | 'rejected') => {
                 <PawPrint class="size-8 text-faint/40" />
             </span>
             <div class="flex min-w-0 flex-col gap-1">
-                <h2 class="font-display text-lg leading-[26px] font-semibold text-heading">
-                    {{ application.applicant?.name ?? 'Applicant' }} applying for
+                <h2
+                    class="font-display text-lg leading-[26px] font-semibold text-heading"
+                >
+                    {{ application.applicant?.name ?? 'Applicant' }} applying
+                    for
                     {{ application.animal?.name ?? 'Animal' }}
                 </h2>
                 <p class="text-sm leading-5 text-body">
-                    Submitted {{ formatDate(application.created_at) }} • Phone: {{ contact }}
+                    Submitted {{ formatDate(application.created_at) }} • Phone:
+                    {{ contact }}
                 </p>
             </div>
         </section>
@@ -99,12 +106,16 @@ const submit = (status: 'approved' | 'rejected') => {
         <section
             class="mt-6 flex flex-col gap-5 rounded-xl border border-line bg-card p-6 shadow-card"
         >
-            <h2 class="font-display text-lg leading-[26px] font-semibold text-heading">
+            <h2
+                class="font-display text-lg leading-[26px] font-semibold text-heading"
+            >
                 Applicant Details
             </h2>
 
             <div class="flex flex-col gap-1.5">
-                <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body">
+                <span
+                    class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body"
+                >
                     Reason for Adoption
                 </span>
                 <p class="text-base leading-6 text-heading">
@@ -113,7 +124,9 @@ const submit = (status: 'approved' | 'rejected') => {
             </div>
 
             <div class="flex flex-col gap-1.5 border-t border-line pt-4">
-                <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body">
+                <span
+                    class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body"
+                >
                     Living Conditions
                 </span>
                 <p class="text-base leading-6 text-heading">
@@ -122,7 +135,9 @@ const submit = (status: 'approved' | 'rejected') => {
             </div>
 
             <div class="flex flex-col gap-1.5 border-t border-line pt-4">
-                <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body">
+                <span
+                    class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body"
+                >
                     Pet Care Experience
                 </span>
                 <p class="text-base leading-6 text-heading">
@@ -167,15 +182,22 @@ const submit = (status: 'approved' | 'rejected') => {
             </template>
 
             <div v-else class="flex flex-col gap-2 rounded-lg bg-subtle p-4">
-                <span class="text-xs font-semibold tracking-[0.1px] text-body uppercase">
+                <span
+                    class="text-xs font-semibold tracking-[0.1px] text-body uppercase"
+                >
                     Review Notes
                 </span>
                 <p class="text-base leading-6 whitespace-pre-line text-heading">
-                    {{ application.review_notes || 'No review notes were provided.' }}
+                    {{
+                        application.review_notes ||
+                        'No review notes were provided.'
+                    }}
                 </p>
                 <p class="text-sm leading-5 text-body">
                     Reviewed
-                    <template v-if="application.reviewer">by {{ application.reviewer.name }}</template>
+                    <template v-if="application.reviewer"
+                        >by {{ application.reviewer.name }}</template
+                    >
                     on {{ formatDate(application.updated_at) }}.
                 </p>
             </div>

@@ -17,6 +17,9 @@ withDefaults(
         :class="[radius, $props.class]"
         :style="{ width: `${size}px`, height: `${size}px` }"
     >
-        <PawPrint :style="{ width: `${size / 2}px`, height: `${size / 2}px` }" class="text-logo-ink" />
+        <PawPrint
+            :style="{ width: `${size / 2}px`, height: `${size / 2}px` }"
+            class="text-logo-ink"
+        />
     </div>
 </template>

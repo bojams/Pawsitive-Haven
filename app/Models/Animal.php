@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
+ * @property AnimalStatus $status
  * @property string $created_by
  */
 class Animal extends Model

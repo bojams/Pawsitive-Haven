@@ -26,11 +26,13 @@ const props = defineProps<{
     };
 }>();
 
-const existingNotes: MedicalNote[] = (props.animal?.medical_notes ?? []).map((note) => ({
-    id: note.id,
-    note_date: note.note_date,
-    note: note.note,
-}));
+const existingNotes: MedicalNote[] = (props.animal?.medical_notes ?? []).map(
+    (note) => ({
+        id: note.id,
+        note_date: note.note_date,
+        note: note.note,
+    }),
+);
 
 const form = useForm({
     name: props.animal?.name ?? '',
@@ -101,7 +103,10 @@ const sterilizationModel = computed({
 });
 
 const existingPhotos = computed(
-    () => props.animal?.photos?.filter((photo) => !form.removed_photo_ids.includes(photo.id)) ?? [],
+    () =>
+        props.animal?.photos?.filter(
+            (photo) => !form.removed_photo_ids.includes(photo.id),
+        ) ?? [],
 );
 
 const photoInput = ref<HTMLInputElement | null>(null);
@@ -151,7 +156,9 @@ const submit = () => {
         aria-label="Add or edit animal record"
     >
         <div class="border-b border-line pb-4">
-            <h2 class="font-display text-lg leading-[26px] font-semibold text-heading">
+            <h2
+                class="font-display text-lg leading-[26px] font-semibold text-heading"
+            >
                 Add / Edit Animal Profile &amp; Health Record
             </h2>
         </div>
@@ -191,7 +198,9 @@ const submit = () => {
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <Label for="animal-sterilization">Sterilization Status</Label>
+                    <Label for="animal-sterilization"
+                        >Sterilization Status</Label
+                    >
                     <SelectField
                         id="animal-sterilization"
                         v-model="sterilizationModel"
@@ -219,20 +228,28 @@ const submit = () => {
                         class="min-h-[82px]"
                     />
                     <p v-if="existingNotes.length" class="text-xs text-faint">
-                        {{ existingNotes.length }} existing medical note(s) retained.
+                        {{ existingNotes.length }} existing medical note(s)
+                        retained.
                     </p>
-                    <InputError :message="form.errors['medical_notes.0.note']" />
+                    <InputError
+                        :message="form.errors['medical_notes.0.note']"
+                    />
                 </div>
             </div>
 
             <details class="rounded-lg border border-line bg-subtle p-4">
-                <summary class="cursor-pointer text-sm font-semibold text-heading">
+                <summary
+                    class="cursor-pointer text-sm font-semibold text-heading"
+                >
                     More details
                 </summary>
                 <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div class="flex flex-col gap-1.5">
                         <Label for="animal-registry">Registry Code</Label>
-                        <Input id="animal-registry" v-model="form.registry_code" />
+                        <Input
+                            id="animal-registry"
+                            v-model="form.registry_code"
+                        />
                         <InputError :message="form.errors.registry_code" />
                     </div>
                     <div class="flex flex-col gap-1.5">
@@ -252,7 +269,8 @@ const submit = () => {
                             min="0"
                             :model-value="form.age_months ?? ''"
                             @update:model-value="
-                                form.age_months = $event === '' ? null : Number($event)
+                                form.age_months =
+                                    $event === '' ? null : Number($event)
                             "
                         />
                         <InputError :message="form.errors.age_months" />
@@ -280,15 +298,25 @@ const submit = () => {
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <Label for="animal-location">Shelter Location</Label>
-                        <Input id="animal-location" v-model="form.shelter_location" />
+                        <Input
+                            id="animal-location"
+                            v-model="form.shelter_location"
+                        />
                         <InputError :message="form.errors.shelter_location" />
                     </div>
-                    <div class="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
+                    <div
+                        class="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3"
+                    >
                         <Label for="animal-description">Description</Label>
-                        <Textarea id="animal-description" v-model="form.description" />
+                        <Textarea
+                            id="animal-description"
+                            v-model="form.description"
+                        />
                         <InputError :message="form.errors.description" />
                     </div>
-                    <div class="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
+                    <div
+                        class="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3"
+                    >
                         <Label>Photos</Label>
                         <div class="flex flex-wrap gap-3">
                             <div
@@ -314,7 +342,11 @@ const submit = () => {
                                 :key="preview"
                                 class="relative size-20 overflow-hidden rounded-lg border border-line"
                             >
-                                <img :src="preview" :alt="form.name" class="h-full w-full object-cover" />
+                                <img
+                                    :src="preview"
+                                    :alt="form.name"
+                                    class="h-full w-full object-cover"
+                                />
                                 <button
                                     type="button"
                                     class="absolute top-1 right-1 rounded-full bg-black/60 p-1 text-white"
@@ -345,8 +377,14 @@ const submit = () => {
                 </div>
             </details>
 
-            <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-4">
-                <Button type="submit" :disabled="form.processing" class="min-w-[185px]">
+            <div
+                class="flex flex-wrap justify-end gap-3 border-t border-line pt-4"
+            >
+                <Button
+                    type="submit"
+                    :disabled="form.processing"
+                    class="min-w-[185px]"
+                >
                     {{ form.processing ? 'Saving...' : 'Save Animal Record' }}
                 </Button>
             </div>

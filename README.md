@@ -138,12 +138,12 @@ Untuk mencoba tampilan saja, Anda bisa memakai SQLite. Ubah `DB_CONNECTION=sqlit
 
 Akun demo (password: `password`):
 
-| Role    | Email                             | Keterangan                  |
-| ------- | --------------------------------- | --------------------------- |
-| Admin   | maya.sari@pawsitivehaven.org      | Lead Staff, kelola pengguna |
-| Staff   | andi.p@pawsitivehaven.org         | Verifikasi pengajuan        |
-| Staff   | bima.l@pawsitivehaven.org         | Status undangan `pending`   |
-| Adopter | clara.wijaya@example.com          | Punya riwayat pengajuan     |
+| Role    | Email                        | Keterangan                  |
+| ------- | ---------------------------- | --------------------------- |
+| Admin   | maya.sari@pawsitivehaven.org | Lead Staff, kelola pengguna |
+| Staff   | andi.p@pawsitivehaven.org    | Verifikasi pengajuan        |
+| Staff   | bima.l@pawsitivehaven.org    | Status undangan `pending`   |
+| Adopter | clara.wijaya@example.com     | Punya riwayat pengajuan     |
 
 Akun adopter lain di seeder: `raka.pratama@example.com`, `nadia.kusuma@example.com`, `sinta.dewi@example.com`, dan `daniel.santoso@example.com`. Seluruh tampilan memakai label bahasa Inggris sesuai rancangan Figma, sementara komentar kode dan dokumentasi ini tetap bahasa Indonesia.
 

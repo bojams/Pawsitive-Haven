@@ -128,7 +128,8 @@ const submit = () => {
                 class="mt-0.5 size-5 shrink-0 rounded border-line text-brand focus:ring-brand"
             />
             <span class="text-sm leading-5 text-body">
-                I agree to Pawsitive Haven's adoption guidelines and privacy policy.
+                I agree to Pawsitive Haven's adoption guidelines and privacy
+                policy.
             </span>
         </label>
 
@@ -140,7 +141,11 @@ const submit = () => {
             data-test="register-user-button"
         >
             <Spinner v-if="form.processing" />
-            {{ form.processing ? 'Creating account...' : 'Create Adopter Account' }}
+            {{
+                form.processing
+                    ? 'Creating account...'
+                    : 'Create Adopter Account'
+            }}
         </Button>
     </form>
 

@@ -28,10 +28,14 @@ const statusMessage = (application: AdoptionApplication): string => {
     }
 };
 
-const isActive = (status: AdoptionStatus) => status === 'pending' || status === 'approved';
+const isActive = (status: AdoptionStatus) =>
+    status === 'pending' || status === 'approved';
 
 const activeCount = computed(
-    () => props.applications.data.filter((application) => isActive(application.status)).length,
+    () =>
+        props.applications.data.filter((application) =>
+            isActive(application.status),
+        ).length,
 );
 
 const visible = computed(() =>
@@ -43,7 +47,9 @@ const visible = computed(() =>
 );
 
 const photoUrl = (application: AdoptionApplication) =>
-    application.animal?.photos?.[0]?.photo_url ?? application.animal?.photo_url ?? null;
+    application.animal?.photos?.[0]?.photo_url ??
+    application.animal?.photo_url ??
+    null;
 
 const cancelRequest = (application: AdoptionApplication) => {
     if (window.confirm('Cancel this adoption request?')) {
@@ -58,18 +64,26 @@ const cancelRequest = (application: AdoptionApplication) => {
     <div class="mx-auto max-w-[896px] px-6 py-8">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-col gap-1">
-                <h1 class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading">
+                <h1
+                    class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading"
+                >
                     My Applications
                 </h1>
                 <p class="text-base leading-6 text-body">
                     Track the review status of your adoption requests.
                 </p>
             </div>
-            <div class="flex items-center gap-1 rounded-lg border border-line bg-card p-1">
+            <div
+                class="flex items-center gap-1 rounded-lg border border-line bg-card p-1"
+            >
                 <button
                     type="button"
                     class="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm leading-5 font-semibold tracking-[0.1px] transition-colors"
-                    :class="tab === 'active' ? 'bg-brand-soft text-brand' : 'text-body hover:bg-subtle'"
+                    :class="
+                        tab === 'active'
+                            ? 'bg-brand-soft text-brand'
+                            : 'text-body hover:bg-subtle'
+                    "
                     @click="tab = 'active'"
                 >
                     Active Requests ({{ activeCount }})
@@ -77,7 +91,11 @@ const cancelRequest = (application: AdoptionApplication) => {
                 <button
                     type="button"
                     class="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm leading-5 font-semibold tracking-[0.1px] transition-colors"
-                    :class="tab === 'history' ? 'bg-brand-soft text-brand' : 'text-body hover:bg-subtle'"
+                    :class="
+                        tab === 'history'
+                            ? 'bg-brand-soft text-brand'
+                            : 'text-body hover:bg-subtle'
+                    "
                     @click="tab = 'history'"
                 >
                     History
@@ -85,7 +103,10 @@ const cancelRequest = (application: AdoptionApplication) => {
             </div>
         </div>
 
-        <section class="flex flex-col gap-4" aria-label="Adoption application list">
+        <section
+            class="flex flex-col gap-4"
+            aria-label="Adoption application list"
+        >
             <article
                 v-for="application in visible"
                 :key="application.id"
@@ -103,32 +124,50 @@ const cancelRequest = (application: AdoptionApplication) => {
                             :alt="application.animal.name"
                             class="h-full w-full object-cover"
                         />
-                        <span v-else class="flex h-full items-center justify-center">
+                        <span
+                            v-else
+                            class="flex h-full items-center justify-center"
+                        >
                             <PawPrint class="size-8 text-faint/40" />
                         </span>
                     </Link>
                     <div class="flex min-w-0 flex-col gap-1">
-                        <h2 class="font-display text-lg leading-[26px] font-semibold text-heading">
+                        <h2
+                            class="font-display text-lg leading-[26px] font-semibold text-heading"
+                        >
                             {{ application.animal?.name ?? 'Animal' }}
                         </h2>
                         <p class="truncate text-sm leading-5 text-body">
-                            {{ application.animal?.breed ?? 'Mixed breed' }} • Applied
+                            {{ application.animal?.breed ?? 'Mixed breed' }} •
+                            Applied
                             {{ formatDate(application.created_at) }}
                         </p>
-                        <p class="text-sm leading-5 text-body">{{ statusMessage(application) }}</p>
+                        <p class="text-sm leading-5 text-body">
+                            {{ statusMessage(application) }}
+                        </p>
                         <div
                             v-if="application.status !== 'pending'"
                             class="mt-1 rounded-lg bg-subtle px-3 py-2"
                         >
-                            <p class="text-xs font-semibold tracking-[0.1px] text-body uppercase">
+                            <p
+                                class="text-xs font-semibold tracking-[0.1px] text-body uppercase"
+                            >
                                 Shelter review
                             </p>
-                            <p class="mt-1 text-sm leading-5 whitespace-pre-line text-heading">
-                                {{ application.review_notes || 'No additional notes were provided.' }}
+                            <p
+                                class="mt-1 text-sm leading-5 whitespace-pre-line text-heading"
+                            >
+                                {{
+                                    application.review_notes ||
+                                    'No additional notes were provided.'
+                                }}
                             </p>
                             <p class="mt-1 text-xs text-faint">
                                 Reviewed
-                                <template v-if="application.reviewer">by {{ application.reviewer.name }}</template>
+                                <template v-if="application.reviewer"
+                                    >by
+                                    {{ application.reviewer.name }}</template
+                                >
                                 on {{ formatDate(application.updated_at) }}
                             </p>
                         </div>
@@ -150,7 +189,11 @@ const cancelRequest = (application: AdoptionApplication) => {
                 class="rounded-xl border border-line bg-card p-12 text-center shadow-card"
             >
                 <p class="font-display text-lg font-semibold text-heading">
-                    {{ tab === 'active' ? 'No active requests' : 'No application history yet' }}
+                    {{
+                        tab === 'active'
+                            ? 'No active requests'
+                            : 'No application history yet'
+                    }}
                 </p>
                 <p class="mt-1 text-sm text-body">
                     {{
