@@ -43,11 +43,13 @@ class CatalogController extends Controller
             ->through(fn (Animal $animal) => [
                 'id' => $animal->id,
                 'name' => $animal->name,
+                'registry_code' => $animal->registry_code,
                 'species' => $animal->species,
                 'breed' => $animal->breed,
                 'gender' => $animal->gender,
                 'age_months' => $animal->age_months,
                 'size' => $animal->size,
+                'weight_kg' => $animal->weight_kg,
                 'status' => $animal->status,
                 'vaccinated' => $animal->vaccinated,
                 'sterilized' => $animal->sterilized,

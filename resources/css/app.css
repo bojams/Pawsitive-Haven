@@ -9,9 +9,11 @@
 
 @theme inline {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display:
+        'Nunito', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -59,77 +61,107 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    /* Pawsitive Haven design tokens (Figma). */
+    --color-page: #f8f9fa;
+    --color-heading: #343a40;
+    --color-body: #495057;
+    --color-faint: #6c757d;
+    --color-line: #dee2e6;
+    --color-subtle: #f1f4f8;
+    --color-brand: #1c6090;
+    --color-brand-soft: #e8f2ff;
+    --color-logo: #ffede3;
+    --color-logo-line: #ffdcc3;
+    --color-logo-ink: #8a4d0e;
+    --color-leaf-soft: #ecf7d8;
+    --color-leaf: #496800;
+    --color-mint-soft: #d3f9d8;
+    --color-mint-dot: #28a745;
+    --color-mint-ink: #002106;
+    --color-amber-soft: #ffdf9e;
+    --color-amber-dot: #ffc107;
+    --color-amber-ink: #261a00;
+    --color-rose-soft: #ffdad9;
+    --color-rose-dot: #dc3545;
+    --color-rose-ink: #92001f;
+    --color-danger: #ba1830;
+    --color-approve: #006e25;
+    --color-neutral-soft: #e9eef4;
+
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-header: 0 1px 3px 0 rgb(52 58 64 / 0.04);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --background: #f8f9fa;
+    --foreground: #343a40;
+    --card: #ffffff;
+    --card-foreground: #343a40;
+    --popover: #ffffff;
+    --popover-foreground: #343a40;
+    --primary: #1c6090;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f4f8;
+    --secondary-foreground: #343a40;
+    --muted: #f1f4f8;
+    --muted-foreground: #6c757d;
+    --accent: #e8f2ff;
+    --accent-foreground: #1c6090;
+    --destructive: #ba1830;
+    --destructive-foreground: #ffffff;
+    --border: #dee2e6;
+    --input: #dee2e6;
+    --ring: #1c6090;
+    --chart-1: #1c6090;
+    --chart-2: #496800;
+    --chart-3: #8a4d0e;
+    --chart-4: #ffc107;
+    --chart-5: #dc3545;
+    --radius: 0.5rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #495057;
+    --sidebar-primary: #1c6090;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e8f2ff;
+    --sidebar-accent-foreground: #1c6090;
+    --sidebar-border: #dee2e6;
+    --sidebar-ring: #1c6090;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #f8f9fa;
+    --foreground: #343a40;
+    --card: #ffffff;
+    --card-foreground: #343a40;
+    --popover: #ffffff;
+    --popover-foreground: #343a40;
+    --primary: #1c6090;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f4f8;
+    --secondary-foreground: #343a40;
+    --muted: #f1f4f8;
+    --muted-foreground: #6c757d;
+    --accent: #e8f2ff;
+    --accent-foreground: #1c6090;
+    --destructive: #ba1830;
+    --destructive-foreground: #ffffff;
+    --border: #dee2e6;
+    --input: #dee2e6;
+    --ring: #1c6090;
+    --chart-1: #1c6090;
+    --chart-2: #496800;
+    --chart-3: #8a4d0e;
+    --chart-4: #ffc107;
+    --chart-5: #dc3545;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #495057;
+    --sidebar-primary: #1c6090;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e8f2ff;
+    --sidebar-accent-foreground: #1c6090;
+    --sidebar-border: #dee2e6;
+    --sidebar-ring: #1c6090;
 }
 
 @layer base {
@@ -138,6 +170,6 @@
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-page font-sans text-heading antialiased;
     }
 }

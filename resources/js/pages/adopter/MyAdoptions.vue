@@ -1,105 +1,160 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { PawPrint } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
 import Pagination from '@/components/Pagination.vue';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { formatDate } from '@/lib/labels';
-import { index as catalogIndex } from '@/routes/catalog';
-import { show } from '@/routes/catalog';
-import { cancel, index } from '@/routes/adoptions';
-import type { AdoptionApplication, Paginated } from '@/types';
+import { cancel } from '@/routes/adoptions';
+import { index as catalogIndex, show as catalogShow } from '@/routes/catalog';
+import type { AdoptionApplication, AdoptionStatus, Paginated } from '@/types';
 
-defineProps<{ applications: Paginated<AdoptionApplication> }>();
+const props = defineProps<{
+    applications: Paginated<AdoptionApplication>;
+}>();
 
-defineOptions({
-    layout: {
-        breadcrumbs: [{ title: 'Pengajuan Saya', href: index() }],
-    },
-});
+const tab = ref<'active' | 'history'>('active');
 
-function cancelApplication(application: AdoptionApplication) {
-    if (confirm('Batalkan pengajuan adopsi ini?')) {
-        router.patch(cancel.url(application.id), {}, { preserveScroll: true });
+const statusMessage = (application: AdoptionApplication): string => {
+    if (application.status === 'rejected' || application.status === 'cancelled') {
+        return application.review_notes ?? 'This request is no longer active.';
     }
-}
+    if (application.status === 'approved') {
+        return 'Approved! Ready to schedule your shelter meet-and-greet.';
+    }
+    return 'Our team is reviewing your home environment details.';
+};
+
+const isActive = (status: AdoptionStatus) => status === 'pending' || status === 'approved';
+
+const activeCount = computed(
+    () => props.applications.data.filter((application) => isActive(application.status)).length,
+);
+
+const visible = computed(() =>
+    props.applications.data.filter((application) =>
+        tab.value === 'active'
+            ? isActive(application.status)
+            : !isActive(application.status),
+    ),
+);
+
+const photoUrl = (application: AdoptionApplication) =>
+    application.animal?.photos?.[0]?.photo_url ?? application.animal?.photo_url ?? null;
+
+const cancelRequest = (application: AdoptionApplication) => {
+    if (window.confirm('Cancel this adoption request?')) {
+        router.patch(cancel(application.id).url);
+    }
+};
 </script>
 
 <template>
-    <Head title="Pengajuan Saya" />
+    <Head title="My Applications" />
 
-    <div class="space-y-6 p-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight">Pengajuan Adopsi Saya</h1>
-            <p class="text-sm text-muted-foreground">
-                Pantau status pengajuan adopsi Anda di sini.
-            </p>
+    <div class="mx-auto max-w-[896px] px-6 py-8">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+                <h1 class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading">
+                    My Applications
+                </h1>
+                <p class="text-base leading-6 text-body">
+                    Track the review status of your adoption requests.
+                </p>
+            </div>
+            <div class="flex items-center gap-1 rounded-lg border border-line bg-card p-1">
+                <button
+                    type="button"
+                    class="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm leading-5 font-semibold tracking-[0.1px] transition-colors"
+                    :class="tab === 'active' ? 'bg-brand-soft text-brand' : 'text-body hover:bg-subtle'"
+                    @click="tab = 'active'"
+                >
+                    Active Requests ({{ activeCount }})
+                </button>
+                <button
+                    type="button"
+                    class="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm leading-5 font-semibold tracking-[0.1px] transition-colors"
+                    :class="tab === 'history' ? 'bg-brand-soft text-brand' : 'text-body hover:bg-subtle'"
+                    @click="tab = 'history'"
+                >
+                    History
+                </button>
+            </div>
         </div>
 
-        <div v-if="applications.data.length" class="space-y-4">
-            <Card v-for="application in applications.data" :key="application.id">
-                <CardContent class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <div
-                        class="size-20 shrink-0 overflow-hidden rounded-lg bg-muted"
+        <section class="flex flex-col gap-4" aria-label="Adoption application list">
+            <article
+                v-for="application in visible"
+                :key="application.id"
+                class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-card p-5 shadow-card"
+            >
+                <div class="flex min-w-0 items-center gap-4">
+                    <Link
+                        v-if="application.animal"
+                        :href="catalogShow(application.animal.id).url"
+                        class="size-20 shrink-0 overflow-hidden rounded-lg bg-subtle"
                     >
                         <img
-                            v-if="application.animal?.photos?.[0]"
-                            :src="application.animal.photos[0].photo_url"
+                            v-if="photoUrl(application)"
+                            :src="photoUrl(application)!"
                             :alt="application.animal.name"
                             class="h-full w-full object-cover"
                         />
-                        <div
-                            v-else
-                            class="flex h-full items-center justify-center"
-                        >
-                            <PawPrint class="size-8 text-muted-foreground/40" />
-                        </div>
-                    </div>
-                    <div class="min-w-0 flex-1 space-y-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <Link
-                                :href="show(application.animal_id)"
-                                class="font-semibold hover:underline"
-                            >
-                                {{ application.animal?.name }}
-                            </Link>
-                            <AdoptionStatusBadge :status="application.status" />
-                        </div>
-                        <p class="text-xs text-muted-foreground">
-                            Diajukan {{ formatDate(application.created_at) }}
+                        <span v-else class="flex h-full items-center justify-center">
+                            <PawPrint class="size-8 text-faint/40" />
+                        </span>
+                    </Link>
+                    <div class="flex min-w-0 flex-col gap-1">
+                        <h2 class="font-display text-lg leading-[26px] font-semibold text-heading">
+                            {{ application.animal?.name ?? 'Animal' }}
+                        </h2>
+                        <p class="truncate text-sm leading-5 text-body">
+                            {{ application.animal?.breed ?? 'Mixed breed' }} • Applied
+                            {{ formatDate(application.created_at) }}
                         </p>
-                        <p
-                            v-if="application.review_notes"
-                            class="text-sm text-muted-foreground"
+                        <p class="text-sm leading-5 text-body">{{ statusMessage(application) }}</p>
+                        <button
+                            v-if="application.status === 'pending'"
+                            type="button"
+                            class="w-fit text-sm leading-5 font-semibold text-danger hover:underline"
+                            @click="cancelRequest(application)"
                         >
-                            Catatan review: {{ application.review_notes }}
-                        </p>
+                            Cancel request
+                        </button>
                     </div>
-                    <Button
-                        v-if="application.status === 'pending'"
-                        variant="outline"
-                        size="sm"
-                        @click="cancelApplication(application)"
-                    >
-                        Batalkan
-                    </Button>
-                </CardContent>
-            </Card>
+                </div>
+                <AdoptionStatusBadge :status="application.status" />
+            </article>
 
-            <Pagination :paginator="applications" />
-        </div>
+            <div
+                v-if="visible.length === 0"
+                class="rounded-xl border border-line bg-card p-12 text-center shadow-card"
+            >
+                <p class="font-display text-lg font-semibold text-heading">
+                    {{ tab === 'active' ? 'No active requests' : 'No application history yet' }}
+                </p>
+                <p class="mt-1 text-sm text-body">
+                    {{
+                        tab === 'active'
+                            ? 'Browse the catalog and apply for a companion you love.'
+                            : 'Your completed applications will appear here.'
+                    }}
+                </p>
+                <Link
+                    v-if="tab === 'active'"
+                    :href="catalogIndex().url"
+                    class="mt-4 inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-white"
+                >
+                    Browse Animals
+                </Link>
+            </div>
+        </section>
 
-        <div
-            v-else
-            class="rounded-xl border border-dashed py-16 text-center"
-        >
-            <p class="text-muted-foreground">
-                Anda belum memiliki pengajuan adopsi.
-            </p>
-            <Button as-child class="mt-4">
-                <Link :href="catalogIndex()">Jelajahi Katalog</Link>
-            </Button>
-        </div>
+        <Pagination
+            class="mt-6"
+            :paginator="applications"
+            variant="simple"
+            noun="applications"
+        />
     </div>
 </template>

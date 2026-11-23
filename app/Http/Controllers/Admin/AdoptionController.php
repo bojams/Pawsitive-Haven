@@ -6,6 +6,7 @@ use App\Enums\AdoptionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReviewAdoptionRequest;
 use App\Models\AdoptionApplication;
+use App\Models\Animal;
 use App\Services\AdoptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,17 +25,33 @@ class AdoptionController extends Controller
         $applications = AdoptionApplication::query()
             ->with(['animal.photos', 'applicant:id,name,email,phone', 'reviewer:id,name'])
             ->when($request->input('status'), fn ($query, $status) => $query->where('status', $status))
+            ->when($request->input('species'), fn ($query, $species) => $query->whereHas('animal', fn ($sub) => $sub->where('species', $species)))
             ->when($request->input('search'), fn ($query, $search) => $query->where(fn ($q) => $q
                 ->whereHas('applicant', fn ($sub) => $sub->where('name', 'like', "%{$search}%"))
-                ->orWhereHas('animal', fn ($sub) => $sub->where('name', 'like', "%{$search}%"))))
+                ->orWhereHas('animal', fn ($sub) => $sub->where('name', 'like', "%{$search}%"))
+                ->orWhere('id', 'like', "%{$search}%")))
             ->latest()
-            ->paginate(10)
+            ->paginate(5)
             ->withQueryString();
 
         return Inertia::render('admin/adoptions/Index', [
             'applications' => $applications,
-            'filters' => $request->only(['search', 'status']),
+            'filters' => $request->only(['search', 'status', 'species']),
             'statusOptions' => collect(AdoptionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
+            'speciesOptions' => Animal::query()->distinct()->orderBy('species')->pluck('species'),
+            'pendingCount' => AdoptionApplication::where('status', AdoptionStatus::Pending)->count(),
+        ]);
+    }
+
+    /**
+     * Detail verifikasi satu pengajuan (FR-004).
+     */
+    public function show(AdoptionApplication $application): Response
+    {
+        $application->load(['animal.photos', 'applicant:id,name,email,phone', 'reviewer:id,name']);
+
+        return Inertia::render('admin/adoptions/Verify', [
+            'application' => $application,
         ]);
     }
 
@@ -50,6 +67,6 @@ class AdoptionController extends Controller
             $request->validated('review_notes'),
         );
 
-        return back()->with('success', 'Pengajuan adopsi berhasil diverifikasi.');
+        return back()->with('success', 'The adoption application has been reviewed.');
     }
 }

@@ -18,15 +18,18 @@ class Animal extends Model
 
     protected $fillable = [
         'name',
+        'registry_code',
         'species',
         'breed',
         'gender',
         'age_months',
         'size',
+        'weight_kg',
         'description',
         'health_status',
         'vaccinated',
         'sterilized',
+        'microchipped',
         'status',
         'shelter_location',
         'created_by',
@@ -40,7 +43,9 @@ class Animal extends Model
             'status' => AnimalStatus::class,
             'vaccinated' => 'boolean',
             'sterilized' => 'boolean',
+            'microchipped' => 'boolean',
             'age_months' => 'integer',
+            'weight_kg' => 'float',
             'views' => 'integer',
             'likes' => 'integer',
         ];

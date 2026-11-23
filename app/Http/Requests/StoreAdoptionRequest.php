@@ -27,10 +27,10 @@ class StoreAdoptionRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'reason' => 'alasan adopsi',
-            'living_condition' => 'kondisi tempat tinggal',
-            'experience' => 'pengalaman merawat hewan',
-            'contact_phone' => 'nomor telepon',
+            'reason' => 'reason for adoption',
+            'living_condition' => 'living conditions',
+            'experience' => 'pet care experience',
+            'contact_phone' => 'phone number',
         ];
     }
 }

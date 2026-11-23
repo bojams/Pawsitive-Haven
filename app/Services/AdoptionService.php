@@ -24,7 +24,7 @@ class AdoptionService
 
         if (! $animal->isAvailable()) {
             throw ValidationException::withMessages([
-                'animal' => 'Hewan ini sudah tidak tersedia untuk diadopsi.',
+                'animal' => 'This companion is no longer available for adoption.',
             ]);
         }
 
@@ -35,7 +35,7 @@ class AdoptionService
 
         if ($hasPending) {
             throw ValidationException::withMessages([
-                'animal' => 'Anda sudah memiliki pengajuan yang menunggu verifikasi untuk hewan ini.',
+                'animal' => 'You already have a pending application for this companion.',
             ]);
         }
 
@@ -58,7 +58,7 @@ class AdoptionService
     {
         if (! $application->isPending()) {
             throw ValidationException::withMessages([
-                'status' => 'Pengajuan ini sudah diverifikasi sebelumnya.',
+                'status' => 'This application has already been reviewed.',
             ]);
         }
 
@@ -79,7 +79,7 @@ class AdoptionService
                     ->each(fn (AdoptionApplication $other) => $other->update([
                         'status' => AdoptionStatus::Rejected,
                         'reviewed_by' => $reviewer->id,
-                        'review_notes' => 'Hewan ini sudah diadopsi oleh pengaju lain.',
+                        'review_notes' => 'This companion has been adopted by another applicant.',
                     ]));
             }
 
@@ -93,7 +93,7 @@ class AdoptionService
     public function cancel(AdoptionApplication $application, User $applicant): AdoptionApplication
     {
         if ($application->applicant_id !== $applicant->id || ! $application->isPending()) {
-            abort(403, 'Pengajuan ini tidak dapat dibatalkan.');
+            abort(403, 'This application cannot be cancelled.');
         }
 
         $application->update(['status' => AdoptionStatus::Cancelled]);

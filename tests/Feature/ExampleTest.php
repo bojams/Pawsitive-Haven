@@ -11,8 +11,9 @@ class ExampleTest extends TestCase
 
     public function test_returns_a_successful_response()
     {
-        $response = $this->get(route('home'));
+        $this->get(route('home'))
+            ->assertRedirect(route('catalog.index'));
 
-        $response->assertOk();
+        $this->get(route('catalog.index'))->assertOk();
     }
 }

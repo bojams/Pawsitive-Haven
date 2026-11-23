@@ -1,19 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { useDebounceFn } from '@vueuse/core';
-import { Pencil, Plus, Search, Trash2 } from '@lucide/vue';
-import { reactive, watch } from 'vue';
+import { Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import AnimalFormPanel from './AnimalFormPanel.vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import {
     Table,
     TableBody,
@@ -22,170 +14,137 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatAge } from '@/lib/labels';
-import { create, destroy, edit, index } from '@/routes/admin/animals';
+import { index, destroy, edit } from '@/routes/admin/animals';
+import { show as catalogShow } from '@/routes/catalog';
 import type { Animal, Paginated, SelectOption } from '@/types';
 
 const props = defineProps<{
     animals: Paginated<Animal>;
     filters: { search?: string; status?: string };
     statusOptions: SelectOption[];
+    options: {
+        genders: SelectOption[];
+        sizes: SelectOption[];
+        statuses: SelectOption[];
+    };
+    editingAnimal?: Animal | null;
 }>();
 
-defineOptions({
-    layout: {
-        breadcrumbs: [{ title: 'Data Hewan', href: index() }],
-    },
-});
+const healthSummary = (animal: Animal) =>
+    [
+        animal.vaccinated ? 'Vaccinated' : 'Not vaccinated',
+        animal.sterilized ? (animal.gender === 'female' ? 'Spayed' : 'Neutered') : 'Not sterilized',
+    ].join(' • ');
 
-const form = reactive({
-    search: props.filters.search ?? '',
-    status: props.filters.status ?? 'all',
-});
-
-const applyFilters = useDebounceFn(() => {
-    router.get(
-        index.url({
-            query: {
-                search: form.search || undefined,
-                status: form.status === 'all' ? undefined : form.status,
-            },
-        }),
-        {},
-        { preserveState: true, preserveScroll: true, replace: true },
-    );
-}, 300);
-
-watch(form, applyFilters);
-
-function deleteAnimal(animal: Animal) {
-    if (confirm(`Hapus data hewan "${animal.name}"?`)) {
+const deleteAnimal = (animal: Animal) => {
+    if (window.confirm(`Delete ${animal.name} from the registry?`)) {
         router.delete(destroy.url(animal.id), { preserveScroll: true });
     }
-}
+};
 </script>
 
 <template>
-    <Head title="Data Hewan" />
+    <Head title="Animal Registry" />
 
-    <div class="space-y-6 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">Data Hewan Rescue</h1>
-                <p class="text-sm text-muted-foreground">
-                    Kelola data hewan, foto, dan rekam kesehatan.
-                </p>
-            </div>
+    <AppLayout title="Animal Registry">
+        <template #actions>
             <Button as-child>
-                <Link :href="create()">
-                    <Plus /> Tambah Hewan
+                <Link :href="index().url">
+                    <Plus class="size-[14px]" />
+                    Add Animal
                 </Link>
             </Button>
-        </div>
+        </template>
 
-        <div class="flex flex-wrap gap-3">
-            <div class="relative w-full sm:w-72">
-                <Search
-                    class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                    v-model="form.search"
-                    placeholder="Cari nama / spesies / ras..."
-                    class="pl-9"
-                />
-            </div>
-            <Select v-model="form.status">
-                <SelectTrigger class="w-44">
-                    <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">Semua status</SelectItem>
-                    <SelectItem
-                        v-for="option in statusOptions"
-                        :key="option.value"
-                        :value="option.value"
-                    >
-                        {{ option.label }}
-                    </SelectItem>
-                </SelectContent>
-            </Select>
-        </div>
-
-        <div class="rounded-xl border">
+        <section class="overflow-hidden rounded-xl border border-line bg-card shadow-card">
             <Table>
                 <TableHeader>
-                    <TableRow>
-                        <TableHead>Hewan</TableHead>
-                        <TableHead>Spesies / Ras</TableHead>
-                        <TableHead>Umur</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Pengajuan Pending</TableHead>
-                        <TableHead class="text-right">Aksi</TableHead>
+                    <TableRow class="bg-subtle">
+                        <TableHead class="h-[52px] px-6">Animal</TableHead>
+                        <TableHead class="h-[52px] px-6">Species &amp; Breed</TableHead>
+                        <TableHead class="h-[52px] px-6">Health</TableHead>
+                        <TableHead class="h-[52px] px-6">Status</TableHead>
+                        <TableHead class="h-[52px] px-6 text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableRow
-                        v-for="animal in animals.data"
-                        :key="animal.id"
-                    >
-                        <TableCell>
+                    <TableRow v-for="animal in animals.data" :key="animal.id">
+                        <TableCell class="px-6 py-4">
                             <div class="flex items-center gap-3">
-                                <div
-                                    class="size-10 shrink-0 overflow-hidden rounded-lg bg-muted"
+                                <img
+                                    v-if="animal.photos?.[0]"
+                                    :src="animal.photos[0].photo_url"
+                                    :alt="animal.name"
+                                    class="size-11 shrink-0 rounded-lg border border-line object-cover"
+                                />
+                                <span
+                                    v-else
+                                    class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-subtle text-xs text-faint"
                                 >
-                                    <img
-                                        v-if="animal.photos?.[0]"
-                                        :src="animal.photos[0].photo_url"
-                                        :alt="animal.name"
-                                        class="h-full w-full object-cover"
-                                    />
+                                    {{ animal.registry_code ?? 'PH' }}
+                                </span>
+                                <div class="flex flex-col">
+                                    <span class="font-medium text-heading">{{ animal.name }}</span>
+                                    <span class="text-xs text-body">
+                                        {{ animal.registry_code ?? `ID #${animal.id}` }}
+                                    </span>
                                 </div>
-                                <span class="font-medium">{{ animal.name }}</span>
                             </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell class="px-6 py-4 text-body">
                             {{ animal.species }}
-                            <span class="text-muted-foreground">
-                                / {{ animal.breed ?? '-' }}
-                            </span>
+                            <template v-if="animal.breed"> • {{ animal.breed }}</template>
                         </TableCell>
-                        <TableCell>{{ formatAge(animal.age_months) }}</TableCell>
-                        <TableCell>
+                        <TableCell class="px-6 py-4 text-body">
+                            {{ healthSummary(animal) }}
+                        </TableCell>
+                        <TableCell class="px-6 py-4">
                             <AnimalStatusBadge :status="animal.status" />
                         </TableCell>
-                        <TableCell>
-                            {{ animal.pending_applications_count ?? 0 }}
-                        </TableCell>
-                        <TableCell class="text-right">
-                            <div class="flex justify-end gap-1">
-                                <Button as-child variant="ghost" size="icon">
-                                    <Link :href="edit(animal.id)">
-                                        <Pencil class="size-4" />
-                                    </Link>
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    class="text-destructive hover:text-destructive"
+                        <TableCell class="px-6 py-4">
+                            <div class="flex justify-end gap-2">
+                                <Link
+                                    :href="catalogShow(animal.id).url"
+                                    class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-card text-heading transition-colors hover:bg-subtle"
+                                    :aria-label="`View ${animal.name}`"
+                                >
+                                    <Eye class="size-[18px]" />
+                                </Link>
+                                <Link
+                                    :href="edit(animal.id).url"
+                                    class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-card text-brand transition-colors hover:bg-subtle"
+                                    :aria-label="`Edit ${animal.name}`"
+                                >
+                                    <Pencil class="size-[18px]" />
+                                </Link>
+                                <button
+                                    type="button"
+                                    class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-card text-danger transition-colors hover:bg-subtle"
+                                    :aria-label="`Delete ${animal.name}`"
                                     @click="deleteAnimal(animal)"
                                 >
-                                    <Trash2 class="size-4" />
-                                </Button>
+                                    <Trash2 class="size-[18px]" />
+                                </button>
                             </div>
                         </TableCell>
                     </TableRow>
-                    <TableRow v-if="!animals.data.length">
-                        <TableCell
-                            colspan="6"
-                            class="py-10 text-center text-muted-foreground"
-                        >
-                            Tidak ada data hewan.
+                    <TableRow v-if="animals.data.length === 0">
+                        <TableCell colspan="5" class="px-6 py-12 text-center text-body">
+                            No animals in the registry yet.
                         </TableCell>
                     </TableRow>
                 </TableBody>
             </Table>
-        </div>
+        </section>
 
-        <Pagination :paginator="animals" />
-    </div>
+        <Pagination class="mt-6" :paginator="animals" variant="simple" noun="animals" />
+
+        <AnimalFormPanel
+            class="mt-6"
+            :key="editingAnimal?.id ?? 'new'"
+            :animal="editingAnimal"
+            :status-options="statusOptions"
+            :options="options"
+        />
+    </AppLayout>
 </template>

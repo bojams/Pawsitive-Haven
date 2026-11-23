@@ -19,21 +19,21 @@ class AnimalFactory extends Factory
      */
     public function definition(): array
     {
-        $species = fake()->randomElement(['Kucing', 'Anjing', 'Kelinci']);
+        $species = fake()->randomElement(['Cat', 'Dog']);
 
         return [
             'name' => fake()->firstName(),
             'species' => $species,
-            'breed' => fake()->randomElement(['Domestik', 'Persia', 'Anggora', 'Golden Retriever', 'Poodle']),
+            'breed' => fake()->randomElement(['Domestic Shorthair', 'Persian', 'Golden Retriever', 'Beagle Mix']),
             'gender' => fake()->randomElement(AnimalGender::cases()),
             'age_months' => fake()->numberBetween(2, 96),
             'size' => fake()->randomElement(AnimalSize::cases()),
             'description' => fake()->paragraph(),
-            'health_status' => fake()->randomElement(['Sehat', 'Dalam perawatan', 'Pemulihan']),
+            'health_status' => fake()->randomElement(['Healthy', 'Under care', 'Recovering']),
             'vaccinated' => fake()->boolean(70),
             'sterilized' => fake()->boolean(50),
             'status' => AnimalStatus::Available,
-            'shelter_location' => 'Shelter Denpasar',
+            'shelter_location' => 'Pawsitive Haven South Jakarta Sanctuary',
             'created_by' => User::factory(),
         ];
     }

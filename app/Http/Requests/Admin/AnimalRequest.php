@@ -18,15 +18,18 @@ class AnimalRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
+            'registry_code' => ['nullable', 'string', 'max:20'],
             'species' => ['required', 'string', 'max:50'],
             'breed' => ['nullable', 'string', 'max:100'],
             'gender' => ['required', Rule::enum(AnimalGender::class)],
             'age_months' => ['nullable', 'integer', 'min:0', 'max:600'],
             'size' => ['nullable', Rule::enum(AnimalSize::class)],
+            'weight_kg' => ['nullable', 'numeric', 'min:0', 'max:200'],
             'description' => ['nullable', 'string', 'max:5000'],
             'health_status' => ['nullable', 'string', 'max:100'],
             'vaccinated' => ['boolean'],
             'sterilized' => ['boolean'],
+            'microchipped' => ['boolean'],
             'status' => ['required', Rule::enum(AnimalStatus::class)],
             'shelter_location' => ['nullable', 'string', 'max:150'],
 
@@ -48,15 +51,17 @@ class AnimalRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'nama hewan',
-            'species' => 'spesies',
-            'breed' => 'ras',
-            'gender' => 'jenis kelamin',
-            'age_months' => 'umur (bulan)',
-            'size' => 'ukuran',
-            'health_status' => 'status kesehatan',
-            'shelter_location' => 'lokasi shelter',
-            'photos.*' => 'foto',
+            'name' => 'animal name',
+            'registry_code' => 'registry code',
+            'species' => 'species',
+            'breed' => 'breed',
+            'gender' => 'gender',
+            'age_months' => 'age (months)',
+            'size' => 'size',
+            'weight_kg' => 'weight (kg)',
+            'health_status' => 'health status',
+            'shelter_location' => 'shelter location',
+            'photos.*' => 'photo',
         ];
     }
 }

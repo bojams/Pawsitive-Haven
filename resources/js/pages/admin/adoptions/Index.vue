@@ -1,27 +1,13 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
-import { Check, Eye, X } from '@lucide/vue';
-import { ref } from 'vue';
-import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
-import InputError from '@/components/InputError.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { useDebounceFn } from '@vueuse/core';
+import { PawPrint } from '@lucide/vue';
+import { reactive, watch } from 'vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import IconInput from '@/components/IconInput.vue';
 import Pagination from '@/components/Pagination.vue';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import SelectField from '@/components/SelectField.vue';
+import StatusPill from '@/components/StatusPill.vue';
 import {
     Table,
     TableBody,
@@ -30,245 +16,185 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/labels';
-import { index, review } from '@/routes/admin/adoptions';
-import type { AdoptionApplication, Paginated, SelectOption } from '@/types';
+import { index, show } from '@/routes/admin/adoptions';
+import { show as catalogShow } from '@/routes/catalog';
+import type { AdoptionApplication, AdoptionStatus, Paginated, SelectOption } from '@/types';
 
 const props = defineProps<{
     applications: Paginated<AdoptionApplication>;
-    filters: { search?: string; status?: string };
+    filters: { search?: string; status?: string; species?: string };
     statusOptions: SelectOption[];
+    speciesOptions: string[];
+    pendingCount: number;
 }>();
 
-defineOptions({
-    layout: {
-        breadcrumbs: [{ title: 'Verifikasi Adopsi', href: index() }],
-    },
+const form = reactive({
+    search: props.filters.search ?? '',
+    status: props.filters.status ?? '',
+    species: props.filters.species ?? '',
 });
 
-const selected = ref<AdoptionApplication | null>(null);
-const detailOpen = ref(false);
-const reviewOpen = ref(false);
-
-const form = useForm({
-    status: 'approved',
-    review_notes: '',
-});
-
-function openDetail(application: AdoptionApplication) {
-    selected.value = application;
-    detailOpen.value = true;
-}
-
-function openReview(application: AdoptionApplication, status: string) {
-    selected.value = application;
-    form.status = status;
-    form.review_notes = '';
-    reviewOpen.value = true;
-}
-
-function submitReview() {
-    if (!selected.value) return;
-
-    form.patch(review.url(selected.value.id), {
+const submit = () => {
+    router.visit(index().url, {
+        data: { ...form },
+        preserveState: true,
         preserveScroll: true,
-        onSuccess: () => {
-            reviewOpen.value = false;
-            detailOpen.value = false;
-        },
+        only: ['applications', 'filters', 'pendingCount'],
     });
-}
+};
+
+const debouncedSubmit = useDebounceFn(submit, 300);
+
+watch(
+    () => ({ ...form }),
+    () => debouncedSubmit(),
+    { deep: true },
+);
+
+const statusTone = (status: AdoptionStatus) =>
+    status === 'pending'
+        ? 'amber'
+        : status === 'approved'
+          ? 'mint'
+          : status === 'rejected'
+            ? 'rose'
+            : 'neutral';
+
+const photoUrl = (application: AdoptionApplication) =>
+    application.animal?.photos?.[0]?.photo_url ?? application.animal?.photo_url ?? null;
 </script>
 
 <template>
-    <Head title="Verifikasi Adopsi" />
+    <Head title="Adoption Applications" />
 
-    <div class="space-y-6 p-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight">Verifikasi Adopsi</h1>
-            <p class="text-sm text-muted-foreground">
-                Tinjau dan verifikasi pengajuan adopsi dari calon adopter.
-            </p>
-        </div>
+    <AppLayout title="Adoption Applications">
+        <template #actions>
+            <span class="text-sm leading-5 text-body">
+                {{ pendingCount }} pending review
+            </span>
+        </template>
 
-        <div class="rounded-xl border">
+        <section
+            class="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-card p-4 shadow-card"
+            aria-label="Filter adoption applications"
+        >
+            <IconInput
+                v-model="form.search"
+                class="min-w-[240px] flex-1"
+                placeholder="Search by applicant, animal, or ID..."
+            />
+            <SelectField
+                v-model="form.species"
+                :options="speciesOptions"
+                placeholder="All Species"
+                class="w-[140px]"
+            />
+            <SelectField
+                v-model="form.status"
+                :options="statusOptions"
+                placeholder="All Statuses"
+                class="w-[140px]"
+            />
+        </section>
+
+        <section class="mt-6 overflow-hidden rounded-xl border border-line bg-card shadow-card">
             <Table>
                 <TableHeader>
-                    <TableRow>
-                        <TableHead>Hewan</TableHead>
-                        <TableHead>Pengaju</TableHead>
-                        <TableHead>Tanggal</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead class="text-right">Aksi</TableHead>
+                    <TableRow class="bg-subtle">
+                        <TableHead class="h-[52px] px-6">ID</TableHead>
+                        <TableHead class="h-[52px] px-6">Applicant</TableHead>
+                        <TableHead class="h-[52px] px-6">Animal</TableHead>
+                        <TableHead class="h-[52px] px-6">Submitted</TableHead>
+                        <TableHead class="h-[52px] px-6">Status</TableHead>
+                        <TableHead class="h-[52px] px-6 text-right">Action</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableRow
-                        v-for="application in applications.data"
-                        :key="application.id"
-                    >
-                        <TableCell class="font-medium">
-                            {{ application.animal?.name }}
-                            <span class="text-xs text-muted-foreground">
-                                ({{ application.animal?.species }})
-                            </span>
+                    <TableRow v-for="application in applications.data" :key="application.id">
+                        <TableCell class="px-6 py-4 text-body">
+                            #APP-{{ application.id }}
                         </TableCell>
-                        <TableCell>
-                            {{ application.applicant?.name }}
-                            <p class="text-xs text-muted-foreground">
-                                {{ application.contact_phone }}
-                            </p>
-                        </TableCell>
-                        <TableCell>
-                            {{ formatDate(application.created_at) }}
-                        </TableCell>
-                        <TableCell>
-                            <AdoptionStatusBadge :status="application.status" />
-                        </TableCell>
-                        <TableCell class="text-right">
-                            <div class="flex justify-end gap-1">
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    @click="openDetail(application)"
-                                >
-                                    <Eye class="size-4" />
-                                </Button>
-                                <template v-if="application.status === 'pending'">
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        class="text-emerald-600 hover:text-emerald-600"
-                                        @click="openReview(application, 'approved')"
-                                    >
-                                        <Check class="size-4" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        class="text-destructive hover:text-destructive"
-                                        @click="openReview(application, 'rejected')"
-                                    >
-                                        <X class="size-4" />
-                                    </Button>
-                                </template>
+                        <TableCell class="px-6 py-4">
+                            <div class="flex flex-col">
+                                <span class="font-medium text-heading">
+                                    {{ application.applicant?.name ?? 'Applicant' }}
+                                </span>
+                                <span class="text-sm text-body">
+                                    {{ application.contact_phone ?? application.applicant?.phone ?? '—' }}
+                                </span>
                             </div>
                         </TableCell>
+                        <TableCell class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <Link
+                                    v-if="application.animal"
+                                    :href="catalogShow(application.animal.id).url"
+                                    class="size-11 shrink-0 overflow-hidden rounded-lg bg-subtle"
+                                >
+                                    <img
+                                        v-if="photoUrl(application)"
+                                        :src="photoUrl(application)!"
+                                        :alt="application.animal.name"
+                                        class="h-full w-full object-cover"
+                                    />
+                                    <span v-else class="flex h-full items-center justify-center">
+                                        <PawPrint class="size-5 text-faint/40" />
+                                    </span>
+                                </Link>
+                                <div class="flex flex-col">
+                                    <span class="font-medium text-heading">
+                                        {{ application.animal?.name ?? 'Animal' }}
+                                    </span>
+                                    <span class="text-sm text-body">
+                                        {{ application.animal?.species ?? 'Pet' }}
+                                        <template v-if="application.animal?.breed">
+                                            • {{ application.animal.breed }}
+                                        </template>
+                                    </span>
+                                </div>
+                            </div>
+                        </TableCell>
+                        <TableCell class="px-6 py-4 text-body">
+                            {{ formatDate(application.created_at) }}
+                        </TableCell>
+                        <TableCell class="px-6 py-4">
+                            <StatusPill
+                                :label="
+                                    application.status.charAt(0).toUpperCase() +
+                                    application.status.slice(1)
+                                "
+                                :tone="statusTone(application.status)"
+                            />
+                        </TableCell>
+                        <TableCell class="px-6 py-4 text-right">
+                            <Link
+                                :href="show(application.id).url"
+                                class="inline-flex h-11 items-center justify-center rounded-lg border border-line bg-card px-4 text-sm leading-5 font-semibold tracking-[0.1px] transition-colors"
+                                :class="
+                                    application.status === 'pending'
+                                        ? 'bg-brand text-white hover:bg-brand/90'
+                                        : 'text-heading hover:bg-subtle'
+                                "
+                            >
+                                {{ application.status === 'pending' ? 'Review' : 'View' }}
+                            </Link>
+                        </TableCell>
                     </TableRow>
-                    <TableRow v-if="!applications.data.length">
-                        <TableCell
-                            colspan="5"
-                            class="py-10 text-center text-muted-foreground"
-                        >
-                            Belum ada pengajuan adopsi.
+                    <TableRow v-if="applications.data.length === 0">
+                        <TableCell colspan="6" class="px-6 py-12 text-center text-body">
+                            No applications match your filters.
                         </TableCell>
                     </TableRow>
                 </TableBody>
             </Table>
-        </div>
+        </section>
 
-        <Pagination :paginator="applications" />
-
-        <!-- Detail pengajuan -->
-        <Dialog v-model:open="detailOpen">
-            <DialogContent class="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>
-                        Pengajuan: {{ selected?.animal?.name }}
-                    </DialogTitle>
-                    <DialogDescription>
-                        Diajukan oleh {{ selected?.applicant?.name }} pada
-                        {{ selected ? formatDate(selected.created_at) : '' }}
-                    </DialogDescription>
-                </DialogHeader>
-                <div v-if="selected" class="space-y-4 text-sm">
-                    <div>
-                        <p class="font-medium">Alasan adopsi</p>
-                        <p class="text-muted-foreground">{{ selected.reason }}</p>
-                    </div>
-                    <div>
-                        <p class="font-medium">Kondisi tempat tinggal</p>
-                        <p class="text-muted-foreground">
-                            {{ selected.living_condition }}
-                        </p>
-                    </div>
-                    <div v-if="selected.experience">
-                        <p class="font-medium">Pengalaman merawat hewan</p>
-                        <p class="text-muted-foreground">
-                            {{ selected.experience }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="font-medium">Kontak</p>
-                        <p class="text-muted-foreground">
-                            {{ selected.contact_phone }} ·
-                            {{ selected.applicant?.email }}
-                        </p>
-                    </div>
-                    <div v-if="selected.review_notes">
-                        <p class="font-medium">Catatan review</p>
-                        <p class="text-muted-foreground">
-                            {{ selected.review_notes }}
-                        </p>
-                    </div>
-                </div>
-                <DialogFooter v-if="selected?.status === 'pending'">
-                    <Button
-                        variant="outline"
-                        class="text-destructive"
-                        @click="openReview(selected!, 'rejected')"
-                    >
-                        Tolak
-                    </Button>
-                    <Button @click="openReview(selected!, 'approved')">
-                        Setujui
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-
-        <!-- Form review -->
-        <Dialog v-model:open="reviewOpen">
-            <DialogContent class="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Verifikasi Pengajuan</DialogTitle>
-                    <DialogDescription>
-                        {{ selected?.applicant?.name }} —
-                        {{ selected?.animal?.name }}
-                    </DialogDescription>
-                </DialogHeader>
-                <form class="space-y-4" @submit.prevent="submitReview">
-                    <InputError :message="form.errors.status" />
-                    <div class="grid gap-2">
-                        <Label>Keputusan</Label>
-                        <Select v-model="form.status">
-                            <SelectTrigger class="w-full">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="approved">Setujui</SelectItem>
-                                <SelectItem value="rejected">Tolak</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="review_notes">Catatan review</Label>
-                        <Textarea
-                            id="review_notes"
-                            v-model="form.review_notes"
-                            rows="3"
-                            placeholder="Catatan untuk calon adopter (opsional)"
-                        />
-                        <InputError :message="form.errors.review_notes" />
-                    </div>
-                    <DialogFooter>
-                        <Button type="submit" :disabled="form.processing">
-                            Simpan Keputusan
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    </div>
+        <Pagination
+            class="mt-6"
+            :paginator="applications"
+            variant="simple"
+            noun="applications"
+        />
+    </AppLayout>
 </template>

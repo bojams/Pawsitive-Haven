@@ -17,32 +17,31 @@ class DashboardController extends Controller
      */
     public function __invoke(): Response
     {
+        $adoptionsThisMonth = AdoptionApplication::where('status', AdoptionStatus::Approved)
+            ->where('updated_at', '>=', now()->startOfMonth())
+            ->count();
+
+        $adoptionsLastMonth = AdoptionApplication::where('status', AdoptionStatus::Approved)
+            ->whereBetween('updated_at', [now()->subMonthNoOverflow()->startOfMonth(), now()->subMonthNoOverflow()->endOfMonth()])
+            ->count();
+
         $stats = [
             'total_animals' => Animal::count(),
             'available_animals' => Animal::where('status', AnimalStatus::Available)->count(),
             'adopted_animals' => Animal::where('status', AnimalStatus::Adopted)->count(),
             'pending_applications' => AdoptionApplication::where('status', AdoptionStatus::Pending)->count(),
-            'adoptions_this_month' => AdoptionApplication::where('status', AdoptionStatus::Approved)
-                ->where('updated_at', '>=', now()->startOfMonth())
-                ->count(),
+            'adoptions_this_month' => $adoptionsThisMonth,
+            'adoptions_last_month' => $adoptionsLastMonth,
         ];
 
         $recentApplications = AdoptionApplication::with(['animal:id,name,species', 'applicant:id,name'])
-            ->where('status', AdoptionStatus::Pending)
             ->latest()
             ->take(5)
-            ->get();
-
-        $speciesCounts = Animal::query()
-            ->selectRaw('species, count(*) as total')
-            ->groupBy('species')
-            ->orderByDesc('total')
             ->get();
 
         return Inertia::render('admin/Dashboard', [
             'stats' => $stats,
             'recentApplications' => $recentApplications,
-            'speciesCounts' => $speciesCounts,
         ]);
     }
 }

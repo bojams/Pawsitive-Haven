@@ -3,6 +3,7 @@ export type User = {
     name: string;
     email: string;
     role: 'admin' | 'staff' | 'adopter';
+    account_status?: 'active' | 'pending';
     phone?: string | null;
     address?: string | null;
     avatar?: string;

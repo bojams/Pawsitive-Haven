@@ -11,9 +11,9 @@ enum AnimalSize: string
     public function label(): string
     {
         return match ($this) {
-            self::Small => 'Kecil',
-            self::Medium => 'Sedang',
-            self::Large => 'Besar',
+            self::Small => 'Small',
+            self::Medium => 'Medium',
+            self::Large => 'Large',
         };
     }
 }

@@ -22,7 +22,7 @@ class AdoptionApplicationFactory extends Factory
             'animal_id' => Animal::factory(),
             'applicant_id' => User::factory(),
             'reason' => fake()->paragraph(),
-            'living_condition' => 'Rumah dengan halaman berpagar.',
+            'living_condition' => 'House with fenced yard • Quiet residential street',
             'experience' => fake()->sentence(),
             'contact_phone' => fake()->numerify('08##########'),
             'status' => AdoptionStatus::Pending,
@@ -34,7 +34,7 @@ class AdoptionApplicationFactory extends Factory
         return $this->state(fn () => [
             'status' => AdoptionStatus::Approved,
             'reviewed_by' => User::factory(),
-            'review_notes' => 'Pengajuan disetujui.',
+            'review_notes' => 'Application approved after home check.',
         ]);
     }
 }

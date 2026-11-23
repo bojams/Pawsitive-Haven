@@ -1,0 +1,174 @@
+<script setup lang="ts">
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, PawPrint } from '@lucide/vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import InputError from '@/components/InputError.vue';
+import StatusPill from '@/components/StatusPill.vue';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { formatDate } from '@/lib/labels';
+import { review } from '@/routes/admin/adoptions';
+import { index as applicationsIndex } from '@/routes/admin/adoptions';
+import type { AdoptionApplication, AdoptionStatus } from '@/types';
+
+const props = defineProps<{
+    application: AdoptionApplication;
+}>();
+
+const form = useForm({
+    status: 'approved',
+    review_notes: props.application.review_notes ?? '',
+});
+
+const title = `Verify #APP-${props.application.id}`;
+
+const statusTone = (status: AdoptionStatus) =>
+    status === 'pending'
+        ? 'amber'
+        : status === 'approved'
+          ? 'mint'
+          : status === 'rejected'
+            ? 'rose'
+            : 'neutral';
+
+const photoUrl =
+    props.application.animal?.photos?.[0]?.photo_url ??
+    props.application.animal?.photo_url ??
+    null;
+
+const contact =
+    props.application.contact_phone ??
+    props.application.applicant?.phone ??
+    props.application.applicant?.email ??
+    'Not provided';
+
+const submit = (status: 'approved' | 'rejected') => {
+    form.status = status;
+    form.patch(review(props.application.id).url, { preserveScroll: true });
+};
+</script>
+
+<template>
+    <Head :title="title" />
+
+    <AppLayout :title="title">
+        <template #header-lead>
+            <Link
+                :href="applicationsIndex().url"
+                class="inline-flex h-11 items-center gap-1.5 px-2 text-sm leading-5 font-semibold tracking-[0.1px] text-brand hover:bg-subtle"
+            >
+                <ArrowLeft class="size-4" />
+                Back
+            </Link>
+        </template>
+
+        <template #actions>
+            <StatusPill
+                :label="application.status.charAt(0).toUpperCase() + application.status.slice(1)"
+                :tone="statusTone(application.status)"
+            />
+        </template>
+
+        <section
+            class="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-card p-6 shadow-card"
+        >
+            <img
+                v-if="photoUrl"
+                :src="photoUrl"
+                :alt="application.animal?.name ?? 'Animal'"
+                class="size-20 shrink-0 rounded-lg border border-line object-cover"
+            />
+            <span
+                v-else
+                class="flex size-20 shrink-0 items-center justify-center rounded-lg bg-subtle"
+            >
+                <PawPrint class="size-8 text-faint/40" />
+            </span>
+            <div class="flex min-w-0 flex-col gap-1">
+                <h2 class="font-display text-lg leading-[26px] font-semibold text-heading">
+                    {{ application.applicant?.name ?? 'Applicant' }} applying for
+                    {{ application.animal?.name ?? 'Animal' }}
+                </h2>
+                <p class="text-sm leading-5 text-body">
+                    Submitted {{ formatDate(application.created_at) }} • Phone: {{ contact }}
+                </p>
+            </div>
+        </section>
+
+        <section
+            class="mt-6 flex flex-col gap-5 rounded-xl border border-line bg-card p-6 shadow-card"
+        >
+            <h2 class="font-display text-lg leading-[26px] font-semibold text-heading">
+                Applicant Details
+            </h2>
+
+            <div class="flex flex-col gap-1.5">
+                <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body">
+                    Reason for Adoption
+                </span>
+                <p class="text-base leading-6 text-heading">
+                    {{ application.reason ?? 'Not provided.' }}
+                </p>
+            </div>
+
+            <div class="flex flex-col gap-1.5 border-t border-line pt-4">
+                <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body">
+                    Living Conditions
+                </span>
+                <p class="text-base leading-6 text-heading">
+                    {{ application.living_condition ?? 'Not provided.' }}
+                </p>
+            </div>
+
+            <div class="flex flex-col gap-1.5 border-t border-line pt-4">
+                <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-body">
+                    Pet Care Experience
+                </span>
+                <p class="text-base leading-6 text-heading">
+                    {{ application.experience ?? 'Not provided.' }}
+                </p>
+            </div>
+        </section>
+
+        <section
+            class="mt-6 flex flex-col gap-5 rounded-xl border border-line bg-card p-6 shadow-card"
+        >
+            <div class="flex flex-col gap-1.5">
+                <Label for="review_notes">Review Notes (reviewNotes)</Label>
+                <Textarea
+                    id="review_notes"
+                    v-model="form.review_notes"
+                    placeholder="Add verification notes for the adopter and shelter log (e.g., home check scheduled or reason for decision)..."
+                    class="min-h-[82px]"
+                    :disabled="application.status !== 'pending'"
+                />
+                <InputError :message="form.errors.review_notes" />
+            </div>
+
+            <div v-if="application.status === 'pending'" class="flex flex-wrap justify-end gap-3">
+                <Button
+                    type="button"
+                    variant="destructive"
+                    :disabled="form.processing"
+                    @click="submit('rejected')"
+                >
+                    Reject Application
+                </Button>
+                <Button
+                    type="button"
+                    class="bg-approve text-white hover:bg-approve/90"
+                    :disabled="form.processing"
+                    @click="submit('approved')"
+                >
+                    Approve Application
+                </Button>
+            </div>
+            <p v-else class="text-right text-sm leading-5 text-body">
+                Reviewed
+                <template v-if="application.reviewer"> by {{ application.reviewer.name }}</template>
+                on {{ formatDate(application.updated_at) }}.
+            </p>
+        </section>
+    </AppLayout>
+</template>

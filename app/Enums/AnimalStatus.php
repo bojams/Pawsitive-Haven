@@ -12,9 +12,9 @@ enum AnimalStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Available => 'Tersedia',
-            self::Reserved => 'Dipesan',
-            self::Adopted => 'Diadopsi',
+            self::Available => 'Available',
+            self::Reserved => 'Reserved',
+            self::Adopted => 'Adopted',
             self::Foster => 'Foster',
         };
     }

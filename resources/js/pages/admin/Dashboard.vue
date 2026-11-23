@@ -1,164 +1,153 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { PawPrint, Plus, ShieldCheck, ClipboardList, HeartHandshake } from '@lucide/vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
+import { Button } from '@/components/ui/button';
 import {
-    CalendarCheck,
-    ClipboardList,
-    HeartHandshake,
-    PawPrint,
-    Store,
-} from '@lucide/vue';
-import {
-    Card,
-    CardAction,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
 import { formatDate } from '@/lib/labels';
-import { dashboard } from '@/routes/admin';
-import { index as adoptionsIndex } from '@/routes/admin/adoptions';
+import { create as createAnimal } from '@/routes/admin/animals';
+import { index as applicationsIndex, show as applicationShow } from '@/routes/admin/adoptions';
 import type { AdoptionApplication, DashboardStats } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     stats: DashboardStats;
     recentApplications: AdoptionApplication[];
-    speciesCounts: { species: string; total: number }[];
 }>();
 
-defineOptions({
-    layout: {
-        breadcrumbs: [{ title: 'Dashboard', href: dashboard() }],
+const cards = [
+    {
+        title: 'Total Animals',
+        hint: 'Dogs & cats in registry',
+        value: props.stats.total_animals,
+        icon: PawPrint,
+        tone: 'bg-brand-soft text-brand',
     },
-});
+    {
+        title: 'Available for Adoption',
+        hint: 'Cleared for public catalog',
+        value: props.stats.available_animals,
+        icon: ShieldCheck,
+        tone: 'bg-leaf-soft text-leaf',
+    },
+    {
+        title: 'Pending Applications',
+        hint: 'Awaiting staff review',
+        value: props.stats.pending_applications,
+        icon: ClipboardList,
+        tone: 'bg-logo text-logo-ink',
+    },
+    {
+        title: 'Adoptions This Month',
+        hint: `+${props.stats.adoptions_this_month - props.stats.adoptions_last_month} compared to last month`,
+        value: props.stats.adoptions_this_month,
+        icon: HeartHandshake,
+        tone: 'bg-mint-soft text-mint-ink',
+    },
+];
 </script>
 
 <template>
     <Head title="Dashboard" />
 
-    <div class="space-y-6 p-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight">Dashboard Shelter</h1>
-            <p class="text-sm text-muted-foreground">
-                Ringkasan data hewan dan pengajuan adopsi.
-            </p>
-        </div>
+    <AppLayout title="Dashboard">
+        <template #actions>
+            <Link :href="createAnimal().url">
+                <Button>
+                    <Plus class="size-[14px]" />
+                    Add Animal
+                </Button>
+            </Link>
+        </template>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <Card>
-                <CardHeader>
-                    <CardTitle class="text-sm font-medium">Total Hewan</CardTitle>
-                    <CardAction>
-                        <PawPrint class="size-4 text-muted-foreground" />
-                    </CardAction>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-bold">{{ stats.total_animals }}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle class="text-sm font-medium">Tersedia</CardTitle>
-                    <CardAction>
-                        <Store class="size-4 text-emerald-500" />
-                    </CardAction>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-bold">{{ stats.available_animals }}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle class="text-sm font-medium">Diadopsi</CardTitle>
-                    <CardAction>
-                        <HeartHandshake class="size-4 text-blue-500" />
-                    </CardAction>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-bold">{{ stats.adopted_animals }}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle class="text-sm font-medium">Pengajuan Pending</CardTitle>
-                    <CardAction>
-                        <ClipboardList class="size-4 text-amber-500" />
-                    </CardAction>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-bold">{{ stats.pending_applications }}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle class="text-sm font-medium">Adopsi Bulan Ini</CardTitle>
-                    <CardAction>
-                        <CalendarCheck class="size-4 text-purple-500" />
-                    </CardAction>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-bold">{{ stats.adoptions_this_month }}</p>
-                </CardContent>
-            </Card>
-        </div>
+        <section class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4" aria-label="Key shelter metrics">
+            <article
+                v-for="card in cards"
+                :key="card.title"
+                class="flex flex-col gap-8 rounded-xl border border-line bg-card p-6 shadow-card"
+            >
+                <div class="flex items-center justify-between gap-4">
+                    <span
+                        class="flex size-10 items-center justify-center rounded-lg"
+                        :class="card.tone"
+                    >
+                        <component :is="card.icon" class="size-5" />
+                    </span>
+                    <span
+                        class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading"
+                    >
+                        {{ card.value }}
+                    </span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <h2 class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading">
+                        {{ card.title }}
+                    </h2>
+                    <p class="text-sm leading-5 text-body">{{ card.hint }}</p>
+                </div>
+            </article>
+        </section>
 
-        <div class="grid gap-4 lg:grid-cols-3">
-            <Card class="lg:col-span-2">
-                <CardHeader>
-                    <CardTitle>Pengajuan Terbaru (Pending)</CardTitle>
-                    <CardAction>
-                        <Link
-                            :href="adoptionsIndex()"
-                            class="text-sm text-muted-foreground hover:text-foreground"
-                        >
-                            Lihat semua &rarr;
-                        </Link>
-                    </CardAction>
-                </CardHeader>
-                <CardContent>
-                    <ul v-if="recentApplications.length" class="divide-y">
-                        <li
-                            v-for="application in recentApplications"
-                            :key="application.id"
-                            class="flex items-center justify-between gap-4 py-3 text-sm"
-                        >
-                            <div>
-                                <p class="font-medium">
-                                    {{ application.applicant?.name }}
-                                    <span class="text-muted-foreground">
-                                        ingin mengadopsi
-                                    </span>
-                                    {{ application.animal?.name }}
-                                </p>
-                                <p class="text-xs text-muted-foreground">
-                                    {{ application.animal?.species }} ·
-                                    {{ formatDate(application.created_at) }}
-                                </p>
-                            </div>
-                        </li>
-                    </ul>
-                    <p v-else class="text-sm text-muted-foreground">
-                        Tidak ada pengajuan yang menunggu verifikasi.
-                    </p>
-                </CardContent>
-            </Card>
+        <section class="mt-8">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-display text-2xl leading-8 font-semibold text-heading">
+                    Recent Applications
+                </h2>
+                <Link
+                    :href="applicationsIndex().url"
+                    class="text-sm leading-5 font-semibold tracking-[0.1px] text-brand hover:underline"
+                >
+                    View all applications
+                </Link>
+            </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Hewan per Spesies</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <ul class="space-y-2 text-sm">
-                        <li
-                            v-for="item in speciesCounts"
-                            :key="item.species"
-                            class="flex items-center justify-between"
-                        >
-                            <span>{{ item.species }}</span>
-                            <span class="font-semibold">{{ item.total }}</span>
-                        </li>
-                    </ul>
-                </CardContent>
-            </Card>
-        </div>
-    </div>
+            <div class="overflow-hidden rounded-xl border border-line bg-card shadow-card">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Applicant</TableHead>
+                            <TableHead>Animal</TableHead>
+                            <TableHead>Submitted</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead class="text-right">Action</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        <TableRow v-for="application in recentApplications" :key="application.id">
+                            <TableCell class="font-medium text-heading">
+                                {{ application.applicant?.name ?? 'Applicant' }}
+                            </TableCell>
+                            <TableCell>
+                                {{ application.animal?.name ?? 'Animal' }}
+                                ({{ application.animal?.species ?? 'Pet' }})
+                            </TableCell>
+                            <TableCell>{{ formatDate(application.created_at) }}</TableCell>
+                            <TableCell>
+                                <AdoptionStatusBadge :status="application.status" />
+                            </TableCell>
+                            <TableCell class="text-right">
+                                <Link :href="applicationShow(application.id).url">
+                                    <Button variant="outline" size="sm">
+                                        {{ application.status === 'pending' ? 'Review' : 'View' }}
+                                    </Button>
+                                </Link>
+                            </TableCell>
+                        </TableRow>
+                        <TableRow v-if="recentApplications.length === 0">
+                            <TableCell colspan="5" class="py-10 text-center text-body">
+                                No applications yet.
+                            </TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </div>
+        </section>
+    </AppLayout>
 </template>

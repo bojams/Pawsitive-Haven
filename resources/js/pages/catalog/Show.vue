@@ -1,306 +1,179 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import {
-    CalendarDays,
-    Check,
-    Eye,
+    ArrowLeft,
+    HeartHandshake,
     MapPin,
     PawPrint,
-    Syringe,
-    X,
+    ShieldCheck,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
-import InputError from '@/components/InputError.vue';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { Textarea } from '@/components/ui/textarea';
-import { formatAge, formatDate, genderLabels, sizeLabels } from '@/lib/labels';
-import { login } from '@/routes';
-import { store } from '@/routes/adoptions';
-import type { AdoptionApplication, Animal } from '@/types';
+import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
+import { formatAgeLong, genderLabels, sizeLabels } from '@/lib/labels';
+import { index as catalogIndex } from '@/routes/catalog';
+import { create as applyCreate } from '@/routes/adoptions';
+import type { Animal, AdoptionStatus } from '@/types';
 
 const props = defineProps<{
-    animal: Animal & {
-        medical_notes?: { id: number; note_date: string; note: string }[];
-    };
-    userApplication: Pick<AdoptionApplication, 'id' | 'status'> | null;
+    animal: Animal;
+    userApplication: { id: number; status: AdoptionStatus } | null;
 }>();
 
-const page = usePage();
-const user = computed(() => page.props.auth?.user);
-const isAdopter = computed(() => user.value?.role === 'adopter');
-
-const activePhoto = ref(0);
 const photos = computed(() => props.animal.photos ?? []);
-const dialogOpen = ref(false);
+const activePhoto = ref(0);
+const photoUrl = computed(() => photos.value[activePhoto.value]?.photo_url ?? props.animal.photo_url ?? null);
 
-const form = useForm({
-    animal_id: props.animal.id,
-    reason: '',
-    living_condition: '',
-    experience: '',
-    contact_phone: user.value?.phone ?? '',
-});
-
-// Error validasi dari server dengan key "animal" (bukan field formulir).
-const animalError = computed(
-    () => (form.errors as Record<string, string | undefined>).animal,
+const meta = computed(() =>
+    [
+        props.animal.breed ?? 'Mixed breed',
+        formatAgeLong(props.animal.age_months),
+        genderLabels[props.animal.gender],
+        props.animal.size
+            ? `${sizeLabels[props.animal.size]} (${Number(props.animal.weight_kg ?? 0)} kg)`
+            : null,
+    ]
+        .filter(Boolean)
+        .join(' • '),
 );
-
-function submit() {
-    form.post(store.url(), {
-        preserveScroll: true,
-        onSuccess: () => {
-            dialogOpen.value = false;
-            form.reset('reason', 'living_condition', 'experience');
-        },
-    });
-}
 </script>
 
 <template>
-    <Head :title="animal.name" />
+    <Head :title="`Meet ${animal.name}`" />
 
-    <div class="space-y-6">
+    <div class="mx-auto max-w-[1280px] px-6 py-8">
         <Link
-            href="/catalog"
-            class="text-sm text-muted-foreground hover:text-foreground"
+            :href="catalogIndex().url"
+            class="mb-6 inline-flex h-11 items-center gap-2 px-2.5 text-sm leading-5 font-semibold tracking-[0.1px] text-brand hover:bg-brand-soft"
         >
-            &larr; Kembali ke katalog
+            <ArrowLeft class="size-4" />
+            Back to Animal Catalog
         </Link>
 
-        <div class="grid gap-6 lg:grid-cols-2">
-            <!-- Foto -->
-            <div class="space-y-3">
+        <div class="grid gap-8 lg:grid-cols-2">
+            <section class="flex flex-col gap-4">
                 <div
-                    class="aspect-[4/3] overflow-hidden rounded-xl border bg-muted"
+                    class="relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-subtle shadow-card"
                 >
                     <img
-                        v-if="photos[activePhoto]"
-                        :src="photos[activePhoto].photo_url"
+                        v-if="photoUrl"
+                        :src="photoUrl"
                         :alt="animal.name"
                         class="h-full w-full object-cover"
                     />
-                    <div
-                        v-else
-                        class="flex h-full items-center justify-center"
-                    >
-                        <PawPrint class="size-16 text-muted-foreground/40" />
+                    <div v-else class="flex h-full items-center justify-center">
+                        <PawPrint class="size-16 text-faint/40" />
                     </div>
+                    <AnimalStatusBadge
+                        class="absolute top-4 left-4"
+                        :status="animal.status"
+                    />
                 </div>
-                <div v-if="photos.length > 1" class="flex gap-2">
+                <div v-if="photos.length > 1" class="flex gap-3">
                     <button
-                        v-for="(photo, i) in photos"
+                        v-for="(photo, index) in photos"
                         :key="photo.id"
                         type="button"
-                        class="size-16 overflow-hidden rounded-lg border"
-                        :class="i === activePhoto ? 'ring-2 ring-primary' : ''"
-                        @click="activePhoto = i"
+                        class="h-28 flex-1 overflow-hidden rounded-lg border-2 bg-subtle"
+                        :class="index === activePhoto ? 'border-brand' : 'border-line'"
+                        @click="activePhoto = index"
                     >
                         <img
                             :src="photo.photo_url"
-                            :alt="`${animal.name} ${i + 1}`"
+                            :alt="`${animal.name} photo ${index + 1}`"
                             class="h-full w-full object-cover"
                         />
                     </button>
                 </div>
-            </div>
+            </section>
 
-            <!-- Informasi -->
-            <div class="space-y-4">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <h1 class="text-3xl font-bold">{{ animal.name }}</h1>
-                        <p class="text-muted-foreground">
-                            {{ animal.species }} ·
-                            {{ animal.breed ?? 'Ras campuran' }}
-                        </p>
-                    </div>
-                    <AnimalStatusBadge :status="animal.status" />
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                    <Badge variant="outline">
-                        {{ genderLabels[animal.gender] }}
-                    </Badge>
-                    <Badge variant="outline">
-                        {{ formatAge(animal.age_months) }}
-                    </Badge>
-                    <Badge v-if="animal.size" variant="outline">
-                        {{ sizeLabels[animal.size] }}
-                    </Badge>
-                    <Badge variant="secondary">
-                        <Syringe />
-                        {{ animal.vaccinated ? 'Sudah vaksin' : 'Belum vaksin' }}
-                    </Badge>
-                    <Badge variant="secondary">
-                        <component :is="animal.sterilized ? Check : X" />
-                        {{ animal.sterilized ? 'Sudah steril' : 'Belum steril' }}
-                    </Badge>
-                </div>
-
-                <p v-if="animal.description" class="text-sm leading-relaxed">
-                    {{ animal.description }}
-                </p>
-
-                <div class="space-y-1 text-sm text-muted-foreground">
-                    <p v-if="animal.health_status" class="flex items-center gap-2">
-                        <CalendarDays class="size-4" />
-                        Status kesehatan: {{ animal.health_status }}
-                    </p>
-                    <p v-if="animal.shelter_location" class="flex items-center gap-2">
-                        <MapPin class="size-4" />
-                        {{ animal.shelter_location }}
-                    </p>
-                    <p class="flex items-center gap-2">
-                        <Eye class="size-4" />
-                        Dilihat {{ animal.views }} kali
-                    </p>
-                </div>
-
-                <Separator />
-
-                <!-- Aksi adopsi -->
-                <div v-if="userApplication" class="flex items-center gap-3">
-                    <p class="text-sm text-muted-foreground">
-                        Status pengajuan Anda:
-                    </p>
-                    <AdoptionStatusBadge :status="userApplication.status" />
-                </div>
-                <template v-else-if="animal.status === 'available'">
-                    <Dialog v-if="isAdopter" v-model:open="dialogOpen">
-                        <DialogTrigger as-child>
-                            <Button size="lg">Ajukan Adopsi</Button>
-                        </DialogTrigger>
-                        <DialogContent class="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-                            <DialogHeader>
-                                <DialogTitle>
-                                    Formulir Adopsi {{ animal.name }}
-                                </DialogTitle>
-                                <DialogDescription>
-                                    Isi formulir berikut. Pengajuan Anda akan
-                                    diverifikasi oleh admin/staff shelter.
-                                </DialogDescription>
-                            </DialogHeader>
-                            <form class="space-y-4" @submit.prevent="submit">
-                                <InputError :message="animalError" />
-                                <div class="grid gap-2">
-                                    <Label for="reason">Alasan adopsi</Label>
-                                    <Textarea
-                                        id="reason"
-                                        v-model="form.reason"
-                                        rows="3"
-                                        required
-                                    />
-                                    <InputError :message="form.errors.reason" />
-                                </div>
-                                <div class="grid gap-2">
-                                    <Label for="living_condition">
-                                        Kondisi tempat tinggal
-                                    </Label>
-                                    <Textarea
-                                        id="living_condition"
-                                        v-model="form.living_condition"
-                                        rows="2"
-                                        placeholder="Contoh: rumah dengan halaman berpagar"
-                                        required
-                                    />
-                                    <InputError
-                                        :message="form.errors.living_condition"
-                                    />
-                                </div>
-                                <div class="grid gap-2">
-                                    <Label for="experience">
-                                        Pengalaman merawat hewan (opsional)
-                                    </Label>
-                                    <Textarea
-                                        id="experience"
-                                        v-model="form.experience"
-                                        rows="2"
-                                    />
-                                    <InputError
-                                        :message="form.errors.experience"
-                                    />
-                                </div>
-                                <div class="grid gap-2">
-                                    <Label for="contact_phone">
-                                        Nomor telepon yang bisa dihubungi
-                                    </Label>
-                                    <Input
-                                        id="contact_phone"
-                                        v-model="form.contact_phone"
-                                        required
-                                    />
-                                    <InputError
-                                        :message="form.errors.contact_phone"
-                                    />
-                                </div>
-                                <DialogFooter>
-                                    <Button
-                                        type="submit"
-                                        :disabled="form.processing"
-                                    >
-                                        Kirim Pengajuan
-                                    </Button>
-                                </DialogFooter>
-                            </form>
-                        </DialogContent>
-                    </Dialog>
-                    <Button v-else-if="!user" as-child size="lg">
-                        <Link :href="login()">Masuk untuk Mengadopsi</Link>
-                    </Button>
-                    <p v-else class="text-sm text-muted-foreground">
-                        Hanya akun adopter yang dapat mengajukan adopsi.
-                    </p>
-                </template>
-                <p v-else class="text-sm text-muted-foreground">
-                    Hewan ini sedang tidak tersedia untuk diadopsi.
-                </p>
-            </div>
-        </div>
-
-        <!-- Rekam kesehatan -->
-        <Card>
-            <CardHeader>
-                <CardTitle>Riwayat Kesehatan</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <ul
-                    v-if="animal.medical_notes?.length"
-                    class="space-y-3 text-sm"
-                >
-                    <li
-                        v-for="note in animal.medical_notes"
-                        :key="note.id"
-                        class="flex gap-4"
-                    >
-                        <span
-                            class="w-24 shrink-0 font-medium text-muted-foreground"
+            <section
+                class="flex flex-col gap-6 rounded-xl border border-line bg-card p-8 shadow-card"
+            >
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-baseline justify-between gap-4">
+                        <h1
+                            class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading"
                         >
-                            {{ formatDate(note.note_date) }}
+                            {{ animal.name }}
+                        </h1>
+                        <span class="text-sm leading-5 text-body">
+                            ID #{{ animal.registry_code ?? animal.id }}
                         </span>
-                        <span>{{ note.note }}</span>
-                    </li>
-                </ul>
-                <p v-else class="text-sm text-muted-foreground">
-                    Belum ada catatan medis.
+                    </div>
+                    <p class="text-base leading-6 text-body">{{ meta }}</p>
+                </div>
+
+                <p class="text-base leading-6 text-heading">
+                    {{ animal.description ?? 'A welcoming companion awaiting a forever home.' }}
                 </p>
-            </CardContent>
-        </Card>
+
+                <div class="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
+                    <div class="flex items-start gap-3">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-mint-soft">
+                            <ShieldCheck class="size-5 text-mint-ink" />
+                        </span>
+                        <div class="flex flex-col">
+                            <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading">
+                                Vaccination Status
+                            </span>
+                            <span class="text-sm leading-5 text-body">
+                                {{ animal.health_status ?? (animal.vaccinated ? 'Complete (Up to date)' : 'Pending vaccination') }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-leaf-soft">
+                            <HeartHandshake class="size-5 text-leaf" />
+                        </span>
+                        <div class="flex flex-col">
+                            <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading">
+                                Sterilization
+                            </span>
+                            <span class="text-sm leading-5 text-body">
+                                {{
+                                    animal.sterilized
+                                        ? animal.microchipped
+                                            ? 'Neutered & Microchipped'
+                                            : 'Neutered & Spayed'
+                                        : 'Awaiting sterilization'
+                                }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 sm:col-span-2">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft">
+                            <MapPin class="size-5 text-brand" />
+                        </span>
+                        <div class="flex flex-col">
+                            <span class="text-sm leading-[18px] font-medium tracking-[0.1px] text-heading">
+                                Shelter Location
+                            </span>
+                            <span class="text-sm leading-5 text-body">
+                                {{ animal.shelter_location ?? 'Pawsitive Haven South Jakarta Sanctuary' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3 border-t border-line pt-4">
+                    <Link
+                        v-if="!userApplication"
+                        :href="applyCreate(animal.id).url"
+                        class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-6 text-sm leading-5 font-semibold tracking-[0.1px] text-white shadow-card transition-colors hover:bg-brand/90"
+                    >
+                        <PawPrint class="size-5" />
+                        Apply to Adopt {{ animal.name }}
+                    </Link>
+                    <div v-else class="flex items-center justify-between gap-3 rounded-lg bg-subtle p-3">
+                        <span class="text-sm text-body">You already applied for {{ animal.name }}.</span>
+                        <AdoptionStatusBadge :status="userApplication.status" />
+                    </div>
+                    <p class="text-center text-sm leading-5 text-body">
+                        No adoption fee • Includes starter health record &amp; post-adoption support
+                    </p>
+                </div>
+            </section>
+        </div>
     </div>
 </template>

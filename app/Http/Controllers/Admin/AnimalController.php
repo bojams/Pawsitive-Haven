@@ -38,14 +38,14 @@ class AnimalController extends Controller
             'animals' => $animals,
             'filters' => $request->only(['search', 'status']),
             'statusOptions' => collect(AnimalStatus::cases())->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
+            'options' => $this->options(),
+            'editingAnimal' => $this->editingAnimal($request),
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('admin/animals/Form', [
-            'options' => $this->options(),
-        ]);
+        return $this->index($request);
     }
 
     public function store(AnimalRequest $request): RedirectResponse
@@ -63,16 +63,19 @@ class AnimalController extends Controller
         });
 
         return redirect()->route('admin.animals.index')
-            ->with('success', "Data hewan {$animal->name} berhasil ditambahkan.");
+            ->with('success', "{$animal->name} has been added to the registry.");
     }
 
-    public function edit(Animal $animal): Response
+    public function edit(Request $request, Animal $animal): Response
     {
         $animal->load(['photos', 'medicalNotes']);
 
-        return Inertia::render('admin/animals/Form', [
-            'animal' => $animal,
+        return Inertia::render('admin/animals/Index', [
+            'animals' => Animal::query()->with('photos')->latest()->paginate(10)->withQueryString(),
+            'filters' => $request->only(['search', 'status']),
+            'statusOptions' => collect(AnimalStatus::cases())->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
             'options' => $this->options(),
+            'editingAnimal' => $animal,
         ]);
     }
 
@@ -87,13 +90,13 @@ class AnimalController extends Controller
         });
 
         return redirect()->route('admin.animals.index')
-            ->with('success', "Data hewan {$animal->name} berhasil diperbarui.");
+            ->with('success', "{$animal->name}'s record has been updated.");
     }
 
     public function destroy(Animal $animal): RedirectResponse
     {
         if ($animal->adoptionApplications()->exists()) {
-            return back()->with('error', 'Hewan dengan riwayat pengajuan adopsi tidak dapat dihapus.');
+            return back()->with('error', 'Animals with adoption application history cannot be deleted.');
         }
 
         foreach ($animal->photos as $photo) {
@@ -103,7 +106,16 @@ class AnimalController extends Controller
         $animal->delete();
 
         return redirect()->route('admin.animals.index')
-            ->with('success', 'Data hewan berhasil dihapus.');
+            ->with('success', 'The animal record has been deleted.');
+    }
+
+    private function editingAnimal(Request $request): ?Animal
+    {
+        if (! $request->filled('edit')) {
+            return null;
+        }
+
+        return Animal::with(['photos', 'medicalNotes'])->find($request->integer('edit'));
     }
 
     /**

@@ -26,15 +26,18 @@ export type AnimalMedicalNote = {
 export type Animal = {
     id: number;
     name: string;
+    registry_code: string | null;
     species: string;
     breed: string | null;
     gender: AnimalGender;
     age_months: number | null;
     size: AnimalSize | null;
+    weight_kg: number | string | null;
     description: string | null;
     health_status: string | null;
     vaccinated: boolean;
     sterilized: boolean;
+    microchipped: boolean;
     status: AnimalStatus;
     shelter_location: string | null;
     views: number;
@@ -88,4 +91,5 @@ export type DashboardStats = {
     adopted_animals: number;
     pending_applications: number;
     adoptions_this_month: number;
+    adoptions_last_month: number;
 };

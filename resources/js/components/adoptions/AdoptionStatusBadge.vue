@@ -1,25 +1,22 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Badge } from '@/components/ui/badge';
+import StatusPill from '@/components/StatusPill.vue';
 import { adoptionStatusLabels } from '@/lib/labels';
 import type { AdoptionStatus } from '@/types';
 
-const props = defineProps<{ status: AdoptionStatus }>();
+const props = defineProps<{ status: AdoptionStatus; class?: string }>();
 
-const variantClasses: Record<AdoptionStatus, string> = {
-    pending:
-        'border-transparent bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
-    approved:
-        'border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
-    rejected:
-        'border-transparent bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300',
-    cancelled:
-        'border-transparent bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400',
-};
-
-const label = computed(() => adoptionStatusLabels[props.status]);
+const tones = {
+    pending: 'amber',
+    approved: 'mint',
+    rejected: 'rose',
+    cancelled: 'neutral',
+} as const;
 </script>
 
 <template>
-    <Badge :class="variantClasses[status]">{{ label }}</Badge>
+    <StatusPill
+        :label="adoptionStatusLabels[props.status]"
+        :tone="tones[props.status]"
+        :class="props.class"
+    />
 </template>
