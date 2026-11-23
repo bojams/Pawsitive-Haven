@@ -10,14 +10,21 @@ import {
 import { computed, ref } from 'vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
 import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
-import { formatAgeLong, genderLabels, sizeLabels } from '@/lib/labels';
+import { formatAgeLong, formatDate, genderLabels, sizeLabels } from '@/lib/labels';
 import { index as catalogIndex } from '@/routes/catalog';
 import { create as applyCreate } from '@/routes/adoptions';
 import type { Animal, AdoptionStatus } from '@/types';
 
 const props = defineProps<{
     animal: Animal;
-    userApplication: { id: number; status: AdoptionStatus } | null;
+    userApplication: {
+        id: number;
+        status: AdoptionStatus;
+        review_notes: string | null;
+        reviewed_by: number | null;
+        updated_at: string;
+        reviewer?: { id: number; name: string } | null;
+    } | null;
 }>();
 
 const photos = computed(() => props.animal.photos ?? []);
@@ -165,9 +172,31 @@ const meta = computed(() =>
                         <PawPrint class="size-5" />
                         Apply to Adopt {{ animal.name }}
                     </Link>
-                    <div v-else class="flex items-center justify-between gap-3 rounded-lg bg-subtle p-3">
-                        <span class="text-sm text-body">You already applied for {{ animal.name }}.</span>
-                        <AdoptionStatusBadge :status="userApplication.status" />
+                    <div v-else class="flex flex-col gap-2 rounded-lg bg-subtle p-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-sm text-body">
+                                You already applied for {{ animal.name }}.
+                            </span>
+                            <AdoptionStatusBadge :status="userApplication.status" />
+                        </div>
+                        <div
+                            v-if="userApplication.status !== 'pending'"
+                            class="border-t border-line pt-2"
+                        >
+                            <p class="text-xs font-semibold tracking-[0.1px] text-body uppercase">
+                                Shelter review
+                            </p>
+                            <p class="mt-1 text-sm leading-5 whitespace-pre-line text-heading">
+                                {{ userApplication.review_notes || 'No review notes were provided.' }}
+                            </p>
+                            <p class="mt-1 text-xs text-faint">
+                                Reviewed
+                                <template v-if="userApplication.reviewer">
+                                    by {{ userApplication.reviewer.name }}
+                                </template>
+                                on {{ formatDate(userApplication.updated_at) }}
+                            </p>
+                        </div>
                     </div>
                     <p class="text-center text-sm leading-5 text-body">
                         No adoption fee • Includes starter health record &amp; post-adoption support

@@ -141,3 +141,32 @@ test('catalog defaults to all statuses and exposes the design filter options', f
             ->has('options.genders')
             ->has('options.sizes'));
 });
+
+test('review notes are visible on every application surface', function () {
+    $staff = User::factory()->staff()->create();
+    $adopter = User::factory()->create();
+    $application = AdoptionApplication::factory()->approved()->create([
+        'applicant_id' => $adopter->id,
+        'reviewed_by' => $staff->id,
+        'review_notes' => 'Home check passed; ready for meet-and-greet.',
+    ]);
+
+    $this->actingAs($staff)->get(route('admin.adoptions.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('applications.data.0.review_notes', 'Home check passed; ready for meet-and-greet.')
+            ->where('applications.data.0.reviewer.name', $staff->name));
+
+    $this->actingAs($adopter)->get(route('adoptions.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('applications.data.0.review_notes', 'Home check passed; ready for meet-and-greet.')
+            ->where('applications.data.0.reviewer.name', $staff->name));
+
+    $this->actingAs($adopter)->get(route('catalog.show', $application->animal_id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('userApplication.status', AdoptionStatus::Approved->value)
+            ->where('userApplication.review_notes', 'Home check passed; ready for meet-and-greet.')
+            ->where('userApplication.reviewer.name', $staff->name));
+});

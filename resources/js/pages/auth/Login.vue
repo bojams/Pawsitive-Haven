@@ -84,20 +84,16 @@ defineProps<{
                     Forgot password?
                 </Link>
             </div>
-            <div class="relative">
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    autocomplete="current-password"
-                    placeholder="Enter your password"
-                    :tabindex="2"
-                    class="pr-10"
-                    required
-                />
-                <LockKeyhole
-                    class="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-faint"
-                />
-            </div>
+            <PasswordInput
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                :icon="LockKeyhole"
+                :tabindex="2"
+                :toggle-tabindex="3"
+                required
+            />
             <InputError :message="errors.password" />
         </div>
 

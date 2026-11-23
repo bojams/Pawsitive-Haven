@@ -16,13 +16,16 @@ const props = defineProps<{
 const tab = ref<'active' | 'history'>('active');
 
 const statusMessage = (application: AdoptionApplication): string => {
-    if (application.status === 'rejected' || application.status === 'cancelled') {
-        return application.review_notes ?? 'This request is no longer active.';
+    switch (application.status) {
+        case 'approved':
+            return 'Approved! Ready to schedule your shelter meet-and-greet.';
+        case 'rejected':
+            return 'This request was not approved. See the shelter review below.';
+        case 'cancelled':
+            return 'You cancelled this request.';
+        default:
+            return 'Our team is reviewing your home environment details.';
     }
-    if (application.status === 'approved') {
-        return 'Approved! Ready to schedule your shelter meet-and-greet.';
-    }
-    return 'Our team is reviewing your home environment details.';
 };
 
 const isActive = (status: AdoptionStatus) => status === 'pending' || status === 'approved';
@@ -113,6 +116,22 @@ const cancelRequest = (application: AdoptionApplication) => {
                             {{ formatDate(application.created_at) }}
                         </p>
                         <p class="text-sm leading-5 text-body">{{ statusMessage(application) }}</p>
+                        <div
+                            v-if="application.status !== 'pending'"
+                            class="mt-1 rounded-lg bg-subtle px-3 py-2"
+                        >
+                            <p class="text-xs font-semibold tracking-[0.1px] text-body uppercase">
+                                Shelter review
+                            </p>
+                            <p class="mt-1 text-sm leading-5 whitespace-pre-line text-heading">
+                                {{ application.review_notes || 'No additional notes were provided.' }}
+                            </p>
+                            <p class="mt-1 text-xs text-faint">
+                                Reviewed
+                                <template v-if="application.reviewer">by {{ application.reviewer.name }}</template>
+                                on {{ formatDate(application.updated_at) }}
+                            </p>
+                        </div>
                         <button
                             v-if="application.status === 'pending'"
                             type="button"

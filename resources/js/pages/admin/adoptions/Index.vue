@@ -98,7 +98,7 @@ const photoUrl = (application: AdoptionApplication) =>
             />
         </section>
 
-        <section class="mt-6 overflow-hidden rounded-xl border border-line bg-card shadow-card">
+        <section class="mt-6 overflow-x-auto rounded-xl border border-line bg-card shadow-card">
             <Table>
                 <TableHeader>
                     <TableRow class="bg-subtle">
@@ -107,6 +107,7 @@ const photoUrl = (application: AdoptionApplication) =>
                         <TableHead class="h-[52px] px-6">Animal</TableHead>
                         <TableHead class="h-[52px] px-6">Submitted</TableHead>
                         <TableHead class="h-[52px] px-6">Status</TableHead>
+                        <TableHead class="h-[52px] px-6">Review</TableHead>
                         <TableHead class="h-[52px] px-6 text-right">Action</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -167,6 +168,19 @@ const photoUrl = (application: AdoptionApplication) =>
                                 :tone="statusTone(application.status)"
                             />
                         </TableCell>
+                        <TableCell class="px-6 py-4">
+                            <template v-if="application.status === 'pending'">
+                                <span class="text-sm text-faint">Not reviewed yet</span>
+                            </template>
+                            <template v-else>
+                                <p class="max-w-[260px] text-sm leading-5 text-heading">
+                                    {{ application.review_notes || 'No review notes provided.' }}
+                                </p>
+                                <p class="mt-1 text-xs text-faint">
+                                    <template v-if="application.reviewer">by {{ application.reviewer.name }} · </template>{{ formatDate(application.updated_at) }}
+                                </p>
+                            </template>
+                        </TableCell>
                         <TableCell class="px-6 py-4 text-right">
                             <Link
                                 :href="show(application.id).url"
@@ -182,7 +196,7 @@ const photoUrl = (application: AdoptionApplication) =>
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="applications.data.length === 0">
-                        <TableCell colspan="6" class="px-6 py-12 text-center text-body">
+                        <TableCell colspan="7" class="px-6 py-12 text-center text-body">
                             No applications match your filters.
                         </TableCell>
                     </TableRow>

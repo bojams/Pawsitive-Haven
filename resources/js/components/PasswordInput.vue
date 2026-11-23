@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import { Eye, EyeOff } from '@lucide/vue';
 import { ref, useTemplateRef } from 'vue';
-import type { HTMLAttributes } from 'vue';
+import type { Component, HTMLAttributes } from 'vue';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 defineOptions({ inheritAttrs: false });
 
-const props = defineProps<{
-    class?: HTMLAttributes['class'];
-    autofocus?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        class?: HTMLAttributes['class'];
+        autofocus?: boolean;
+        icon?: Component;
+        toggleTabindex?: number;
+    }>(),
+    {
+        toggleTabindex: -1,
+    },
+);
 
 const showPassword = ref(false);
 const inputRef = useTemplateRef('inputRef');
@@ -23,12 +30,18 @@ defineExpose({
 
 <template>
     <div class="relative">
+        <component
+            :is="props.icon"
+            v-if="props.icon"
+            class="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-faint"
+            aria-hidden="true"
+        />
         <Input
             v-focus="props.autofocus"
             ref="inputRef"
             :type="showPassword ? 'text' : 'password'"
-            :class="cn('pr-10', props.class)"
             v-bind="$attrs"
+            :class="cn('pr-10', props.icon ? 'pl-11' : '', props.class)"
         />
         <button
             type="button"
@@ -39,7 +52,7 @@ defineExpose({
                 )
             "
             :aria-label="showPassword ? 'Hide password' : 'Show password'"
-            :tabindex="-1"
+            :tabindex="props.toggleTabindex"
         >
             <EyeOff v-if="showPassword" class="size-4" />
             <Eye v-else class="size-4" />

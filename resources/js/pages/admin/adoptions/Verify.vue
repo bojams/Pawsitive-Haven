@@ -134,41 +134,51 @@ const submit = (status: 'approved' | 'rejected') => {
         <section
             class="mt-6 flex flex-col gap-5 rounded-xl border border-line bg-card p-6 shadow-card"
         >
-            <div class="flex flex-col gap-1.5">
-                <Label for="review_notes">Review Notes (reviewNotes)</Label>
-                <Textarea
-                    id="review_notes"
-                    v-model="form.review_notes"
-                    placeholder="Add verification notes for the adopter and shelter log (e.g., home check scheduled or reason for decision)..."
-                    class="min-h-[82px]"
-                    :disabled="application.status !== 'pending'"
-                />
-                <InputError :message="form.errors.review_notes" />
-            </div>
+            <template v-if="application.status === 'pending'">
+                <div class="flex flex-col gap-1.5">
+                    <Label for="review_notes">Review Notes</Label>
+                    <Textarea
+                        id="review_notes"
+                        v-model="form.review_notes"
+                        placeholder="Add verification notes for the adopter and shelter log (e.g., home check scheduled or reason for decision)..."
+                        class="min-h-[82px]"
+                    />
+                    <InputError :message="form.errors.review_notes" />
+                </div>
 
-            <div v-if="application.status === 'pending'" class="flex flex-wrap justify-end gap-3">
-                <Button
-                    type="button"
-                    variant="destructive"
-                    :disabled="form.processing"
-                    @click="submit('rejected')"
-                >
-                    Reject Application
-                </Button>
-                <Button
-                    type="button"
-                    class="bg-approve text-white hover:bg-approve/90"
-                    :disabled="form.processing"
-                    @click="submit('approved')"
-                >
-                    Approve Application
-                </Button>
+                <div class="flex flex-wrap justify-end gap-3">
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        :disabled="form.processing"
+                        @click="submit('rejected')"
+                    >
+                        Reject Application
+                    </Button>
+                    <Button
+                        type="button"
+                        class="bg-approve text-white hover:bg-approve/90"
+                        :disabled="form.processing"
+                        @click="submit('approved')"
+                    >
+                        Approve Application
+                    </Button>
+                </div>
+            </template>
+
+            <div v-else class="flex flex-col gap-2 rounded-lg bg-subtle p-4">
+                <span class="text-xs font-semibold tracking-[0.1px] text-body uppercase">
+                    Review Notes
+                </span>
+                <p class="text-base leading-6 whitespace-pre-line text-heading">
+                    {{ application.review_notes || 'No review notes were provided.' }}
+                </p>
+                <p class="text-sm leading-5 text-body">
+                    Reviewed
+                    <template v-if="application.reviewer">by {{ application.reviewer.name }}</template>
+                    on {{ formatDate(application.updated_at) }}.
+                </p>
             </div>
-            <p v-else class="text-right text-sm leading-5 text-body">
-                Reviewed
-                <template v-if="application.reviewer"> by {{ application.reviewer.name }}</template>
-                on {{ formatDate(application.updated_at) }}.
-            </p>
         </section>
     </AppLayout>
 </template>

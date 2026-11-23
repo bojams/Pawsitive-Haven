@@ -83,7 +83,9 @@ class CatalogController extends Controller
                 ->where('animal_id', $animal->id)
                 ->whereIn('status', [AdoptionStatus::Pending, AdoptionStatus::Approved])
                 ->latest()
-                ->first(['id', 'status']);
+                ->first(['id', 'status', 'review_notes', 'reviewed_by', 'updated_at']);
+
+            $userApplication?->load('reviewer:id,name');
         }
 
         return Inertia::render('catalog/Show', [
