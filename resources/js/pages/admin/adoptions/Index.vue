@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { PawPrint } from '@lucide/vue';
 import { reactive, watch } from 'vue';
@@ -99,7 +99,7 @@ const photoUrl = (application: AdoptionApplication) =>
         </section>
 
         <section class="mt-6 overflow-x-auto rounded-xl border border-line bg-card shadow-card">
-            <Table>
+            <Table class="min-w-[1100px]">
                 <TableHeader>
                     <TableRow class="bg-subtle">
                         <TableHead class="h-[52px] px-6">ID</TableHead>
@@ -107,7 +107,7 @@ const photoUrl = (application: AdoptionApplication) =>
                         <TableHead class="h-[52px] px-6">Animal</TableHead>
                         <TableHead class="h-[52px] px-6">Submitted</TableHead>
                         <TableHead class="h-[52px] px-6">Status</TableHead>
-                        <TableHead class="h-[52px] px-6">Review</TableHead>
+                        <TableHead class="h-[52px] min-w-[300px] px-6">Review</TableHead>
                         <TableHead class="h-[52px] px-6 text-right">Action</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -168,27 +168,38 @@ const photoUrl = (application: AdoptionApplication) =>
                                 :tone="statusTone(application.status)"
                             />
                         </TableCell>
-                        <TableCell class="px-6 py-4">
-                            <template v-if="application.status === 'pending'">
-                                <span class="text-sm text-faint">Not reviewed yet</span>
-                            </template>
-                            <template v-else>
-                                <p class="max-w-[260px] text-sm leading-5 text-heading">
-                                    {{ application.review_notes || 'No review notes provided.' }}
-                                </p>
-                                <p class="mt-1 text-xs text-faint">
-                                    <template v-if="application.reviewer">by {{ application.reviewer.name }} · </template>{{ formatDate(application.updated_at) }}
-                                </p>
-                            </template>
+                        <TableCell class="min-w-[300px] px-6 py-4 align-top">
+                            <div class="flex min-w-0 flex-col gap-1">
+                                <template v-if="application.status === 'pending'">
+                                    <span
+                                        class="inline-flex w-fit rounded-md bg-subtle px-2 py-1 text-xs leading-4 text-faint"
+                                    >
+                                        Not reviewed yet
+                                    </span>
+                                </template>
+                                <template v-else>
+                                    <p
+                                        class="line-clamp-2 w-full whitespace-normal break-words text-sm leading-5 text-heading"
+                                        :title="application.review_notes || 'No review notes provided.'"
+                                    >
+                                        {{ application.review_notes || 'No review notes provided.' }}
+                                    </p>
+                                    <p
+                                        class="w-full whitespace-normal break-words text-xs leading-4 text-faint"
+                                    >
+                                        <template v-if="application.reviewer">by {{ application.reviewer.name }} · </template>{{ formatDate(application.updated_at) }}
+                                    </p>
+                                </template>
+                            </div>
                         </TableCell>
                         <TableCell class="px-6 py-4 text-right">
                             <Link
                                 :href="show(application.id).url"
-                                class="inline-flex h-11 items-center justify-center rounded-lg border border-line bg-card px-4 text-sm leading-5 font-semibold tracking-[0.1px] transition-colors"
+                                class="inline-flex h-11 items-center justify-center rounded-lg border px-4 text-sm leading-5 font-semibold tracking-[0.1px] transition-colors"
                                 :class="
                                     application.status === 'pending'
-                                        ? 'bg-brand text-white hover:bg-brand/90'
-                                        : 'text-heading hover:bg-subtle'
+                                        ? 'border-brand bg-brand text-white hover:bg-brand/90'
+                                        : 'border-line bg-card text-heading hover:bg-subtle'
                                 "
                             >
                                 {{ application.status === 'pending' ? 'Review' : 'View' }}
