@@ -31,17 +31,15 @@ Cara ini berlaku sama untuk Windows dan Linux, jadi tidak perlu perintah berbeda
 
 ```bash
 docker run --name mysql-pawsitive \
-  -e MYSQL_ROOT_PASSWORD=rahasia-root \
+  -e MYSQL_ALLOW_EMPTY_PASSWORD=yes \
   -e MYSQL_DATABASE=pawsitive-haven \
-  -e MYSQL_USER=bojam \
-  -e MYSQL_PASSWORD=rahasia123 \
   -p 3306:3306 \
   -d mysql:8.4
 ```
 
 Tunggu sekitar 10 sampai 20 detik sampai MySQL benar-benar siap menerima koneksi. Cek dengan `docker ps`. Kalau container sudah pernah dibuat dan sedang mati, cukup jalankan `docker start mysql-pawsitive`, jangan menjalankan perintah `docker run` lagi.
 
-Ganti `rahasia-root` dan `rahasia123` dengan kata sandi yang Anda pilih sendiri, lalu pakai kata sandi yang sama di berkas `.env`. Kedua nilai itu tidak perlu sama dengan kata sandi komputer. Kalau port 3306 sudah dipakai layanan lain di komputer, ganti bagian `-p 3306:3306` menjadi `-p 3307:3306`, lalu sesuaikan `DB_PORT=3307` di berkas `.env` supaya aplikasi tetap bisa terhubung ke database.
+Container ini memakai akun root tanpa kata sandi supaya cocok dengan `.env.example`. Pengaturan seperti ini hanya untuk komputer sendiri, jangan dipakai di server yang bisa diakses orang lain. Kalau Anda lebih suka memakai kata sandi, ganti `MYSQL_ALLOW_EMPTY_PASSWORD=yes` dengan `MYSQL_ROOT_PASSWORD=kata-sandi-anda`, lalu isi `DB_PASSWORD` di `.env` dengan kata sandi itu. Kalau port 3306 sudah dipakai layanan lain di komputer, ganti bagian `-p 3306:3306` menjadi `-p 3307:3306`, lalu sesuaikan `DB_PORT=3307` di berkas `.env` supaya aplikasi tetap bisa terhubung ke database.
 
 ### Cara 2: MySQL yang terpasang langsung
 
@@ -51,12 +49,9 @@ Buka terminal MySQL sebagai root, lalu jalankan perintah ini sekali saja:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS `pawsitive-haven` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS 'bojam'@'%' IDENTIFIED BY 'rahasia123';
-GRANT ALL PRIVILEGES ON `pawsitive-haven`.* TO 'bojam'@'%';
-FLUSH PRIVILEGES;
 ```
 
-Kalau memakai XAMPP yang kata sandi root-nya masih kosong, buka MySQL dengan `mysql -u root` tanpa `-p`.
+Kalau kata sandi root MySQL kosong, seperti di XAMPP, buka MySQL dengan `mysql -u root` tanpa `-p`. Kalau ada kata sandi, pakai `mysql -u root -p` dan isi `DB_PASSWORD` di `.env` dengan kata sandi itu.
 
 ### Mengisi berkas `.env`
 
@@ -81,11 +76,11 @@ DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=pawsitive-haven
-DB_USERNAME=bojam
-DB_PASSWORD=rahasia123
+DB_USERNAME=root
+DB_PASSWORD=
 ```
 
-Kalau memakai akun root langsung, isi `DB_USERNAME=root` dan `DB_PASSWORD` sesuai kata sandi root MySQL. Port `3306` sudah sesuai kalau MySQL berjalan di komputer yang sama dengan aplikasi.
+Nilai di atas sudah sama dengan `.env.example`. Kalau root MySQL Anda memakai kata sandi, isi `DB_PASSWORD` dengan kata sandi itu. Port `3306` sudah sesuai kalau MySQL berjalan di komputer yang sama dengan aplikasi.
 
 ## Menjalankan aplikasi
 
@@ -139,7 +134,7 @@ Perintah itu menghapus seluruh isi tabel sebelum mengisinya lagi. Jangan dipakai
 
 ### Cara cepat tanpa MySQL
 
-Untuk mencoba tampilan saja, `.env.example` sebenarnya sudah memakai SQLite. Buat berkas kosongnya dulu dengan `touch database/database.sqlite` di Linux atau `New-Item database\database.sqlite -ItemType File` di PowerShell, lalu biarkan `DB_CONNECTION=sqlite`. Cara ini tidak memakai kata sandi database dan cukup untuk melihat katalog serta mencoba login. Untuk menguji alur pengajuan dan verifikasi adopsi sampai tuntas, tetap pakai MySQL karena seeder serta relasi datanya sudah disiapkan untuk skema itu.
+Untuk mencoba tampilan saja, Anda bisa memakai SQLite. Ubah `DB_CONNECTION=sqlite` di `.env`, lalu buat berkas kosongnya dengan `touch database/database.sqlite` di Linux atau `New-Item database\database.sqlite -ItemType File` di PowerShell. Pengaturan `DB_HOST` sampai `DB_PASSWORD` tidak dipakai SQLite, jadi boleh dibiarkan. Cara ini cukup untuk melihat katalog serta mencoba login. Untuk menguji alur pengajuan dan verifikasi adopsi sampai tuntas, tetap pakai MySQL karena seeder serta relasi datanya sudah disiapkan untuk skema itu.
 
 Akun demo (password: `password`):
 
