@@ -1,0 +1,40 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Enums\AdoptionStatus;
+use App\Models\AdoptionApplication;
+use App\Models\Animal;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<AdoptionApplication>
+ */
+class AdoptionApplicationFactory extends Factory
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'animal_id' => Animal::factory(),
+            'applicant_id' => User::factory(),
+            'reason' => fake()->paragraph(),
+            'living_condition' => 'Rumah dengan halaman berpagar.',
+            'experience' => fake()->sentence(),
+            'contact_phone' => fake()->numerify('08##########'),
+            'status' => AdoptionStatus::Pending,
+        ];
+    }
+
+    public function approved(): static
+    {
+        return $this->state(fn () => [
+            'status' => AdoptionStatus::Approved,
+            'reviewed_by' => User::factory(),
+            'review_notes' => 'Pengajuan disetujui.',
+        ]);
+    }
+}

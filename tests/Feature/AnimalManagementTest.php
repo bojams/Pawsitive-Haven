@@ -1,0 +1,104 @@
+<?php
+
+use App\Models\AdoptionApplication;
+use App\Models\Animal;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+test('guests cannot access animal management', function () {
+    $this->get(route('admin.animals.index'))->assertRedirect(route('login'));
+});
+
+test('adopters cannot manage animals', function () {
+    $adopter = User::factory()->create();
+
+    $this->actingAs($adopter)->get(route('admin.animals.index'))->assertForbidden();
+    $this->actingAs($adopter)->post(route('admin.animals.store'), [])->assertForbidden();
+});
+
+test('staff can create an animal with photos and medical notes', function () {
+    Storage::fake('public');
+    $staff = User::factory()->staff()->create();
+
+    $response = $this->actingAs($staff)->post(route('admin.animals.store'), [
+        'name' => 'Milo',
+        'species' => 'Kucing',
+        'gender' => 'male',
+        'status' => 'available',
+        'vaccinated' => true,
+        'sterilized' => false,
+        'photos' => [UploadedFile::fake()->createWithContent(
+            'milo.png',
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='),
+        )],
+        'medical_notes' => [
+            ['note_date' => '2026-11-01', 'note' => 'Pemeriksaan awal.'],
+        ],
+    ]);
+
+    $response->assertRedirect(route('admin.animals.index'));
+
+    $animal = Animal::where('name', 'Milo')->first();
+
+    expect($animal)->not->toBeNull()
+        ->and($animal->created_by)->toBe($staff->id)
+        ->and($animal->photos)->toHaveCount(1)
+        ->and($animal->medicalNotes)->toHaveCount(1);
+
+    Storage::disk('public')->assertExists(str_replace('/storage/', '', $animal->photos->first()->photo_url));
+});
+
+test('animal creation validates required fields', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($staff)
+        ->post(route('admin.animals.store'), ['name' => ''])
+        ->assertSessionHasErrors(['name', 'species', 'gender', 'status']);
+});
+
+test('staff can update an animal and sync medical notes', function () {
+    $staff = User::factory()->staff()->create();
+    $animal = Animal::factory()->create(['created_by' => $staff->id]);
+    $note = $animal->medicalNotes()->create(['note_date' => '2026-10-01', 'note' => 'Lama.']);
+    $animal->medicalNotes()->create(['note_date' => '2026-10-05', 'note' => 'Akan dihapus.']);
+
+    $this->actingAs($staff)->put(route('admin.animals.update', $animal), [
+        'name' => 'Nama Baru',
+        'species' => $animal->species,
+        'gender' => $animal->gender->value,
+        'status' => 'foster',
+        'medical_notes' => [
+            ['id' => $note->id, 'note_date' => '2026-10-01', 'note' => 'Diperbarui.'],
+        ],
+    ])->assertRedirect(route('admin.animals.index'));
+
+    $animal->refresh();
+
+    expect($animal->name)->toBe('Nama Baru')
+        ->and($animal->status->value)->toBe('foster')
+        ->and($animal->medicalNotes)->toHaveCount(1)
+        ->and($animal->medicalNotes->first()->note)->toBe('Diperbarui.');
+});
+
+test('staff can delete an animal without applications', function () {
+    $staff = User::factory()->staff()->create();
+    $animal = Animal::factory()->create();
+
+    $this->actingAs($staff)
+        ->delete(route('admin.animals.destroy', $animal))
+        ->assertRedirect(route('admin.animals.index'));
+
+    $this->assertDatabaseMissing('animals', ['id' => $animal->id]);
+});
+
+test('animal with adoption history cannot be deleted', function () {
+    $staff = User::factory()->staff()->create();
+    $application = AdoptionApplication::factory()->create();
+
+    $this->actingAs($staff)
+        ->delete(route('admin.animals.destroy', $application->animal))
+        ->assertSessionHas('error');
+
+    $this->assertDatabaseHas('animals', ['id' => $application->animal_id]);
+});

@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Enums;
+
+enum AnimalSize: string
+{
+    case Small = 'small';
+    case Medium = 'medium';
+    case Large = 'large';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Small => 'Kecil',
+            self::Medium => 'Sedang',
+            self::Large => 'Besar',
+        };
+    }
+}

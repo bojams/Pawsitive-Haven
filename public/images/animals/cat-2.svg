@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#e9d5ff"/>
+  <circle cx="400" cy="300" r="180" fill="#ffffff" opacity="0.6"/>
+  <text x="400" y="330" font-size="160" text-anchor="middle" dominant-baseline="middle">🐈</text>
+</svg>
