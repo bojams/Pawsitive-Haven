@@ -71,6 +71,10 @@ export function formatDate(value: string | null | undefined): string {
     });
 }
 
+export function shortReference(id: string): string {
+    return `#APP-${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+}
+
 export function initials(name: string): string {
     return name
         .split(/\s+/)

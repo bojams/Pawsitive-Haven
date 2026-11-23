@@ -16,7 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDate } from '@/lib/labels';
+import { formatDate, shortReference } from '@/lib/labels';
 import { index, show } from '@/routes/admin/adoptions';
 import { show as catalogShow } from '@/routes/catalog';
 import type { AdoptionApplication, AdoptionStatus, Paginated, SelectOption } from '@/types';
@@ -114,7 +114,7 @@ const photoUrl = (application: AdoptionApplication) =>
                 <TableBody>
                     <TableRow v-for="application in applications.data" :key="application.id">
                         <TableCell class="px-6 py-4 text-body">
-                            #APP-{{ application.id }}
+                            {{ shortReference(application.id) }}
                         </TableCell>
                         <TableCell class="px-6 py-4">
                             <div class="flex flex-col">

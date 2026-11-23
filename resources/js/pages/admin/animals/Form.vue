@@ -36,7 +36,7 @@ defineOptions({
     },
 });
 
-type MedicalNoteForm = { id?: number; note_date: string; note: string };
+type MedicalNoteForm = { id?: string; note_date: string; note: string };
 
 const form = useForm({
     _method: isEditing.value ? 'PUT' : 'POST',
@@ -53,7 +53,7 @@ const form = useForm({
     status: props.animal?.status ?? 'available',
     shelter_location: props.animal?.shelter_location ?? '',
     photos: [] as File[],
-    removed_photo_ids: [] as number[],
+    removed_photo_ids: [] as string[],
     medical_notes: (props.animal?.medical_notes ?? []).map(
         (note): MedicalNoteForm => ({
             id: note.id,
@@ -88,7 +88,7 @@ function removeNewPhoto(index: number) {
     newPhotoPreviews.value.splice(index, 1);
 }
 
-function removeExistingPhoto(id: number) {
+function removeExistingPhoto(id: string) {
     form.removed_photo_ids.push(id);
 }
 

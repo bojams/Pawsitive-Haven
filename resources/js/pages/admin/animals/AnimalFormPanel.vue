@@ -12,7 +12,7 @@ import { store, update } from '@/routes/admin/animals';
 import type { Animal, SelectOption } from '@/types';
 
 type MedicalNote = {
-    id?: number;
+    id?: string;
     note_date: string;
     note: string;
 };
@@ -49,7 +49,7 @@ const form = useForm({
     status: props.animal?.status ?? 'available',
     shelter_location: props.animal?.shelter_location ?? '',
     photos: [] as File[],
-    removed_photo_ids: [] as number[],
+    removed_photo_ids: [] as string[],
     medical_notes: existingNotes,
     new_note: '',
 });
@@ -120,7 +120,7 @@ const removeNewPhoto = (index: number) => {
     photoPreviews.value.splice(index, 1);
 };
 
-const removeExistingPhoto = (id: number) => {
+const removeExistingPhoto = (id: string) => {
     form.removed_photo_ids.push(id);
 };
 

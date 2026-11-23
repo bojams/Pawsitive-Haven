@@ -18,12 +18,12 @@ import type { Animal, AdoptionStatus } from '@/types';
 const props = defineProps<{
     animal: Animal;
     userApplication: {
-        id: number;
+        id: string;
         status: AdoptionStatus;
         review_notes: string | null;
-        reviewed_by: number | null;
+        reviewed_by: string | null;
         updated_at: string;
-        reviewer?: { id: number; name: string } | null;
+        reviewer?: { id: string; name: string } | null;
     } | null;
 }>();
 

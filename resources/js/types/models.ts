@@ -11,20 +11,20 @@ export type AnimalSize = 'small' | 'medium' | 'large';
 export type AdoptionStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
 export type AnimalPhoto = {
-    id: number;
-    animal_id: number;
+    id: string;
+    animal_id: string;
     photo_url: string;
 };
 
 export type AnimalMedicalNote = {
-    id: number;
-    animal_id: number;
+    id: string;
+    animal_id: string;
     note_date: string;
     note: string;
 };
 
 export type Animal = {
-    id: number;
+    id: string;
     name: string;
     registry_code: string | null;
     species: string;
@@ -42,7 +42,7 @@ export type Animal = {
     shelter_location: string | null;
     views: number;
     likes: number;
-    created_by: number;
+    created_by: string;
     created_at: string;
     updated_at: string;
     photos?: AnimalPhoto[];
@@ -53,15 +53,15 @@ export type Animal = {
 };
 
 export type AdoptionApplication = {
-    id: number;
-    animal_id: number;
-    applicant_id: number;
+    id: string;
+    animal_id: string;
+    applicant_id: string;
     reason: string | null;
     living_condition: string | null;
     experience: string | null;
     contact_phone: string | null;
     status: AdoptionStatus;
-    reviewed_by: number | null;
+    reviewed_by: string | null;
     review_notes: string | null;
     created_at: string;
     updated_at: string;

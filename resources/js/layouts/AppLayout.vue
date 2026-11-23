@@ -12,7 +12,7 @@ import {
 import { computed, ref } from 'vue';
 import PawLogo from '@/components/PawLogo.vue';
 import { Toaster } from '@/components/ui/sonner';
-import { initials } from '@/lib/labels';
+import { initials, shortReference } from '@/lib/labels';
 import { logout } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as adminAdoptions } from '@/routes/admin/adoptions';
@@ -43,8 +43,8 @@ const resolvedTitle = computed(() => {
     if (component.startsWith('admin/animals')) return 'Animal Registry';
     if (component === 'admin/adoptions/Index') return 'Adoption Applications';
     if (component === 'admin/adoptions/Verify') {
-        const id = page.url.match(/\/(\d+)/)?.[1];
-        return id ? `Verify #APP-${id}` : 'Verify Application';
+        const id = page.url.match(/\/([0-9a-f-]{36})(?:\?|$)/i)?.[1];
+        return id ? shortReference(id) : 'Verify Application';
     }
     if (component.startsWith('admin/users')) return 'Users';
     if (component.startsWith('settings/')) return 'Settings';

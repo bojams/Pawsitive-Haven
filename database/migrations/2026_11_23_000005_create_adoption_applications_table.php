@@ -9,15 +9,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('adoption_applications', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('animal_id')->constrained();
-            $table->foreignId('applicant_id')->constrained('users');
+            $table->uuid('id')->primary();
+            $table->foreignUuid('animal_id')->constrained();
+            $table->foreignUuid('applicant_id')->constrained('users');
             $table->text('reason')->nullable();
             $table->text('living_condition')->nullable();
             $table->text('experience')->nullable();
             $table->string('contact_phone', 20)->nullable();
             $table->enum('status', ['pending', 'approved', 'rejected', 'cancelled'])->default('pending');
-            $table->foreignId('reviewed_by')->nullable()->constrained('users');
+            $table->foreignUuid('reviewed_by')->nullable()->constrained('users');
             $table->text('review_notes')->nullable();
             $table->timestamps();
 

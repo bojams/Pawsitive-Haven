@@ -36,10 +36,10 @@ class AnimalRequest extends FormRequest
             'photos' => ['nullable', 'array', 'max:6'],
             'photos.*' => ['image', 'max:2048'],
             'removed_photo_ids' => ['nullable', 'array'],
-            'removed_photo_ids.*' => ['integer'],
+            'removed_photo_ids.*' => ['uuid'],
 
             'medical_notes' => ['nullable', 'array'],
-            'medical_notes.*.id' => ['nullable', 'integer'],
+            'medical_notes.*.id' => ['nullable', 'uuid'],
             'medical_notes.*.note_date' => ['required', 'date'],
             'medical_notes.*.note' => ['required', 'string', 'max:2000'],
         ];

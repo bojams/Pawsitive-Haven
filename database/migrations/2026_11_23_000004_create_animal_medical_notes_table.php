@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('animal_medical_notes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('animal_id')->constrained()->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('animal_id')->constrained()->cascadeOnDelete();
             $table->date('note_date');
             $table->text('note');
         });

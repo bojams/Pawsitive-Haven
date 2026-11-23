@@ -7,7 +7,7 @@ import StatusPill from '@/components/StatusPill.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDate } from '@/lib/labels';
+import { formatDate, shortReference } from '@/lib/labels';
 import { review } from '@/routes/admin/adoptions';
 import { index as applicationsIndex } from '@/routes/admin/adoptions';
 import type { AdoptionApplication, AdoptionStatus } from '@/types';
@@ -21,7 +21,7 @@ const form = useForm({
     review_notes: props.application.review_notes ?? '',
 });
 
-const title = `Verify #APP-${props.application.id}`;
+const title = `Verify ${shortReference(props.application.id)}`;
 
 const statusTone = (status: AdoptionStatus) =>
     status === 'pending'

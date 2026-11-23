@@ -50,6 +50,8 @@ DB_PASSWORD=...
 
 Migrasi sudah mengikuti skema SRS (kolom memakai konvensi snake_case Laravel: `ageMonths` → `age_months`, dst.) lengkap dengan index pada `status`, `(species, gender)`, `created_at`, `animal_id`, `applicant_id`.
 
+Primary key tabel domain (`users`, `animals`, `animal_photos`, `animal_medical_notes`, `adoption_applications`) memakai UUID v4, begitu pula kolom foreign key-nya. Tabel `passkeys`, `sessions`, dan tabel antrean tetap memakai skema bawaan Fortify/Laravel. ID di URL tidak lagi berurutan, jadi tidak bisa ditebak. Karena tipe route di Wayfinder dibaca dari skema database, jalankan `php artisan wayfinder:generate` setelah mengubah skema. Database lama yang masih memakai ID angka perlu diisi ulang dengan `php artisan migrate:fresh --seed`.
+
 ## Struktur Folder
 
 ```

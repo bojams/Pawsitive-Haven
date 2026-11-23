@@ -115,7 +115,7 @@ class AnimalController extends Controller
             return null;
         }
 
-        return Animal::with(['photos', 'medicalNotes'])->find($request->integer('edit'));
+        return Animal::with(['photos', 'medicalNotes'])->find($request->input('edit'));
     }
 
     /**

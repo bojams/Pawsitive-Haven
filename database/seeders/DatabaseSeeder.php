@@ -165,7 +165,7 @@ class DatabaseSeeder extends Seeder
 
         $applications = [
             [
-                'id' => 202, 'animal' => 'Koda', 'applicant' => $clara,
+                'animal' => 'Koda', 'applicant' => $clara,
                 'reason' => 'We love Koda\'s calm temperament and would enjoy weekend hikes together.',
                 'living_condition' => 'Apartment with shared garden • No fenced private yard',
                 'experience' => 'Cared for a rescue Labrador for 11 years.',
@@ -173,7 +173,7 @@ class DatabaseSeeder extends Seeder
                 'review_notes' => 'Koda requires a fenced yard; we recommend checking small-breed dogs.',
             ],
             [
-                'id' => 203, 'animal' => 'Luna', 'applicant' => $clara,
+                'animal' => 'Luna', 'applicant' => $clara,
                 'reason' => 'Looking for a gentle indoor companion for our quiet home office days.',
                 'living_condition' => 'House with fenced yard • No young children • Quiet residential street',
                 'experience' => 'Cared for a rescue Labrador for 11 years and familiar with routine vet checkups.',
@@ -181,7 +181,7 @@ class DatabaseSeeder extends Seeder
                 'review_notes' => 'Great match for a calm household. Meet-and-greet scheduled.',
             ],
             [
-                'id' => 204, 'animal' => 'Koda', 'applicant' => $daniel,
+                'animal' => 'Koda', 'applicant' => $daniel,
                 'reason' => 'Want an energetic running partner for early morning jogs.',
                 'living_condition' => 'Studio apartment • Near city park',
                 'experience' => 'First-time dog adopter, researched shepherd care needs.',
@@ -189,7 +189,7 @@ class DatabaseSeeder extends Seeder
                 'review_notes' => 'Living space is too small for a large, high-energy breed.',
             ],
             [
-                'id' => 205, 'animal' => 'Luna', 'applicant' => $sinta,
+                'animal' => 'Luna', 'applicant' => $sinta,
                 'reason' => 'Our family would love to give Luna a warm lap to nap on.',
                 'living_condition' => 'Landed house with indoor-only cat policy',
                 'experience' => 'Two senior cats at home, experienced with shy rescues.',
@@ -197,7 +197,7 @@ class DatabaseSeeder extends Seeder
                 'review_notes' => 'Home check passed. Adoption paperwork ready.',
             ],
             [
-                'id' => 206, 'animal' => 'Pippin', 'applicant' => $nadia,
+                'animal' => 'Pippin', 'applicant' => $nadia,
                 'reason' => 'Pippin\'s playful energy matches our active household with kids.',
                 'living_condition' => 'House with fenced yard • Children aged 8 and 11',
                 'experience' => 'Grew up with beagles; comfortable with puppy training.',
@@ -205,7 +205,7 @@ class DatabaseSeeder extends Seeder
                 'review_notes' => null,
             ],
             [
-                'id' => 207, 'animal' => 'Mochi', 'applicant' => $raka,
+                'animal' => 'Mochi', 'applicant' => $raka,
                 'reason' => 'Work from home and want a curious feline desk companion.',
                 'living_condition' => 'Pet-friendly apartment • Enclosed balcony',
                 'experience' => 'Fostered two litters of kittens for a local rescue.',
@@ -213,7 +213,7 @@ class DatabaseSeeder extends Seeder
                 'review_notes' => 'Experienced foster adopter. Approved for pickup this weekend.',
             ],
             [
-                'id' => 208, 'animal' => 'Barnaby', 'applicant' => $clara,
+                'animal' => 'Barnaby', 'applicant' => $clara,
                 'reason' => 'My partner and I work from home and want a gentle, active companion for daily morning walks in our neighborhood park.',
                 'living_condition' => 'House with fenced yard • No young children • Quiet residential street',
                 'experience' => 'Cared for a rescue Labrador for 11 years and familiar with routine vet checkups, positive reinforcement training, and balanced nutrition.',
@@ -224,7 +224,6 @@ class DatabaseSeeder extends Seeder
 
         foreach ($applications as $data) {
             AdoptionApplication::forceCreate([
-                'id' => $data['id'],
                 'animal_id' => $byName[$data['animal']]->id,
                 'applicant_id' => $data['applicant']->id,
                 'reason' => $data['reason'],

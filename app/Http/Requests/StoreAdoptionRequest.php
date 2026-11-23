@@ -13,7 +13,7 @@ class StoreAdoptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'animal_id' => ['required', 'integer', 'exists:animals,id'],
+            'animal_id' => ['required', 'uuid', 'exists:animals,id'],
             'reason' => ['required', 'string', 'max:2000'],
             'living_condition' => ['required', 'string', 'max:2000'],
             'experience' => ['nullable', 'string', 'max:2000'],

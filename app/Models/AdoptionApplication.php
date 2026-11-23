@@ -4,14 +4,21 @@ namespace App\Models;
 
 use App\Enums\AdoptionStatus;
 use Database\Factories\AdoptionApplicationFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property string $id
+ * @property string $animal_id
+ * @property string $applicant_id
+ * @property string|null $reviewed_by
+ */
 class AdoptionApplication extends Model
 {
     /** @use HasFactory<AdoptionApplicationFactory> */
-    use HasFactory;
+    use HasFactory, HasUuids;
 
     protected $fillable = [
         'animal_id',
