@@ -1,6 +1,6 @@
 # Pawsitive Haven
 
-Sistem Manajemen Shelter & Adopsi Hewan Rescue berbasis web, dibangun dengan **Laravel 12 + Vue 3 starter kit (Inertia.js)**. Mengacu pada dokumen SRS/SDS "Sistem Manajemen Shelter & Adopsi Hewan", dengan penyesuaian stack: arsitektur decoupled Node/React pada SRS diganti menjadi Laravel + Inertia Vue sesuai kebutuhan proyek (autentikasi sesi + role, bukan JWT terpisah).
+Sistem Manajemen Shelter & Adopsi Hewan Rescue berbasis web, dibangun dengan **Laravel 13 + Vue 3 starter kit (Inertia.js)**. Mengacu pada dokumen SRS/SDS "Sistem Manajemen Shelter & Adopsi Hewan", dengan penyesuaian stack: arsitektur decoupled Node/React pada SRS diganti menjadi Laravel + Inertia Vue sesuai kebutuhan proyek (autentikasi sesi + role, bukan JWT terpisah).
 
 ## Fitur
 
@@ -11,20 +11,137 @@ Sistem Manajemen Shelter & Adopsi Hewan Rescue berbasis web, dibangun dengan **L
 - **Dashboard** (FR-005): total hewan, tersedia, diadopsi, pengajuan pending, adopsi bulan ini.
 - **Antarmuka sesuai rancangan**: katalog, detail hewan, halaman About, form pelamaran mandiri, panel verifikasi, dan kelola pengguna memakai label bahasa Inggris serta aset foto dari berkas Figma. Rules admin memakai sidebar tersendiri, sedangkan halaman publik memakai header dan footer yang sama.
 
-## Menjalankan
+## Yang harus disiapkan
+
+Pasang dulu alat ini di komputer:
+
+- PHP 8.3 atau lebih baru, dengan ekstensi `pdo_mysql`, `mbstring`, `xml`, `curl`, `zip`, dan `gd`.
+- Composer.
+- Node.js 20 LTS atau lebih baru, beserta npm.
+- MySQL 8. Cara paling mudah memakai Docker, tetapi MySQL yang sudah terpasang langsung di komputer juga boleh.
+- Git.
+
+## Menyiapkan database
+
+Aplikasi ini memakai database bernama `pawsitive-haven` di MySQL. Karena namanya memakai tanda hubung, perintah SQL di bawah menuliskannya di dalam tanda backtick.
+
+### Cara 1: MySQL lewat Docker
+
+Cara ini berlaku sama untuk Windows dan Linux, jadi tidak perlu perintah berbeda. Pasang Docker Desktop di Windows atau Docker Engine di Linux, lalu buka terminal dan jalankan:
+
+```bash
+docker run --name mysql-pawsitive \
+  -e MYSQL_ROOT_PASSWORD=rahasia-root \
+  -e MYSQL_DATABASE=pawsitive-haven \
+  -e MYSQL_USER=bojam \
+  -e MYSQL_PASSWORD=rahasia123 \
+  -p 3306:3306 \
+  -d mysql:8.4
+```
+
+Tunggu sekitar 10 sampai 20 detik sampai MySQL benar-benar siap menerima koneksi. Cek dengan `docker ps`. Kalau container sudah pernah dibuat dan sedang mati, cukup jalankan `docker start mysql-pawsitive`, jangan menjalankan perintah `docker run` lagi.
+
+Ganti `rahasia-root` dan `rahasia123` dengan kata sandi yang Anda pilih sendiri, lalu pakai kata sandi yang sama di berkas `.env`. Kedua nilai itu tidak perlu sama dengan kata sandi komputer. Kalau port 3306 sudah dipakai layanan lain di komputer, ganti bagian `-p 3306:3306` menjadi `-p 3307:3306`, lalu sesuaikan `DB_PORT=3307` di berkas `.env` supaya aplikasi tetap bisa terhubung ke database.
+
+### Cara 2: MySQL yang terpasang langsung
+
+Di Windows, jalankan MySQL lewat panel XAMPP terlebih dahulu. Di Linux, jalankan `sudo systemctl start mysql` atau `sudo systemctl start mariadb`, sesuai layanan yang terpasang.
+
+Buka terminal MySQL sebagai root, lalu jalankan perintah ini sekali saja:
+
+```sql
+CREATE DATABASE IF NOT EXISTS `pawsitive-haven` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'bojam'@'%' IDENTIFIED BY 'rahasia123';
+GRANT ALL PRIVILEGES ON `pawsitive-haven`.* TO 'bojam'@'%';
+FLUSH PRIVILEGES;
+```
+
+Kalau memakai XAMPP yang kata sandi root-nya masih kosong, buka MySQL dengan `mysql -u root` tanpa `-p`.
+
+### Mengisi berkas `.env`
+
+Salin contoh berkas `.env` dulu.
+
+Linux atau macOS:
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell:
+
+```powershell
+copy .env.example .env
+```
+
+Lalu buka `.env` dengan editor teks dan isi bagian database seperti ini:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=pawsitive-haven
+DB_USERNAME=bojam
+DB_PASSWORD=rahasia123
+```
+
+Kalau memakai akun root langsung, isi `DB_USERNAME=root` dan `DB_PASSWORD` sesuai kata sandi root MySQL. Port `3306` sudah sesuai kalau MySQL berjalan di komputer yang sama dengan aplikasi.
+
+## Menjalankan aplikasi
+
+### Linux
+
+Buka terminal di dalam folder proyek, lalu jalankan:
 
 ```bash
 composer install
 npm install
-cp .env.example .env        # lalu sesuaikan
+cp .env.example .env
 php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
-npm run build               # atau: npm run dev
-php artisan serve
+npm run build
+composer dev
 ```
 
-Buka http://localhost:8000. Akun demo (password: `password`):
+Lalu buka http://localhost:8000 di browser Anda. Tekan `Ctrl+C` di terminal untuk menghentikan aplikasi.
+
+Saat dijalankan, `composer dev` menyalakan server web, pengelola antrean, dan Vite dalam satu proses. Kalau ingin memisahkannya, buka dua terminal dan jalankan `php artisan serve` di terminal pertama serta `npm run dev` di terminal kedua.
+
+### Windows
+
+Buka PowerShell di dalam folder proyek, lalu jalankan:
+
+```powershell
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+npm run build
+composer dev
+```
+
+Setelah itu, buka http://localhost:8000 di browser. Tekan `Ctrl+C` di terminal untuk menghentikan aplikasi.
+
+Kalau perintah `php`, `composer`, atau `npm` tidak dikenali, tambahkan folder tempat alat itu berada ke `PATH` Windows. Pada XAMPP, php biasanya ada di `C:\xampp\php`. Kalau `php artisan storage:link` gagal karena izin, jalankan PowerShell sebagai Administrator lalu ulangi perintah itu.
+
+### Mulai dari data kosong
+
+Saat dijalankan untuk pertama kali, `migrate --seed` mengisi database dengan 8 akun, 6 hewan, dan 7 pengajuan contoh. Kalau database sudah berisi dan ingin mengulang dari awal, jalankan:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Perintah itu menghapus seluruh isi tabel sebelum mengisinya lagi. Jangan dipakai kalau datanya masih dibutuhkan.
+
+### Cara cepat tanpa MySQL
+
+Untuk mencoba tampilan saja, `.env.example` sebenarnya sudah memakai SQLite. Buat berkas kosongnya dulu dengan `touch database/database.sqlite` di Linux atau `New-Item database\database.sqlite -ItemType File` di PowerShell, lalu biarkan `DB_CONNECTION=sqlite`. Cara ini tidak memakai kata sandi database dan cukup untuk melihat katalog serta mencoba login. Untuk menguji alur pengajuan dan verifikasi adopsi sampai tuntas, tetap pakai MySQL karena seeder serta relasi datanya sudah disiapkan untuk skema itu.
+
+Akun demo (password: `password`):
 
 | Role    | Email                             | Keterangan                  |
 | ------- | --------------------------------- | --------------------------- |
@@ -34,19 +151,6 @@ Buka http://localhost:8000. Akun demo (password: `password`):
 | Adopter | clara.wijaya@example.com          | Punya riwayat pengajuan     |
 
 Akun adopter lain di seeder: `raka.pratama@example.com`, `nadia.kusuma@example.com`, `sinta.dewi@example.com`, dan `daniel.santoso@example.com`. Seluruh tampilan memakai label bahasa Inggris sesuai rancangan Figma, sementara komentar kode dan dokumentasi ini tetap bahasa Indonesia.
-
-### Database
-
-Default pengembangan memakai SQLite (tanpa setup). Untuk MySQL sesuai SRS, buat database `pawsitive_haven`, lalu di `.env`:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=pawsitive_haven
-DB_USERNAME=root
-DB_PASSWORD=...
-```
 
 Migrasi sudah mengikuti skema SRS (kolom memakai konvensi snake_case Laravel: `ageMonths` → `age_months`, dst.) lengkap dengan index pada `status`, `(species, gender)`, `created_at`, `animal_id`, `applicant_id`.
 
