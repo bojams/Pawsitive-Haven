@@ -2,7 +2,7 @@
 import { Eye, EyeOff } from '@lucide/vue';
 import { ref, useTemplateRef } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
-import { Input } from '@/components/ui/input';
+import { Input } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
 defineOptions({ inheritAttrs: false });

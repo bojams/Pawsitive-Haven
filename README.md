@@ -188,11 +188,11 @@ resources/js/
 ├── components/
 │   ├── animals/            # AnimalCard, AnimalStatusBadge
 │   ├── adoptions/          # AdoptionStatusBadge
-│   ├── ui/                 # komponen dasar (shadcn-vue)
+│   ├── ui/                 # komponen dasar shadcn-vue, satu folder + index.ts
 │   ├── PublicHeader.vue, PublicFooter.vue, PawLogo.vue
 │   ├── IconInput.vue, SelectField.vue, StatusPill.vue
 │   └── Pagination.vue
-├── composables/            # useMainNav (menu sesuai role), dll.
+├── composables/            # useAppearance, useCurrentUrl, useTwoFactorAuth
 ├── layouts/                # AppLayout (admin), PublicLayout, ApplyLayout, AuthLayout
 ├── lib/                    # labels.ts (label Inggris sesuai Figma), utils
 ├── routes/ & actions/      # GENERATED oleh Wayfinder, jangan diedit manual

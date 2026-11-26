@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft } from '@lucide/vue';
 import PublicFooter from '@/components/PublicFooter.vue';
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from '@/components/ui';
 
 const goBack = () => window.history.back();
 </script>

@@ -15,7 +15,7 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@/components/ui/table';
+} from '@/components/ui';
 import { formatDate, shortReference } from '@/lib/labels';
 import { index, show } from '@/routes/admin/adoptions';
 import { show as catalogShow } from '@/routes/catalog';

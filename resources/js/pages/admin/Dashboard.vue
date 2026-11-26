@@ -9,7 +9,7 @@ import {
 } from '@lucide/vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui';
 import {
     Table,
     TableBody,
@@ -17,7 +17,7 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@/components/ui/table';
+} from '@/components/ui';
 import { formatDate } from '@/lib/labels';
 import { create as createAnimal } from '@/routes/admin/animals';
 import {

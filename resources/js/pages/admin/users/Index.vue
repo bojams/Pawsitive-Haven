@@ -8,7 +8,7 @@ import InputError from '@/components/InputError.vue';
 import Pagination from '@/components/Pagination.vue';
 import SelectField from '@/components/SelectField.vue';
 import StatusPill from '@/components/StatusPill.vue';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui';
 import {
     Dialog,
     DialogContent,
@@ -16,8 +16,8 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+} from '@/components/ui';
+import { Label } from '@/components/ui';
 import {
     Table,
     TableBody,
@@ -25,7 +25,7 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@/components/ui/table';
+} from '@/components/ui';
 import { formatDate, initials, roleLabels } from '@/lib/labels';
 import { register } from '@/routes';
 import { index, resend, update } from '@/routes/admin/users';

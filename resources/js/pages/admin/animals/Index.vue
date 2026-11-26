@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AnimalFormPanel from './AnimalFormPanel.vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
 import Pagination from '@/components/Pagination.vue';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui';
 import {
     Table,
     TableBody,
@@ -13,7 +13,7 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@/components/ui/table';
+} from '@/components/ui';
 import { index, destroy, edit } from '@/routes/admin/animals';
 import { show as catalogShow } from '@/routes/catalog';
 import type { Animal, Paginated, SelectOption } from '@/types';

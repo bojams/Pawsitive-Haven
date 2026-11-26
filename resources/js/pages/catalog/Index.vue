@@ -7,7 +7,7 @@ import AnimalCard from '@/components/animals/AnimalCard.vue';
 import IconInput from '@/components/IconInput.vue';
 import Pagination from '@/components/Pagination.vue';
 import SelectField from '@/components/SelectField.vue';
-import { Label } from '@/components/ui/label';
+import { Label } from '@/components/ui';
 import { index } from '@/routes/catalog';
 import type { Animal, Paginated, SelectOption } from '@/types';
 

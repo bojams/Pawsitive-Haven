@@ -2,7 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PawLogo from '@/components/PawLogo.vue';
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from '@/components/ui';
 import { login } from '@/routes';
 import { index as catalogIndex } from '@/routes/catalog';
 

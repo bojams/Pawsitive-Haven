@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PublicFooter from '@/components/PublicFooter.vue';
 import PublicHeader from '@/components/PublicHeader.vue';
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from '@/components/ui';
 </script>
 
 <template>

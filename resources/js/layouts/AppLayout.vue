@@ -11,7 +11,7 @@ import {
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PawLogo from '@/components/PawLogo.vue';
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from '@/components/ui';
 import { initials, shortReference } from '@/lib/labels';
 import { logout } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
