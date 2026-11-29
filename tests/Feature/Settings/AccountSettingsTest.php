@@ -86,3 +86,10 @@ test('empty phone and address are stored as null', function () {
     expect($user->fresh()->phone)->toBeNull()
         ->and($user->fresh()->address)->toBeNull();
 });
+
+test('account page component and generated bindings exist', function () {
+    expect(file_exists(resource_path('js/pages/settings/Account.vue')))->toBeTrue()
+        ->and(file_exists(resource_path('js/actions/App/Http/Controllers/Settings/AccountController.ts')))->toBeTrue()
+        ->and(file_exists(resource_path('js/routes/account/index.ts')))->toBeTrue()
+        ->and(file_get_contents(resource_path('js/layouts/settings/Layout.vue')))->toContain("title: 'Account'");
+});
