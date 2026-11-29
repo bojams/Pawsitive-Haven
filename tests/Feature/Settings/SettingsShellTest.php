@@ -1,0 +1,26 @@
+<?php
+
+test('settings pages do not always use the staff shell', function () {
+    $app = file_get_contents(resource_path('js/app.ts'));
+
+    expect($app)->toContain('settings/Shell')
+        ->and($app)->not->toContain('[AppLayout, SettingsLayout]');
+});
+
+test('settings shell picks the public shell for adopters and the staff shell for staff', function () {
+    $shell = file_get_contents(resource_path('js/layouts/settings/Shell.vue'));
+
+    expect($shell)->toContain('PublicLayout')
+        ->and($shell)->toContain('AppLayout')
+        ->and($shell)->toContain("=== 'admin'")
+        ->and($shell)->toContain("=== 'staff'");
+});
+
+test('settings sidebar still exposes all four settings tabs', function () {
+    $layout = file_get_contents(resource_path('js/layouts/settings/Layout.vue'));
+
+    expect($layout)->toContain("title: 'Profile'")
+        ->and($layout)->toContain("title: 'Account'")
+        ->and($layout)->toContain("title: 'Security'")
+        ->and($layout)->toContain("title: 'Appearance'");
+});
