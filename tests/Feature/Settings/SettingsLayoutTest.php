@@ -15,15 +15,16 @@ test('settings tabs stay visible while scrolling', function () {
         ->and($layout)->toContain('aria-label="Settings"');
 });
 
-test('staff settings do not render the public footer', function () {
+test('settings layout does not render its own footer', function () {
     $layout = file_get_contents(resource_path('js/layouts/settings/Layout.vue'));
 
-    expect($layout)->toContain("role !== 'admin' && role !== 'staff'");
+    expect($layout)->not->toContain('PublicFooter')
+        ->and($layout)->not->toContain('role !==');
 });
 
-test('public layout hides its footer on settings pages', function () {
+test('public layout keeps the single bottom footer on settings pages', function () {
     $layout = file_get_contents(resource_path('js/layouts/PublicLayout.vue'));
 
-    expect($layout)->toContain("startsWith('settings/')")
-        ->and($layout)->toContain('<PublicFooter v-if="!isSettingsPage"');
+    expect($layout)->toContain('<PublicFooter />')
+        ->and($layout)->not->toContain('isSettingsPage');
 });

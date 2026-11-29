@@ -13,7 +13,8 @@ column, and the footer arranged so it does not cut across that sidebar.
   the full height of the settings content area.
 - The "Settings" heading and "Manage your profile and account settings" description
   appear in the right column, above the page content.
-- The footer sits below the right column, so the left column stays visually full height.
+- Exactly one full-width footer sits at the page bottom, below the sidebar, so it never
+  overlaps or covers the sidebar.
 - Adopter settings keep the public shell; staff/admin settings keep the staff shell and
   staff navigation.
 
@@ -36,8 +37,8 @@ column, and the footer arranged so it does not cut across that sidebar.
 
 1. **Restructure `settings/Layout.vue` only (chosen).** Move the heading into the right
    column, keep the tabs in a left column that stretches (`self-stretch` / `h-full`),
-   and move the footer into the right column for the public shell. Smallest change and
-   keeps the existing shell split intact.
+   and leave the single footer in `PublicLayout`. Smallest change and keeps the existing
+   shell split intact.
 2. **Create a third settings layout shell.** Gives full control over header, sidebar,
    and footer but duplicates `PublicLayout`/`AppLayout` behaviour and risks
    reintroducing the adopter staff-sidebar bug.
@@ -51,8 +52,9 @@ preserves the role-aware shell that was just fixed.
 
 - The settings sidebar uses the existing `NavItem` list and active-state logic.
 - The heading moves into the right column in `settings/Layout.vue`.
-- For adopters, `PublicFooter` is rendered inside the right column. For staff/admin,
-  the staff sidebar remains and the settings sidebar is nested in the content area.
+- `PublicFooter` is rendered once by `PublicLayout` at the page bottom for public pages,
+  including adopter settings. For staff/admin, the staff sidebar remains and the settings
+  sidebar is nested in the content area, without a public footer.
 - Responsive behaviour is preserved: the left column stacks above the content on small
   screens.
 

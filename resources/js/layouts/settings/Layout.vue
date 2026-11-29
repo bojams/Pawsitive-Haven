@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import { IdCard, Palette, ShieldCheck, UserRound } from '@lucide/vue';
-import { computed } from 'vue';
-import PublicFooter from '@/components/PublicFooter.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui';
 import { Separator } from '@/components/ui';
@@ -12,7 +10,7 @@ import { edit as editAccount } from '@/routes/account';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import type { NavItem, User } from '@/types';
+import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
     {
@@ -38,8 +36,6 @@ const sidebarNavItems: NavItem[] = [
 ];
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
-const page = usePage<{ auth: { user: User | null } }>();
-const role = computed(() => page.props.auth.user?.role);
 </script>
 
 <template>
@@ -70,7 +66,7 @@ const role = computed(() => page.props.auth.user?.role);
 
             <Separator class="my-6 lg:hidden" />
 
-            <div class="flex min-w-0 flex-1 flex-col">
+            <div class="min-w-0 flex-1">
                 <Heading
                     title="Settings"
                     description="Manage your profile and account settings"
@@ -79,11 +75,6 @@ const role = computed(() => page.props.auth.user?.role);
                 <section class="my-12 max-w-xl space-y-12">
                     <slot />
                 </section>
-
-                <PublicFooter
-                    v-if="role !== 'admin' && role !== 'staff'"
-                    class="mt-auto"
-                />
             </div>
         </div>
     </div>
