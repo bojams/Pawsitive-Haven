@@ -20,3 +20,10 @@ test('staff settings do not render the public footer', function () {
 
     expect($layout)->toContain("role !== 'admin' && role !== 'staff'");
 });
+
+test('public layout hides its footer on settings pages', function () {
+    $layout = file_get_contents(resource_path('js/layouts/PublicLayout.vue'));
+
+    expect($layout)->toContain("startsWith('settings/')")
+        ->and($layout)->toContain('<PublicFooter v-if="!isSettingsPage"');
+});
