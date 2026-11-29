@@ -30,3 +30,59 @@ test('account settings page renders for a user with empty contact details', func
 test('guests are redirected from account settings to login', function () {
     $this->get(route('account.edit'))->assertRedirect(route('login'));
 });
+
+test('user can save phone and address', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->patch(route('account.update'), [
+        'phone' => '081234567890',
+        'address' => 'Jl. Melati No. 5',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->fresh()->phone)->toBe('081234567890')
+        ->and($user->fresh()->address)->toBe('Jl. Melati No. 5');
+});
+
+test('account update ignores role and account status', function () {
+    $user = User::factory()->create(['role' => 'adopter', 'account_status' => 'active']);
+
+    $this->actingAs($user)->patch(route('account.update'), [
+        'phone' => '081234567890',
+        'role' => 'admin',
+        'account_status' => 'pending',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->fresh()->role->value)->toBe('adopter')
+        ->and($user->fresh()->account_status)->toBe('active');
+});
+
+test('phone longer than twenty characters is rejected', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->patch(route('account.update'), [
+        'phone' => str_repeat('1', 21),
+    ])->assertSessionHasErrors('phone');
+});
+
+test('address longer than one thousand characters is rejected', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->patch(route('account.update'), [
+        'address' => str_repeat('a', 1001),
+    ])->assertSessionHasErrors('address');
+});
+
+test('empty phone and address are stored as null', function () {
+    $user = User::factory()->create([
+        'phone' => '081234567890',
+        'address' => 'Jl. Melati No. 5',
+    ]);
+
+    $this->actingAs($user)->patch(route('account.update'), [
+        'phone' => '',
+        'address' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->fresh()->phone)->toBeNull()
+        ->and($user->fresh()->address)->toBeNull();
+});
