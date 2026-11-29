@@ -87,9 +87,14 @@ test('empty phone and address are stored as null', function () {
         ->and($user->fresh()->address)->toBeNull();
 });
 
-test('account page component and generated bindings exist', function () {
+test('account settings page component and menu item are present', function () {
     expect(file_exists(resource_path('js/pages/settings/Account.vue')))->toBeTrue()
-        ->and(file_exists(resource_path('js/actions/App/Http/Controllers/Settings/AccountController.ts')))->toBeTrue()
-        ->and(file_exists(resource_path('js/routes/account/index.ts')))->toBeTrue()
-        ->and(file_get_contents(resource_path('js/layouts/settings/Layout.vue')))->toContain("title: 'Account'");
+        ->and(file_get_contents(resource_path('js/layouts/settings/Layout.vue')))->toContain("title: 'Account'")
+        ->and(route('account.edit'))->toEndWith('/settings/account')
+        ->and(route('account.update'))->toEndWith('/settings/account');
+});
+
+test('account settings tests do not depend on generated frontend artifacts', function () {
+    expect(file_get_contents(__FILE__))->not->toContain('js/'.'actions/')
+        ->and(file_get_contents(__FILE__))->not->toContain('js/'.'routes/');
 });
