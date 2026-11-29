@@ -113,7 +113,7 @@ defineProps<{
         class="flex items-center justify-center gap-2 border-t border-line pt-4 text-sm leading-5 text-faint"
     >
         <ShieldCheck class="size-4 text-leaf" />
-        Protected with encrypted JWT session
+        Protected with a secure session
     </div>
 
     <Link
