@@ -18,7 +18,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property string $id
- * @property UserRole $role
+ * @property UserRole|null $role
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
@@ -30,7 +30,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'role', 'phone', 'address', 'account_status'])]
+// role dan account_status sengaja tidak masuk fillable: hanya admin yang boleh
+// mengubahnya, lewat forceFill di Admin\UserController.
+#[Fillable(['name', 'email', 'password', 'phone', 'address'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
@@ -54,7 +56,7 @@ class User extends Authenticatable implements PasskeyUser
 
     public function isStaff(): bool
     {
-        return $this->role->isStaff();
+        return $this->role?->isStaff() ?? false;
     }
 
     /** @return HasMany<AdoptionApplication, $this> */

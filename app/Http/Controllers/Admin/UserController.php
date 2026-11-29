@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\ShelterInvitation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,11 +46,14 @@ class UserController extends Controller
             'account_status' => ['required', Rule::in(['active', 'pending'])],
         ]);
 
-        if ($user->id === $request->user()->id && $validated['role'] !== UserRole::Admin->value) {
-            return back()->with('error', 'You cannot change your own admin role.');
+        if ($user->id === $request->user()->id && (
+            $validated['role'] !== $user->role?->value
+            || $validated['account_status'] !== $user->account_status
+        )) {
+            return back()->with('error', 'You cannot change your own role or account status.');
         }
 
-        $user->update($validated);
+        $user->forceFill($validated)->save();
 
         return back()->with('success', "{$user->name}'s account has been updated.");
     }
@@ -59,6 +63,12 @@ class UserController extends Controller
      */
     public function resend(Request $request, User $user): RedirectResponse
     {
+        if ($user->account_status !== 'pending') {
+            return back()->with('error', 'Only accounts with a pending status can be invited again.');
+        }
+
+        $user->notify(new ShelterInvitation($user->role?->label() ?? 'Shelter user'));
+
         return back()->with('success', "Invitation resent to {$user->email}.");
     }
 }
