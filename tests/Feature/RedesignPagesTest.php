@@ -75,7 +75,7 @@ test('admin can manage users while staff cannot', function () {
     $this->actingAs($staff)->get(route('admin.users.index'))->assertForbidden();
 });
 
-test('admin can update a user role and resend a pending invitation', function () {
+test('admin can update a user role but cannot resend an invitation to an active account', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create(['account_status' => 'pending']);
 
@@ -88,7 +88,7 @@ test('admin can update a user role and resend a pending invitation', function ()
         ->and($user->fresh()->account_status)->toBe('active');
 
     $this->post(route('admin.users.resend', $user))
-        ->assertSessionHas('success');
+        ->assertSessionHas('error');
 });
 
 test('animal registry exposes the selected animal to the inline form', function () {
