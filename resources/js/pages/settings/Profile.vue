@@ -30,6 +30,8 @@ const user = computed(() => page.props.auth.user);
 
     <h1 class="sr-only">Profile settings</h1>
 
+    <DeleteUser />
+
     <div class="flex flex-col space-y-6">
         <Heading
             variant="small"
@@ -78,6 +80,4 @@ const user = computed(() => page.props.auth.user);
             </div>
         </Form>
     </div>
-
-    <DeleteUser />
 </template>
