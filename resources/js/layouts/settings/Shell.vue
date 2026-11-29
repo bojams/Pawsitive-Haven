@@ -5,9 +5,10 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { User } from '@/types';
 
-const page = usePage<{ auth: { user: User } }>();
+const page = usePage<{ auth: { user: User | null } }>();
 
-const role = computed(() => page.props.auth.user.role);
+const role = computed(() => page.props.auth.user?.role);
+// Role di luar admin/staff sengaja memakai shell publik.
 const isStaff = computed(
     () => role.value === 'admin' || role.value === 'staff',
 );

@@ -3,15 +3,15 @@
 test('settings pages do not always use the staff shell', function () {
     $app = file_get_contents(resource_path('js/app.ts'));
 
-    expect($app)->toContain('settings/Shell')
+    expect($app)->toContain("case name.startsWith('settings/'):")
+        ->and($app)->toContain('return [SettingsShell, SettingsLayout];')
         ->and($app)->not->toContain('[AppLayout, SettingsLayout]');
 });
 
 test('settings shell picks the public shell for adopters and the staff shell for staff', function () {
     $shell = file_get_contents(resource_path('js/layouts/settings/Shell.vue'));
 
-    expect($shell)->toContain('PublicLayout')
-        ->and($shell)->toContain('AppLayout')
+    expect($shell)->toContain('isStaff.value ? AppLayout : PublicLayout')
         ->and($shell)->toContain("=== 'admin'")
         ->and($shell)->toContain("=== 'staff'");
 });
