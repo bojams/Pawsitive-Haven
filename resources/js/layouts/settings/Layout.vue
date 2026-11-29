@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { IdCard, Palette, ShieldCheck, UserRound } from '@lucide/vue';
+import { computed } from 'vue';
+import PublicFooter from '@/components/PublicFooter.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui';
 import { Separator } from '@/components/ui';
@@ -10,7 +12,7 @@ import { edit as editAccount } from '@/routes/account';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import type { NavItem } from '@/types';
+import type { NavItem, User } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
     {
@@ -36,19 +38,16 @@ const sidebarNavItems: NavItem[] = [
 ];
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
+const page = usePage<{ auth: { user: User | null } }>();
+const role = computed(() => page.props.auth.user?.role);
 </script>
 
 <template>
     <div class="px-4 py-6">
-        <Heading
-            title="Settings"
-            description="Manage your profile and account settings"
-        />
-
         <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
+            <aside class="w-full max-w-xl lg:w-48 lg:shrink-0">
                 <nav
-                    class="flex flex-col space-y-1 space-x-0"
+                    class="flex flex-col space-y-1 space-x-0 lg:sticky lg:top-24"
                     aria-label="Settings"
                 >
                     <Button
@@ -71,10 +70,20 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 
             <Separator class="my-6 lg:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+            <div class="flex min-w-0 flex-1 flex-col">
+                <Heading
+                    title="Settings"
+                    description="Manage your profile and account settings"
+                />
+
+                <section class="my-12 max-w-xl space-y-12">
                     <slot />
                 </section>
+
+                <PublicFooter
+                    v-if="role !== 'admin' && role !== 'staff'"
+                    class="mt-auto"
+                />
             </div>
         </div>
     </div>

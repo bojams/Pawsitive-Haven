@@ -32,10 +32,12 @@
 ### Task 1: Restructure the settings layout
 
 **Files:**
+
 - Modify: `resources/js/layouts/settings/Layout.vue`
 - Test: `tests/Feature/Settings/SettingsLayoutTest.php` (new)
 
 **Interfaces:**
+
 - Consumes: `NavItem` list already declared in `Layout.vue`; `usePage()` shared auth props with `User.role`.
 - Produces: two-column settings layout; right column contains heading, slot, and optional public footer.
 
@@ -81,9 +83,9 @@ Expected: FAIL on the heading order and missing sticky/role strings.
 - First child: `<aside class="w-full max-w-xl lg:w-48 lg:shrink-0">` containing the existing `<nav aria-label="Settings">` with `class="flex flex-col space-y-1 space-x-0 lg:sticky lg:top-24"` and the unchanged `Button`/`Link` loop. Close with `</aside>`.
 - Second child: `<Separator class="my-6 lg:hidden" />` unchanged.
 - Third child: `<div class="flex min-w-0 flex-1 flex-col">` containing:
-  - `<Heading title="Settings" description="Manage your profile and account settings" />`;
-  - `<section class="my-12 max-w-xl space-y-12"><slot /></section>`;
-  - `<PublicFooter v-if="role !== 'admin' && role !== 'staff'" class="mt-auto" />`.
+    - `<Heading title="Settings" description="Manage your profile and account settings" />`;
+    - `<section class="my-12 max-w-xl space-y-12"><slot /></section>`;
+    - `<PublicFooter v-if="role !== 'admin' && role !== 'staff'" class="mt-auto" />`.
 - Remove the old heading above the row and the old `div class="flex-1 md:max-w-2xl"` wrapper.
 
 - [ ] **Step 4: Run the tests to verify they pass**
@@ -101,10 +103,12 @@ git commit -m "refactor: give settings a full-height sidebar and right-side head
 ### Task 2: Stop PublicLayout from duplicating the footer on settings pages
 
 **Files:**
+
 - Modify: `resources/js/layouts/PublicLayout.vue`
 - Test: `tests/Feature/Settings/SettingsLayoutTest.php`
 
 **Interfaces:**
+
 - Consumes: Inertia `page.component` string; `PublicFooter` already imported in `PublicLayout.vue`.
 - Produces: footer rendered only once on adopter settings pages.
 
@@ -140,6 +144,7 @@ Expected: settings layout tests PASS; CI reports 0 errors and all Pest tests pas
 - [ ] **Step 5: Browser check**
 
 At `http://127.0.0.1:8001/settings/profile`, check as adopter and as staff:
+
 - Adopter: one footer, under the right column, heading on the right, tabs in a full-height left column.
 - Staff: staff sidebar still present, settings tabs and heading on the right, no public footer.
 - At 390 px: tabs stack above the content and no horizontal overflow.
