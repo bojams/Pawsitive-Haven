@@ -24,28 +24,35 @@ import type { User } from '@/types';
 
 const page = usePage<{ auth: { user: User | null } }>();
 const user = computed(() => page.props.auth.user);
-const isStaff = computed(() => !!user.value && user.value.role !== 'adopter');
+const isStaff = computed(
+    () => user.value?.role === 'admin' || user.value?.role === 'staff',
+);
+const isAdopter = computed(() => user.value?.role === 'adopter');
 
-const nav = [
+const nav = computed(() => [
     {
         label: 'Adopt a Pet',
         href: catalogIndex().url,
         icon: PawPrint,
         active: () => page.component.startsWith('catalog/'),
     },
-    {
-        label: 'My Applications',
-        href: applicationsIndex().url,
-        icon: ClipboardList,
-        active: () => page.component === 'adopter/MyAdoptions',
-    },
+    ...(isAdopter.value
+        ? [
+              {
+                  label: 'My Applications',
+                  href: applicationsIndex().url,
+                  icon: ClipboardList,
+                  active: () => page.component === 'adopter/MyAdoptions',
+              },
+          ]
+        : []),
     {
         label: 'About Shelter',
         href: about().url,
         icon: HeartHandshake,
         active: () => page.component === 'About',
     },
-];
+]);
 
 const itemClass = (active: boolean) =>
     [
@@ -126,6 +133,7 @@ const itemClass = (active: boolean) =>
                     class="absolute top-full right-0 mt-2 w-56 rounded-xl border border-line bg-card p-1.5 shadow-lg"
                 >
                     <Link
+                        v-if="isAdopter"
                         :href="applicationsIndex().url"
                         class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-body hover:bg-subtle"
                     >
