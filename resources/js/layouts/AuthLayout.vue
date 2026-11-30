@@ -50,13 +50,7 @@ const subtitle = props.description ?? 'Pawsitive Haven shelter account.';
                         Sign In
                     </Link>
                 </template>
-                <Link
-                    v-else
-                    :href="catalogIndex().url"
-                    class="text-brand hover:underline"
-                >
-                    Back to Animal Catalog
-                </Link>
+
             </div>
         </div>
         <Toaster />
