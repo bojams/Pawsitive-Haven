@@ -7,6 +7,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import SettingsShell from '@/layouts/settings/Shell.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { registerMotion } from '@/lib/motion';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -38,6 +39,7 @@ void createInertiaApp({
                 }
             },
         });
+        registerMotion(app);
     },
     progress: {
         color: '#4B5563',

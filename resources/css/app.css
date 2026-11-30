@@ -62,32 +62,32 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 
-    /* Pawsitive Haven design tokens (Figma). */
-    --color-page: #f8f9fa;
-    --color-heading: #343a40;
-    --color-body: #495057;
-    --color-faint: #6c757d;
-    --color-line: #dee2e6;
-    --color-subtle: #f1f4f8;
-    --color-brand: #1c6090;
-    --color-brand-soft: #e8f2ff;
-    --color-logo: #ffede3;
-    --color-logo-line: #ffdcc3;
-    --color-logo-ink: #8a4d0e;
-    --color-leaf-soft: #ecf7d8;
-    --color-leaf: #496800;
-    --color-mint-soft: #d3f9d8;
-    --color-mint-dot: #28a745;
-    --color-mint-ink: #002106;
-    --color-amber-soft: #ffdf9e;
-    --color-amber-dot: #ffc107;
-    --color-amber-ink: #261a00;
-    --color-rose-soft: #ffdad9;
-    --color-rose-dot: #dc3545;
-    --color-rose-ink: #92001f;
-    --color-danger: #ba1830;
-    --color-approve: #006e25;
-    --color-neutral-soft: #e9eef4;
+    /* Pawsitive Haven design tokens (Figma). Overridable via .dark. */
+    --color-page: var(--page);
+    --color-heading: var(--heading);
+    --color-body: var(--body);
+    --color-faint: var(--faint);
+    --color-line: var(--line);
+    --color-subtle: var(--subtle);
+    --color-brand: var(--brand);
+    --color-brand-soft: var(--brand-soft);
+    --color-logo: var(--logo);
+    --color-logo-line: var(--logo-line);
+    --color-logo-ink: var(--logo-ink);
+    --color-leaf-soft: var(--leaf-soft);
+    --color-leaf: var(--leaf);
+    --color-mint-soft: var(--mint-soft);
+    --color-mint-dot: var(--mint-dot);
+    --color-mint-ink: var(--mint-ink);
+    --color-amber-soft: var(--amber-soft);
+    --color-amber-dot: var(--amber-dot);
+    --color-amber-ink: var(--amber-ink);
+    --color-rose-soft: var(--rose-soft);
+    --color-rose-dot: var(--rose-dot);
+    --color-rose-ink: var(--rose-ink);
+    --color-danger: var(--danger);
+    --color-approve: var(--approve);
+    --color-neutral-soft: var(--neutral-soft);
 
     --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --shadow-header: 0 1px 3px 0 rgb(52 58 64 / 0.04);
@@ -127,41 +127,95 @@
     --sidebar-accent-foreground: #1c6090;
     --sidebar-border: #dee2e6;
     --sidebar-ring: #1c6090;
+
+    /* Pawsitive Haven palette (light). */
+    --page: #f8f9fa;
+    --heading: #343a40;
+    --body: #495057;
+    --faint: #6c757d;
+    --line: #dee2e6;
+    --subtle: #f1f4f8;
+    --brand: #1c6090;
+    --brand-soft: #e8f2ff;
+    --logo: #ffede3;
+    --logo-line: #ffdcc3;
+    --logo-ink: #8a4d0e;
+    --leaf-soft: #ecf7d8;
+    --leaf: #496800;
+    --mint-soft: #d3f9d8;
+    --mint-dot: #28a745;
+    --mint-ink: #002106;
+    --amber-soft: #ffdf9e;
+    --amber-dot: #ffc107;
+    --amber-ink: #261a00;
+    --rose-soft: #ffdad9;
+    --rose-dot: #dc3545;
+    --rose-ink: #92001f;
+    --danger: #ba1830;
+    --approve: #006e25;
+    --neutral-soft: #e9eef4;
 }
 
 .dark {
-    --background: #f8f9fa;
-    --foreground: #343a40;
-    --card: #ffffff;
-    --card-foreground: #343a40;
-    --popover: #ffffff;
-    --popover-foreground: #343a40;
-    --primary: #1c6090;
-    --primary-foreground: #ffffff;
-    --secondary: #f1f4f8;
-    --secondary-foreground: #343a40;
-    --muted: #f1f4f8;
-    --muted-foreground: #6c757d;
-    --accent: #e8f2ff;
-    --accent-foreground: #1c6090;
-    --destructive: #ba1830;
-    --destructive-foreground: #ffffff;
-    --border: #dee2e6;
-    --input: #dee2e6;
-    --ring: #1c6090;
-    --chart-1: #1c6090;
-    --chart-2: #496800;
-    --chart-3: #8a4d0e;
-    --chart-4: #ffc107;
-    --chart-5: #dc3545;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #495057;
-    --sidebar-primary: #1c6090;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e8f2ff;
-    --sidebar-accent-foreground: #1c6090;
-    --sidebar-border: #dee2e6;
-    --sidebar-ring: #1c6090;
+    --background: #0f1115;
+    --foreground: #f1f3f5;
+    --card: #171a21;
+    --card-foreground: #f1f3f5;
+    --popover: #171a21;
+    --popover-foreground: #f1f3f5;
+    --primary: #4dabf7;
+    --primary-foreground: #0f1115;
+    --secondary: #1b1f27;
+    --secondary-foreground: #f1f3f5;
+    --muted: #1b1f27;
+    --muted-foreground: #868e96;
+    --accent: #12263a;
+    --accent-foreground: #4dabf7;
+    --destructive: #ff6b6b;
+    --destructive-foreground: #0f1115;
+    --border: #2b2f36;
+    --input: #2b2f36;
+    --ring: #4dabf7;
+    --chart-1: #4dabf7;
+    --chart-2: #94c95a;
+    --chart-3: #ffd8a8;
+    --chart-4: #ffd43b;
+    --chart-5: #ff6b6b;
+    --sidebar: #171a21;
+    --sidebar-foreground: #ced4da;
+    --sidebar-primary: #4dabf7;
+    --sidebar-primary-foreground: #0f1115;
+    --sidebar-accent: #12263a;
+    --sidebar-accent-foreground: #4dabf7;
+    --sidebar-border: #2b2f36;
+    --sidebar-ring: #4dabf7;
+
+    /* Pawsitive Haven palette (dark). */
+    --page: #0f1115;
+    --heading: #f1f3f5;
+    --body: #ced4da;
+    --faint: #868e96;
+    --line: #2b2f36;
+    --subtle: #1b1f27;
+    --brand: #4dabf7;
+    --brand-soft: #12263a;
+    --logo: #2b1a0f;
+    --logo-line: #4a2f1a;
+    --logo-ink: #ffd8a8;
+    --leaf-soft: #1e2b12;
+    --leaf: #94c95a;
+    --mint-soft: #10261a;
+    --mint-dot: #40c057;
+    --mint-ink: #d3f9d8;
+    --amber-soft: #2b2410;
+    --amber-dot: #ffd43b;
+    --amber-ink: #fff3bf;
+    --rose-soft: #2b1215;
+    --rose-dot: #ff6b6b;
+    --rose-ink: #ffc9c9;
+    --danger: #ff6b6b;
+    --approve: #40c057;
+    --neutral-soft: #1b1f27;
 }
 
 @layer base {
@@ -171,5 +225,113 @@
 
     body {
         @apply bg-page font-sans text-heading antialiased;
+    }
+}
+
+/* ============================================================
+   Motion system — entrance animations, scroll reveal, hover.
+   Respects prefers-reduced-motion.
+   ============================================================ */
+
+@keyframes ph-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes ph-fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ph-scale-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ph-slide-in-right {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ph-slide-in-down {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: ph-fade-in 0.4s ease both;
+}
+
+.animate-fade-up {
+    animation: ph-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-scale-in {
+    animation: ph-scale-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-in-right {
+    animation: ph-slide-in-right 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-in-down {
+    animation: ph-slide-in-down 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scroll reveal (used with the v-reveal directive). */
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Reusable card hover lift. */
+.card-hover {
+    transition:
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-in,
+    .animate-fade-up,
+    .animate-scale-in,
+    .animate-slide-in-right,
+    .animate-slide-in-down {
+        animation: none !important;
+    }
+
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .card-hover,
+    .card-hover:hover {
+        transition: none !important;
+        transform: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
     }
 }

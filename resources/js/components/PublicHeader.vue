@@ -12,6 +12,7 @@ import {
 } from '@lucide/vue';
 import { computed } from 'vue';
 import PawLogo from '@/components/PawLogo.vue';
+import { resetAppearance } from '@/composables/useAppearance';
 import { initials } from '@/lib/labels';
 import { logout } from '@/routes';
 import { about } from '@/routes';
@@ -163,6 +164,7 @@ const itemClass = (active: boolean) =>
                         :href="logout().url"
                         method="post"
                         class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger hover:bg-subtle"
+                        @click="resetAppearance"
                     >
                         <LogOut class="size-4" /> Log out
                     </Link>
@@ -201,6 +203,7 @@ const itemClass = (active: boolean) =>
                             :href="logout().url"
                             method="post"
                             class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-danger hover:bg-subtle"
+                            @click="resetAppearance"
                         >
                             <LogOut class="size-[18px]" /> Log out
                         </Link>

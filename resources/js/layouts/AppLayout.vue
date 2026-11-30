@@ -12,6 +12,7 @@ import {
 import { computed, ref } from 'vue';
 import PawLogo from '@/components/PawLogo.vue';
 import { Toaster } from '@/components/ui';
+import { resetAppearance } from '@/composables/useAppearance';
 import { initials, shortReference } from '@/lib/labels';
 import { logout } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
@@ -171,6 +172,7 @@ const itemClass = (active: boolean) =>
                         itemClass(false) +
                         ' text-danger hover:bg-rose-soft hover:text-danger'
                     "
+                    @click="resetAppearance"
                 >
                     <LogOut class="size-[18px]" />
                     Logout
