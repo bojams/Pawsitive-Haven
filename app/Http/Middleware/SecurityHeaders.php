@@ -33,15 +33,8 @@ class SecurityHeaders
         // Skipped locally because the Vite dev server serves scripts, styles
         // and fonts from its own origin, which 'self' would block.
         if (! app()->environment('local')) {
-            $csp = "default-src 'self';
-                style-src 'self' 'unsafe-inline';
-                script-src 'self';
-                connect-src 'self' ws: wss:;
-                img-src 'self' data: blob:;
-                font-src 'self';
-                object-src 'none';
-                base-uri 'self';
-                form-action 'self';";
+            // Keep this on one line: PHP rejects header values containing newlines.
+            $csp = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';";
             $response->headers->set('Content-Security-Policy', $csp);
         }
 

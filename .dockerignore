@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.example
+database/database.sqlite
+node_modules
+tests
+vendor
+/public/hot
+/public/fonts-manifest.dev.json
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+/bootstrap/cache/*.php
+.playwright-mcp
+docs/superpowers
