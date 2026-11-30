@@ -72,19 +72,17 @@ const emit = defineEmits<{
 }>();
 
 const parse = (raw: string): { dial: string; national: string } => {
-    const digits = raw.replace(/\D/g, '').slice(0, MAX_DIGITS);
+    const digits = raw.replace(/\D/g, '');
     const match = [...countries]
         .sort((a, b) => b.dial.length - a.dial.length)
         .find((country) => digits.startsWith(country.dial));
 
-    if (!match) return { dial: '62', national: digits.replace(/^0/, '') };
+    const dial = match?.dial ?? '62';
+    let national = digits.slice(match ? match.dial.length : 0);
 
-    const national =
-        match.dial === '62'
-            ? digits.slice(match.dial.length).replace(/^0/, '')
-            : digits.slice(match.dial.length);
+    if (dial === '62') national = national.replace(/^0/, '');
 
-    return { dial: match.dial, national };
+    return { dial, national: national.slice(0, MAX_DIGITS - dial.length) };
 };
 
 const initial = parse(props.modelValue ?? props.defaultValue ?? '');
@@ -121,23 +119,36 @@ watch(
     },
 );
 
-const sanitizeNational = (raw: string) => {
-    let next = raw.replace(/\D/g, '').slice(0, maxNational.value);
-    if (dialCode.value === '62') next = next.replace(/^0/, '');
-    return next;
+const sanitizeNational = (raw: string): { dial: string; national: string } => {
+    // "+62 ..." pasted into the local field is a full international number.
+    if (raw.trim().startsWith('+')) return parse(raw);
+
+    let digits = raw.replace(/\D/g, '');
+
+    // Accept both "0812..." and "62812..." without duplicating the code.
+    if (digits.startsWith(dialCode.value)) {
+        digits = digits.slice(dialCode.value.length);
+    }
+    if (dialCode.value === '62') digits = digits.replace(/^0/, '');
+
+    return {
+        dial: dialCode.value,
+        national: digits.slice(0, maxNational.value),
+    };
 };
 
 const onInput = (event: Event) => {
     const input = event.target as HTMLInputElement;
     const next = sanitizeNational(input.value);
-    input.value = next;
-    national.value = next;
+    dialCode.value = next.dial;
+    national.value = next.national;
+    input.value = next.national;
     emit('update:modelValue', fullValue.value);
 };
 
 const onCountryChange = (event: Event) => {
     dialCode.value = (event.target as HTMLSelectElement).value;
-    national.value = sanitizeNational(national.value);
+    national.value = sanitizeNational(national.value).national;
     emit('update:modelValue', fullValue.value);
 };
 </script>
@@ -180,7 +191,6 @@ const onCountryChange = (event: Event) => {
                 :required="required"
                 inputmode="numeric"
                 pattern="[0-9]*"
-                :maxlength="maxNational"
                 :tabindex="tabindex"
                 :class="
                     cn(
