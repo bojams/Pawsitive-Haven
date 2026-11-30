@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
@@ -15,6 +16,11 @@ class SecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // A fresh nonce per request allows the app's own inline bootstrap script
+        // while still blocking injected scripts. Shared with Blade before render.
+        $nonce = base64_encode(random_bytes(16));
+        View::share('cspNonce', $nonce);
+
         $response = $next($request);
 
         // X-Content-Type-Options: prevent MIME type sniffing
@@ -34,7 +40,7 @@ class SecurityHeaders
         // and fonts from its own origin, which 'self' would block.
         if (! app()->environment('local')) {
             // Keep this on one line: PHP rejects header values containing newlines.
-            $csp = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';";
+            $csp = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-{$nonce}'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';";
             $response->headers->set('Content-Security-Policy', $csp);
         }
 

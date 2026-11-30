@@ -5,6 +5,7 @@ namespace App\Providers;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +25,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // The production image is served through Vercel's TLS-terminating proxy.
+        // Force https so Vite assets, pagination links and redirects are never
+        // emitted with an http:// scheme (which CSP 'self' would block).
+        if ($this->app->isProduction() && ! $this->app->runningInConsole()) {
+            URL::forceScheme('https');
+        }
     }
 
     /**
