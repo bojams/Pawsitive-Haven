@@ -16,6 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui';
+import { adoptionStatusTone } from '@/lib/statusTone';
 import { formatDate, shortReference } from '@/lib/labels';
 import { index, show } from '@/routes/admin/adoptions';
 import { show as catalogShow } from '@/routes/catalog';
@@ -56,15 +57,6 @@ watch(
     () => debouncedSubmit(),
     { deep: true },
 );
-
-const statusTone = (status: AdoptionStatus) =>
-    status === 'pending'
-        ? 'amber'
-        : status === 'approved'
-          ? 'mint'
-          : status === 'rejected'
-            ? 'rose'
-            : 'neutral';
 
 const photoUrl = (application: AdoptionApplication) =>
     application.animal?.photos?.[0]?.photo_url ??
@@ -192,7 +184,7 @@ const photoUrl = (application: AdoptionApplication) =>
                                 </div>
                             </div>
                         </TableCell>
-                        <TableCell class="px-6 py-4 text-body">
+                        <TableCell class="px-6 py-4">
                             {{ formatDate(application.created_at) }}
                         </TableCell>
                         <TableCell class="px-6 py-4">
@@ -201,7 +193,7 @@ const photoUrl = (application: AdoptionApplication) =>
                                     application.status.charAt(0).toUpperCase() +
                                     application.status.slice(1)
                                 "
-                                :tone="statusTone(application.status)"
+                                :tone="adoptionStatusTone(application.status)"
                             />
                         </TableCell>
                         <TableCell class="min-w-[300px] px-6 py-4 align-top">
@@ -266,6 +258,12 @@ const photoUrl = (application: AdoptionApplication) =>
                             class="px-6 py-12 text-center text-body"
                         >
                             No applications match your filters.
+                            <Link
+                                :href="index().url"
+                                class="font-medium text-brand hover:text-brand/90"
+                            >
+                                Clear filters
+                            </Link>
                         </TableCell>
                     </TableRow>
                 </TableBody>

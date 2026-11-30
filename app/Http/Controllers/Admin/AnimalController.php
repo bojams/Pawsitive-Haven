@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
+use Throwable;
 
 class AnimalController extends Controller
 {
@@ -52,17 +53,28 @@ class AnimalController extends Controller
 
     public function store(AnimalRequest $request): RedirectResponse
     {
-        $animal = DB::transaction(function () use ($request) {
-            $animal = Animal::create([
-                ...$request->safe()->except(['photos', 'medical_notes', 'removed_photo_ids']),
-                'created_by' => $request->user()->id,
-            ]);
+        $storedPaths = $this->storePhotoFiles($request);
 
-            $this->storePhotos($request, $animal);
-            $this->syncMedicalNotes($request, $animal);
+        try {
+            $animal = DB::transaction(function () use ($request, $storedPaths) {
+                $animal = Animal::create([
+                    ...$request->safe()->except(['photos', 'medical_notes', 'removed_photo_ids']),
+                    'created_by' => $request->user()->id,
+                ]);
 
-            return $animal;
-        });
+                foreach ($storedPaths as $path) {
+                    $animal->photos()->create(['photo_url' => Storage::url($path)]);
+                }
+
+                $this->syncMedicalNotes($request, $animal);
+
+                return $animal;
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('public')->delete($storedPaths);
+
+            throw $exception;
+        }
 
         return redirect()->route('admin.animals.index')
             ->with('success', "{$animal->name} has been added to the registry.");
@@ -83,13 +95,25 @@ class AnimalController extends Controller
 
     public function update(AnimalRequest $request, Animal $animal): RedirectResponse
     {
-        DB::transaction(function () use ($request, $animal) {
-            $animal->update($request->safe()->except(['photos', 'medical_notes', 'removed_photo_ids']));
+        $storedPaths = $this->storePhotoFiles($request);
 
-            $this->removePhotos($request, $animal);
-            $this->storePhotos($request, $animal);
-            $this->syncMedicalNotes($request, $animal);
-        });
+        try {
+            DB::transaction(function () use ($request, $animal, $storedPaths) {
+                $animal->update($request->safe()->except(['photos', 'medical_notes', 'removed_photo_ids']));
+
+                $this->removePhotos($request, $animal);
+
+                foreach ($storedPaths as $path) {
+                    $animal->photos()->create(['photo_url' => Storage::url($path)]);
+                }
+
+                $this->syncMedicalNotes($request, $animal);
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('public')->delete($storedPaths);
+
+            throw $exception;
+        }
 
         return redirect()->route('admin.animals.index')
             ->with('success', "{$animal->name}'s record has been updated.");
@@ -97,15 +121,32 @@ class AnimalController extends Controller
 
     public function destroy(Animal $animal): RedirectResponse
     {
-        if ($animal->adoptionApplications()->exists()) {
+        $storedPaths = DB::transaction(function () use ($animal): array {
+            $locked = Animal::query()
+                ->whereKey($animal->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($locked === null || $locked->adoptionApplications()->exists()) {
+                return [];
+            }
+
+            $paths = $locked->photos
+                ->map(fn ($photo) => $this->storagePath($photo->photo_url))
+                ->filter()
+                ->values()
+                ->all();
+
+            $locked->delete();
+
+            return $paths;
+        });
+
+        if ($storedPaths === [] && Animal::query()->whereKey($animal->getKey())->exists()) {
             return back()->with('error', 'Animals with adoption application history cannot be deleted.');
         }
 
-        foreach ($animal->photos as $photo) {
-            $this->deleteStoredFile($photo->photo_url);
-        }
-
-        $animal->delete();
+        Storage::disk('public')->delete($storedPaths);
 
         return redirect()->route('admin.animals.index')
             ->with('success', 'The animal record has been deleted.');
@@ -134,17 +175,28 @@ class AnimalController extends Controller
         ];
     }
 
-    private function storePhotos(AnimalRequest $request, Animal $animal): void
+    /**
+     * Store uploaded photos before opening the database transaction so a
+     * rollback can clean up every file that was already written.
+     *
+     * @return array<int, string>
+     */
+    private function storePhotoFiles(AnimalRequest $request): array
     {
+        $paths = [];
+
         foreach ($request->file('photos', []) as $photo) {
             $path = $photo->store('animals', 'public');
 
             if ($path === false) {
+                Storage::disk('public')->delete($paths);
                 throw new RuntimeException('Unable to store the animal photo.');
             }
 
-            $animal->photos()->create(['photo_url' => Storage::url($path)]);
+            $paths[] = $path;
         }
+
+        return $paths;
     }
 
     private function removePhotos(AnimalRequest $request, Animal $animal): void
@@ -166,17 +218,33 @@ class AnimalController extends Controller
             ->delete();
 
         foreach ($notes as $note) {
-            $animal->medicalNotes()->updateOrCreate(
-                ['id' => $note['id'] ?? null],
-                ['note_date' => $note['note_date'], 'note' => $note['note']],
-            );
+            if (! empty($note['id'])) {
+                $animal->medicalNotes()->where('id', $note['id'])->update([
+                    'note_date' => $note['note_date'],
+                    'note' => $note['note'],
+                ]);
+            } else {
+                $animal->medicalNotes()->create([
+                    'note_date' => $note['note_date'],
+                    'note' => $note['note'],
+                ]);
+            }
         }
     }
 
     private function deleteStoredFile(string $url): void
     {
-        if (str_starts_with($url, '/storage/')) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $url));
+        $path = $this->storagePath($url);
+
+        if ($path !== null) {
+            Storage::disk('public')->delete($path);
         }
+    }
+
+    private function storagePath(string $url): ?string
+    {
+        return str_starts_with($url, '/storage/')
+            ? str_replace('/storage/', '', $url)
+            : null;
     }
 }

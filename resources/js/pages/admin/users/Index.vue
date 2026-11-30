@@ -69,7 +69,10 @@ const manageForm = useForm({
 
 const openManage = (user: User) => {
     selected.value = user;
-    manageForm.role = user.role;
+    // Guard against null role - only set role if present
+    if (user.role) {
+        manageForm.role = user.role;
+    }
     manageForm.account_status = user.account_status ?? 'active';
     manageForm.clearErrors();
     manageOpen.value = true;
@@ -87,7 +90,14 @@ const saveManage = () => {
 };
 
 const resendInvite = (user: User) => {
-    router.post(resend(user.id).url, {}, { preserveScroll: true });
+    // Confirm before resending invite
+    if (
+        window.confirm(
+            'Are you sure you want to resend the invitation to this user?',
+        )
+    ) {
+        router.post(resend(user.id).url, {}, { preserveScroll: true });
+    }
 };
 
 const roleTone = (role: UserRole) =>

@@ -51,7 +51,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(store.url(), { preserveScroll: true });
+    form.post(store.url(), { preserveScroll: true, preserveState: true });
 };
 </script>
 
@@ -107,12 +107,16 @@ const submit = () => {
 
             <div class="flex flex-col gap-1.5">
                 <Label for="apply-reason">Reason for adoption</Label>
-                <Textarea
-                    id="apply-reason"
-                    v-model="form.reason"
-                    :placeholder="`Share why you would like to adopt ${animal.name} and what daily routine you can offer...`"
-                    class="min-h-[82px]"
-                />
+                <div class="flex flex-col gap-1">
+                    <Textarea
+                        id="apply-reason"
+                        v-model="form.reason"
+                        :placeholder="`Share why you would like to adopt ${animal.name} and what daily routine you can offer...`"
+                        class="min-h-[82px]"
+                        maxlength="500"
+                    />
+                    <p class="text-xs text-faint">500 characters max</p>
+                </div>
                 <InputError :message="form.errors.reason" />
             </div>
 
@@ -129,12 +133,16 @@ const submit = () => {
 
             <div class="flex flex-col gap-1.5">
                 <Label for="apply-experience">Pet care experience</Label>
-                <Textarea
-                    id="apply-experience"
-                    v-model="form.experience"
-                    placeholder="Have you cared for dogs or cats before? Mention any current pets at home..."
-                    class="min-h-[82px]"
-                />
+                <div class="flex flex-col gap-1">
+                    <Textarea
+                        id="apply-experience"
+                        v-model="form.experience"
+                        placeholder="Have you cared for dogs or cats before? Mention any current pets at home..."
+                        class="min-h-[82px]"
+                        maxlength="1000"
+                    />
+                    <p class="text-xs text-faint">1000 characters max</p>
+                </div>
                 <InputError :message="form.errors.experience" />
             </div>
 

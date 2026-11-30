@@ -37,25 +37,35 @@ class AdoptionService
             ]);
         }
 
-        $hasPending = $applicant->adoptionApplications()
-            ->where('animal_id', $animal->id)
-            ->where('status', AdoptionStatus::Pending)
-            ->exists();
+        return DB::transaction(function () use ($applicant, $animal, $data) {
+            $animal = Animal::whereKey($animal->id)->lockForUpdate()->firstOrFail();
 
-        if ($hasPending) {
-            throw ValidationException::withMessages([
-                'animal' => 'You already have a pending application for this companion.',
+            if (! $animal->isAvailable()) {
+                throw ValidationException::withMessages([
+                    'animal' => 'This companion is no longer available for adoption.',
+                ]);
+            }
+
+            $hasPending = $applicant->adoptionApplications()
+                ->where('animal_id', $animal->id)
+                ->where('status', AdoptionStatus::Pending)
+                ->exists();
+
+            if ($hasPending) {
+                throw ValidationException::withMessages([
+                    'animal' => 'You already have a pending application for this companion.',
+                ]);
+            }
+
+            return $applicant->adoptionApplications()->create([
+                'animal_id' => $animal->id,
+                'reason' => $data['reason'],
+                'living_condition' => $data['living_condition'],
+                'experience' => $data['experience'] ?? null,
+                'contact_phone' => $data['contact_phone'],
+                'status' => AdoptionStatus::Pending,
             ]);
-        }
-
-        return $applicant->adoptionApplications()->create([
-            'animal_id' => $animal->id,
-            'reason' => $data['reason'],
-            'living_condition' => $data['living_condition'],
-            'experience' => $data['experience'] ?? null,
-            'contact_phone' => $data['contact_phone'],
-            'status' => AdoptionStatus::Pending,
-        ]);
+        });
     }
 
     /**
@@ -84,12 +94,11 @@ class AdoptionService
                 AdoptionApplication::where('animal_id', $application->animal_id)
                     ->where('id', '!=', $application->id)
                     ->where('status', AdoptionStatus::Pending)
-                    ->get()
-                    ->each(fn (AdoptionApplication $other) => $other->update([
+                    ->update([
                         'status' => AdoptionStatus::Rejected,
                         'reviewed_by' => $reviewer->id,
                         'review_notes' => 'This companion has been adopted by another applicant.',
-                    ]));
+                    ]);
             }
 
             return $application;
@@ -105,8 +114,10 @@ class AdoptionService
             abort(403, 'This application cannot be cancelled.');
         }
 
-        $application->update(['status' => AdoptionStatus::Cancelled]);
+        return DB::transaction(function () use ($application) {
+            $application->update(['status' => AdoptionStatus::Cancelled]);
 
-        return $application;
+            return $application;
+        });
     }
 }

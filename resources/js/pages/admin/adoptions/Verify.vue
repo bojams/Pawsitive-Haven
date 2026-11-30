@@ -1,16 +1,26 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, PawPrint } from '@lucide/vue';
+import { ref } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import InputError from '@/components/InputError.vue';
 import StatusPill from '@/components/StatusPill.vue';
-import { Button } from '@/components/ui';
-import { Label } from '@/components/ui';
-import { Textarea } from '@/components/ui';
+import {
+    Button,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    Label,
+    Textarea,
+} from '@/components/ui';
 import { formatDate, shortReference } from '@/lib/labels';
+import { adoptionStatusTone } from '@/lib/statusTone';
 import { review } from '@/routes/admin/adoptions';
 import { index as applicationsIndex } from '@/routes/admin/adoptions';
-import type { AdoptionApplication, AdoptionStatus } from '@/types';
+import type { AdoptionApplication } from '@/types';
 
 const props = defineProps<{
     application: AdoptionApplication;
@@ -23,15 +33,6 @@ const form = useForm({
 
 const title = `Verify ${shortReference(props.application.id)}`;
 
-const statusTone = (status: AdoptionStatus) =>
-    status === 'pending'
-        ? 'amber'
-        : status === 'approved'
-          ? 'mint'
-          : status === 'rejected'
-            ? 'rose'
-            : 'neutral';
-
 const photoUrl =
     props.application.animal?.photos?.[0]?.photo_url ??
     props.application.animal?.photo_url ??
@@ -43,9 +44,40 @@ const contact =
     props.application.applicant?.email ??
     'Not provided';
 
-const submit = (status: 'approved' | 'rejected') => {
-    form.status = status;
-    form.patch(review(props.application.id).url, { preserveScroll: true });
+const confirmOpen = ref(false);
+const confirmAction = ref<'approved' | 'rejected' | null>(null);
+
+const confirmApprove = () => {
+    confirmAction.value = 'approved';
+    confirmOpen.value = true;
+};
+
+const confirmReject = () => {
+    confirmAction.value = 'rejected';
+    confirmOpen.value = true;
+};
+
+const cancelConfirm = () => {
+    confirmOpen.value = false;
+    confirmAction.value = null;
+};
+
+const handleConfirm = () => {
+    if (confirmAction.value === 'approved') {
+        form.status = 'approved';
+        form.patch(review(props.application.id).url, {
+            preserveScroll: true,
+            preserveState: true,
+        });
+    } else if (confirmAction.value === 'rejected') {
+        form.status = 'rejected';
+        form.patch(review(props.application.id).url, {
+            preserveScroll: true,
+            preserveState: true,
+        });
+    }
+
+    cancelConfirm();
 };
 </script>
 
@@ -69,7 +101,7 @@ const submit = (status: 'approved' | 'rejected') => {
                     application.status.charAt(0).toUpperCase() +
                     application.status.slice(1)
                 "
-                :tone="statusTone(application.status)"
+                :tone="adoptionStatusTone(application.status)"
             />
         </template>
 
@@ -146,6 +178,45 @@ const submit = (status: 'approved' | 'rejected') => {
             </div>
         </section>
 
+        <Dialog v-model:open="confirmOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Confirm Action</DialogTitle>
+                    <DialogDescription>
+                        Are you sure you want to
+                        {{
+                            confirmAction === 'approved' ? 'approve' : 'reject'
+                        }}
+                        this adoption application?
+                    </DialogDescription>
+                </DialogHeader>
+
+                <DialogFooter>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="cancelConfirm"
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="button"
+                        :variant="
+                            confirmAction === 'approved'
+                                ? 'default'
+                                : 'destructive'
+                        "
+                        :disabled="form.processing"
+                        @click="handleConfirm"
+                    >
+                        {{
+                            confirmAction === 'approved' ? 'Approve' : 'Reject'
+                        }}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
         <section
             class="mt-6 flex flex-col gap-5 rounded-xl border border-line bg-card p-6 shadow-card"
         >
@@ -166,7 +237,7 @@ const submit = (status: 'approved' | 'rejected') => {
                         type="button"
                         variant="destructive"
                         :disabled="form.processing"
-                        @click="submit('rejected')"
+                        @click="confirmReject"
                     >
                         Reject Application
                     </Button>
@@ -174,7 +245,7 @@ const submit = (status: 'approved' | 'rejected') => {
                         type="button"
                         class="bg-approve text-white hover:bg-approve/90"
                         :disabled="form.processing"
-                        @click="submit('approved')"
+                        @click="confirmApprove"
                     >
                         Approve Application
                     </Button>

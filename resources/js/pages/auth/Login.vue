@@ -79,7 +79,6 @@ defineProps<{
                     v-if="canResetPassword"
                     :href="request().url"
                     class="text-sm leading-5 text-brand hover:underline"
-                    :tabindex="5"
                 >
                     Forgot password?
                 </Link>

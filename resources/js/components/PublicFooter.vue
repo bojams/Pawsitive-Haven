@@ -96,8 +96,8 @@ const links = [
                 class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs leading-[18px] text-body"
             >
                 <span
-                    >© 2026 Pawsitive Haven. Ethical rescue &amp; adoption
-                    sanctuary.</span
+                    >© {{ new Date().getFullYear() }} Pawsitive Haven. Ethical
+                    rescue &amp; adoption sanctuary.</span
                 >
                 <a
                     href="mailto:hello@pawsitivehaven.org"

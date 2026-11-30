@@ -24,6 +24,34 @@ test('adopter can submit an adoption application', function () {
     ]);
 });
 
+test('adopter phone number is normalised before saving', function () {
+    $adopter = User::factory()->create();
+    $animal = Animal::factory()->create();
+
+    $this->actingAs($adopter)->post(route('adoptions.store'), [
+        'animal_id' => $animal->id,
+        'reason' => 'Ingin mengadopsi.',
+        'living_condition' => 'Rumah berpagar.',
+        'contact_phone' => '+62 812-3456-7890',
+    ])->assertRedirect(route('adoptions.index'));
+
+    expect(AdoptionApplication::firstOrFail()->contact_phone)->toBe('+6281234567890');
+});
+
+test('invalid phone numbers are rejected', function () {
+    $adopter = User::factory()->create();
+    $animal = Animal::factory()->create();
+
+    $this->actingAs($adopter)->post(route('adoptions.store'), [
+        'animal_id' => $animal->id,
+        'reason' => 'Ingin mengadopsi.',
+        'living_condition' => 'Rumah berpagar.',
+        'contact_phone' => '12345',
+    ])->assertSessionHasErrors('contact_phone');
+
+    expect(AdoptionApplication::count())->toBe(0);
+});
+
 test('duplicate pending application is prevented', function () {
     $adopter = User::factory()->create();
     $application = AdoptionApplication::factory()->create(['applicant_id' => $adopter->id]);

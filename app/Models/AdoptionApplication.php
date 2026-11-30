@@ -62,4 +62,14 @@ class AdoptionApplication extends Model
     {
         return $this->status === AdoptionStatus::Pending;
     }
+
+    public function isApproved(): bool
+    {
+        return $this->status === AdoptionStatus::Approved;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === AdoptionStatus::Rejected;
+    }
 }

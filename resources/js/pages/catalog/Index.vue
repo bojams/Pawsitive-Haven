@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Search } from '@lucide/vue';
+import { Search, RefreshCw } from '@lucide/vue';
 import { useDebounceFn, useMediaQuery } from '@vueuse/core';
 import { computed, reactive, watch } from 'vue';
 import AnimalCard from '@/components/animals/AnimalCard.vue';
 import IconInput from '@/components/IconInput.vue';
 import Pagination from '@/components/Pagination.vue';
 import SelectField from '@/components/SelectField.vue';
-import { Label } from '@/components/ui';
+import { Button, Label } from '@/components/ui';
 import { index } from '@/routes/catalog';
 import type { Animal, Paginated, SelectOption } from '@/types';
 
@@ -65,6 +65,15 @@ watch(
     () => debouncedSubmit(),
     { deep: true },
 );
+
+const clearFilters = () => {
+    form.search = '';
+    form.species = '';
+    form.gender = '';
+    form.size = '';
+    form.status = '';
+    form.sort = 'newest';
+};
 </script>
 
 <template>
@@ -186,6 +195,12 @@ watch(
             <p class="mt-1 text-sm text-body">
                 Try adjusting your search or filters.
             </p>
+            <div class="mt-4">
+                <Button @click="clearFilters">
+                    <RefreshCw class="size-4" />
+                    Clear filters
+                </Button>
+            </div>
         </div>
 
         <Pagination

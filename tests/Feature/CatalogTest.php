@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Animal;
+use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests can browse the public catalog', function () {
@@ -50,4 +51,27 @@ test('animal detail increments views', function () {
 
 test('missing animal returns 404', function () {
     $this->get('/catalog/999')->assertNotFound();
+});
+
+test('medical notes are only shared with staff', function () {
+    $animal = Animal::factory()->create();
+    $animal->medicalNotes()->create([
+        'note_date' => '2026-11-01',
+        'note' => 'Internal veterinary note.',
+    ]);
+
+    $this->get(route('catalog.show', $animal))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('catalog/Show')
+            ->missing('animal.medical_notes'));
+
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($staff)
+        ->get(route('catalog.show', $animal))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('animal.medical_notes', 1)
+            ->where('animal.medical_notes.0.note', 'Internal veterinary note.'));
 });

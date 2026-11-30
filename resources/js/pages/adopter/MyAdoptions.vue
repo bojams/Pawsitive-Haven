@@ -2,6 +2,15 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { PawPrint } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import {
+    Button,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui';
 import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
 import Pagination from '@/components/Pagination.vue';
 import { formatDate } from '@/lib/labels';
@@ -51,10 +60,32 @@ const photoUrl = (application: AdoptionApplication) =>
     application.animal?.photo_url ??
     null;
 
+const cancelOpen = ref(false);
+const cancelTarget = ref<AdoptionApplication | null>(null);
+
 const cancelRequest = (application: AdoptionApplication) => {
-    if (window.confirm('Cancel this adoption request?')) {
-        router.patch(cancel(application.id).url);
+    cancelTarget.value = application;
+    cancelOpen.value = true;
+};
+
+const closeCancel = () => {
+    cancelOpen.value = false;
+    cancelTarget.value = null;
+};
+
+const confirmCancel = () => {
+    if (!cancelTarget.value) {
+        return;
     }
+
+    router.patch(
+        cancel(cancelTarget.value.id).url,
+        {},
+        {
+            preserveScroll: true,
+            onFinish: closeCancel,
+        },
+    );
 };
 </script>
 
@@ -218,5 +249,38 @@ const cancelRequest = (application: AdoptionApplication) => {
             variant="simple"
             noun="applications"
         />
+
+        <Dialog v-model:open="cancelOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Cancel adoption request</DialogTitle>
+                    <DialogDescription>
+                        Are you sure you want to cancel this adoption request
+                        for
+                        <strong>{{
+                            cancelTarget?.animal?.name ?? 'this animal'
+                        }}</strong
+                        >? This cannot be undone.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <DialogFooter>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="closeCancel"
+                    >
+                        Keep Request
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        @click="confirmCancel"
+                    >
+                        Cancel Request
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>

@@ -73,8 +73,14 @@ class CatalogController extends Controller
      */
     public function show(Request $request, Animal $animal): Response
     {
-        $animal->increment('views');
-        $animal->load(['photos', 'medicalNotes', 'creator:id,name']);
+        Animal::whereKey($animal->id)->increment('views');
+
+        $relations = ['photos'];
+        if ($request->user() && in_array($request->user()->role?->value, ['admin', 'staff'], true)) {
+            $relations = ['photos', 'medicalNotes', 'creator:id,name'];
+        }
+
+        $animal->load($relations);
 
         $userApplication = null;
 

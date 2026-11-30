@@ -23,7 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:adopter')->group(function () {
         Route::get('my-adoptions', [AdoptionApplicationController::class, 'index'])->name('adoptions.index');
         Route::get('catalog/{animal}/apply', [AdoptionApplicationController::class, 'create'])->whereUuid('animal')->name('adoptions.create');
-        Route::post('adoptions', [AdoptionApplicationController::class, 'store'])->name('adoptions.store');
+        Route::post('adoptions', [AdoptionApplicationController::class, 'store'])->name('adoptions.store')->middleware('throttle:5,1');
         Route::patch('adoptions/{application}/cancel', [AdoptionApplicationController::class, 'cancel'])->whereUuid('application')->name('adoptions.cancel');
     });
 

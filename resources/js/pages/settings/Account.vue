@@ -82,6 +82,7 @@ const memberSince = computed(() => formatDate(user.value.created_at));
                     :default-value="user.phone ?? ''"
                     autocomplete="tel"
                     placeholder="Phone number"
+                    maxlength="20"
                 />
                 <InputError class="mt-2" :message="errors.phone" />
             </div>
@@ -95,6 +96,7 @@ const memberSince = computed(() => formatDate(user.value.created_at));
                     :default-value="user.address ?? ''"
                     autocomplete="street-address"
                     placeholder="Address"
+                    maxlength="1000"
                 />
                 <InputError class="mt-2" :message="errors.address" />
             </div>

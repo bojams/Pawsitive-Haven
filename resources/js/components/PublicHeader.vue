@@ -67,6 +67,12 @@ const itemClass = (active: boolean) =>
     <header
         class="sticky top-0 z-50 w-full border-b border-line bg-card/95 shadow-header backdrop-blur"
     >
+        <a
+            href="#main-content"
+            class="sr-only rounded-lg bg-card px-4 py-2 text-sm font-semibold text-brand shadow-card focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+        >
+            Skip to main content
+        </a>
         <div
             class="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-6"
         >
@@ -116,6 +122,7 @@ const itemClass = (active: boolean) =>
 
             <details v-else class="relative hidden md:block">
                 <summary
+                    aria-label="User menu"
                     class="flex h-11 cursor-pointer list-none items-center gap-3 rounded-full border border-line bg-card py-1.5 pr-4 pl-1.5 [&::-webkit-details-marker]:hidden"
                 >
                     <span
@@ -164,6 +171,7 @@ const itemClass = (active: boolean) =>
 
             <details class="relative md:hidden">
                 <summary
+                    aria-label="Main navigation"
                     class="flex size-10 cursor-pointer list-none items-center justify-center rounded-lg border border-line bg-card [&::-webkit-details-marker]:hidden"
                 >
                     <Menu class="size-5 text-body" />

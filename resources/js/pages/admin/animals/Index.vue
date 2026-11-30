@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import { Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AnimalFormPanel from './AnimalFormPanel.vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
 import Pagination from '@/components/Pagination.vue';
-import { Button } from '@/components/ui';
 import {
+    Button,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
     Table,
     TableBody,
     TableCell,
@@ -14,11 +21,11 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui';
-import { index, destroy, edit } from '@/routes/admin/animals';
+import { create, destroy, edit } from '@/routes/admin/animals';
 import { show as catalogShow } from '@/routes/catalog';
 import type { Animal, Paginated, SelectOption } from '@/types';
 
-const props = defineProps<{
+defineProps<{
     animals: Paginated<Animal>;
     filters: { search?: string; status?: string };
     statusOptions: SelectOption[];
@@ -40,20 +47,35 @@ const healthSummary = (animal: Animal) =>
             : 'Not sterilized',
     ].join(' • ');
 
+const deleteConfirm = ref(false);
+const deleteTarget = ref<Animal | null>(null);
+
 const deleteAnimal = (animal: Animal) => {
-    if (window.confirm(`Delete ${animal.name} from the registry?`)) {
-        router.delete(destroy.url(animal.id), { preserveScroll: true });
+    deleteTarget.value = animal;
+    deleteConfirm.value = true;
+};
+
+const cancelDelete = () => {
+    deleteConfirm.value = false;
+    deleteTarget.value = null;
+};
+
+const handleDeleteConfirm = () => {
+    if (deleteTarget.value) {
+        router.delete(destroy.url(deleteTarget.value.id), {
+            preserveScroll: true,
+            onFinish: cancelDelete,
+        });
     }
 };
 </script>
-
 <template>
     <Head title="Animal Registry" />
 
     <AppLayout title="Animal Registry">
         <template #actions>
             <Button as-child>
-                <Link :href="index().url">
+                <Link :href="create().url">
                     <Plus class="size-[14px]" />
                     Add Animal
                 </Link>
@@ -150,7 +172,17 @@ const deleteAnimal = (animal: Animal) => {
                             colspan="5"
                             class="px-6 py-12 text-center text-body"
                         >
-                            No animals in the registry yet.
+                            <div class="flex flex-col items-center gap-3">
+                                <p class="text-body">
+                                    No animals in the registry yet.
+                                </p>
+                                <Button as-child variant="outline">
+                                    <Link :href="create().url">
+                                        <Plus class="size-[14px]" />
+                                        Add Animal
+                                    </Link>
+                                </Button>
+                            </div>
                         </TableCell>
                     </TableRow>
                 </TableBody>
@@ -171,5 +203,35 @@ const deleteAnimal = (animal: Animal) => {
             :status-options="statusOptions"
             :options="options"
         />
+
+        <Dialog v-model:open="deleteConfirm">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Confirm Delete</DialogTitle>
+                    <DialogDescription>
+                        Are you sure you want to delete
+                        <strong>{{ deleteTarget?.name }}</strong> from the
+                        registry? This action cannot be undone.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <DialogFooter>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="cancelDelete"
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        @click="handleDeleteConfirm"
+                    >
+                        Delete
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </AppLayout>
 </template>

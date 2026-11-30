@@ -7,7 +7,7 @@ import { Toaster } from '@/components/ui';
 <template>
     <div class="flex min-h-screen flex-col bg-page">
         <PublicHeader />
-        <main class="flex-1">
+        <main id="main-content" class="flex-1">
             <slot />
         </main>
         <PublicFooter />

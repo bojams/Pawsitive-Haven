@@ -17,8 +17,17 @@ class StoreAdoptionRequest extends FormRequest
             'reason' => ['required', 'string', 'max:2000'],
             'living_condition' => ['required', 'string', 'max:2000'],
             'experience' => ['nullable', 'string', 'max:2000'],
-            'contact_phone' => ['required', 'string', 'max:20'],
+            'contact_phone' => ['required', 'string', 'max:20', 'regex:/^(\+?62|0)8[0-9]{8,12}$/'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->contact_phone)) {
+            $this->merge([
+                'contact_phone' => preg_replace('/[\s\-().]/', '', $this->contact_phone),
+            ]);
+        }
     }
 
     /**
@@ -31,6 +40,16 @@ class StoreAdoptionRequest extends FormRequest
             'living_condition' => 'living conditions',
             'experience' => 'pet care experience',
             'contact_phone' => 'phone number',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'contact_phone.regex' => 'Please enter a valid phone number.',
         ];
     }
 }

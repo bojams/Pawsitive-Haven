@@ -136,7 +136,6 @@ const submit = () => {
         <Button
             type="submit"
             class="mt-1 w-full"
-            :tabindex="5"
             :disabled="form.processing"
             data-test="register-user-button"
         >

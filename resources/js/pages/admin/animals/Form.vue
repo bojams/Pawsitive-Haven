@@ -44,7 +44,7 @@ const form = useForm({
     species: props.animal?.species ?? '',
     breed: props.animal?.breed ?? '',
     gender: props.animal?.gender ?? 'male',
-    age_months: props.animal?.age_months ?? ('' as number | ''),
+    age_months: props.animal?.age_months ?? null,
     size: props.animal?.size ?? 'medium',
     description: props.animal?.description ?? '',
     health_status: props.animal?.health_status ?? '',
@@ -116,7 +116,7 @@ function submit() {
 </script>
 
 <template>
-    <Head :title="isEditing ? `Edit ${animal?.name}` : 'Tambah Hewan'" />
+    <Head :title="isEditing ? `Edit ${animal?.name}` : 'Tambah Hewan Rescue'" />
 
     <div class="space-y-6 p-4">
         <div>
@@ -140,7 +140,12 @@ function submit() {
                 <CardContent class="grid gap-4 sm:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="name">Nama hewan</Label>
-                        <Input id="name" v-model="form.name" required />
+                        <Input
+                            id="name"
+                            v-model="form.name"
+                            required
+                            maxlength="100"
+                        />
                         <InputError :message="form.errors.name" />
                     </div>
                     <div class="grid gap-2">
@@ -155,7 +160,11 @@ function submit() {
                     </div>
                     <div class="grid gap-2">
                         <Label for="breed">Ras</Label>
-                        <Input id="breed" v-model="form.breed" />
+                        <Input
+                            id="breed"
+                            v-model="form.breed"
+                            maxlength="100"
+                        />
                         <InputError :message="form.errors.breed" />
                     </div>
                     <div class="grid gap-2">
@@ -180,9 +189,15 @@ function submit() {
                         <Label for="age_months">Umur (bulan)</Label>
                         <Input
                             id="age_months"
-                            v-model="form.age_months"
+                            :model-value="form.age_months ?? ''"
                             type="number"
                             min="0"
+                            @update:model-value="
+                                form.age_months =
+                                    $event === '' || $event === null
+                                        ? null
+                                        : Number($event)
+                            "
                         />
                         <InputError :message="form.errors.age_months" />
                     </div>
@@ -210,6 +225,7 @@ function submit() {
                             id="description"
                             v-model="form.description"
                             rows="3"
+                            maxlength="500"
                         />
                         <InputError :message="form.errors.description" />
                     </div>

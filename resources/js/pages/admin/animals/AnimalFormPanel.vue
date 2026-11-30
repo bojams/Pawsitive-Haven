@@ -34,13 +34,14 @@ const existingNotes: MedicalNote[] = (props.animal?.medical_notes ?? []).map(
     }),
 );
 
+// Age: typed as number | null, default to null via ??
 const form = useForm({
     name: props.animal?.name ?? '',
     registry_code: props.animal?.registry_code ?? '',
     species: props.animal?.species ?? 'Dog',
     breed: props.animal?.breed ?? '',
     gender: props.animal?.gender ?? 'male',
-    age_months: props.animal?.age_months ?? (null as number | null),
+    age_months: props.animal?.age_months ?? null,
     size: props.animal?.size ?? 'medium',
     weight_kg: props.animal?.weight_kg ?? '',
     description: props.animal?.description ?? '',
@@ -112,18 +113,20 @@ const existingPhotos = computed(
 const photoInput = ref<HTMLInputElement | null>(null);
 const photoPreviews = ref<string[]>([]);
 
-const onPhotosSelected = (event: Event) => {
+function onPhotosSelected(event: Event) {
     const files = Array.from((event.target as HTMLInputElement).files ?? []);
     form.photos.push(...files);
     photoPreviews.value.push(...files.map((file) => URL.createObjectURL(file)));
     if (photoInput.value) photoInput.value.value = '';
-};
+}
 
-const removeNewPhoto = (index: number) => {
-    URL.revokeObjectURL(photoPreviews.value[index]);
+function removeNewPhoto(index: number) {
+    if (index >= 0 && index < photoPreviews.value.length) {
+        URL.revokeObjectURL(photoPreviews.value[index]);
+    }
     form.photos.splice(index, 1);
     photoPreviews.value.splice(index, 1);
-};
+}
 
 const removeExistingPhoto = (id: string) => {
     form.removed_photo_ids.push(id);
@@ -209,7 +212,7 @@ const submit = () => {
                     <InputError :message="form.errors.sterilized" />
                 </div>
 
-                <div class="flex flex-col gap-1.5">
+                <div class="flex flex-col gap-1.5 md:col-span-2">
                     <Label for="animal-status">Adoption Status</Label>
                     <SelectField
                         id="animal-status"
@@ -270,7 +273,9 @@ const submit = () => {
                             :model-value="form.age_months ?? ''"
                             @update:model-value="
                                 form.age_months =
-                                    $event === '' ? null : Number($event)
+                                    $event === '' || $event === null
+                                        ? null
+                                        : Number($event)
                             "
                         />
                         <InputError :message="form.errors.age_months" />

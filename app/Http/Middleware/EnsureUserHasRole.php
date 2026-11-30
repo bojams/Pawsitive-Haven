@@ -19,7 +19,11 @@ class EnsureUserHasRole
         $user = $request->user();
         $role = $user?->role instanceof UserRole ? $user->role->value : null;
 
-        if (! $user || ! in_array($role, $roles, true)) {
+        if ($user === null) {
+            return redirect()->guest(route('login'));
+        }
+
+        if (! in_array($role, $roles, true)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
