@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AdoptionApplicationController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Media\AnimalPhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/catalog')->name('home');
@@ -15,6 +16,9 @@ Route::redirect('/', '/catalog')->name('home');
 Route::get('catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('catalog/{animal}', [CatalogController::class, 'show'])->whereUuid('animal')->name('catalog.show');
 Route::inertia('about', 'About')->name('about');
+Route::get('media/photos/{photo}', [AnimalPhotoController::class, 'show'])
+    ->whereUuid('photo')
+    ->name('media.photos.show');
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');

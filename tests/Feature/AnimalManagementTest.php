@@ -4,7 +4,6 @@ use App\Models\AdoptionApplication;
 use App\Models\Animal;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 test('guests cannot access animal management', function () {
     $this->get(route('admin.animals.index'))->assertRedirect(route('login'));
@@ -18,8 +17,8 @@ test('adopters cannot manage animals', function () {
 });
 
 test('staff can create an animal with photos and medical notes', function () {
-    Storage::fake('public');
     $staff = User::factory()->staff()->create();
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
 
     $response = $this->actingAs($staff)->post(route('admin.animals.store'), [
         'name' => 'Milo',
@@ -28,10 +27,7 @@ test('staff can create an animal with photos and medical notes', function () {
         'status' => 'available',
         'vaccinated' => true,
         'sterilized' => false,
-        'photos' => [UploadedFile::fake()->createWithContent(
-            'milo.png',
-            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='),
-        )],
+        'photos' => [UploadedFile::fake()->createWithContent('milo.png', $png)],
         'medical_notes' => [
             ['note_date' => '2026-11-01', 'note' => 'Pemeriksaan awal.'],
         ],
@@ -40,13 +36,31 @@ test('staff can create an animal with photos and medical notes', function () {
     $response->assertRedirect(route('admin.animals.index'));
 
     $animal = Animal::where('name', 'Milo')->first();
+    $photo = $animal->photos->first();
 
     expect($animal)->not->toBeNull()
         ->and($animal->created_by)->toBe($staff->id)
         ->and($animal->photos)->toHaveCount(1)
-        ->and($animal->medicalNotes)->toHaveCount(1);
+        ->and($animal->medicalNotes)->toHaveCount(1)
+        ->and($photo->photo_url)->toBe('/media/photos/'.$photo->id)
+        ->and(base64_decode($photo->photo_data, true))->toBe($png)
+        ->and($photo->mime_type)->toBe('image/png');
+});
 
-    Storage::disk('public')->assertExists(str_replace('/storage/', '', $animal->photos->first()->photo_url));
+test('uploaded animal photos are served with their record', function () {
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+    $animal = Animal::factory()->create();
+    $photo = $animal->photos()->create([
+        'photo_url' => '/media/photos/pending',
+        'photo_data' => base64_encode($png),
+        'mime_type' => 'image/png',
+    ]);
+    $photo->update(['photo_url' => "/media/photos/{$photo->id}"]);
+
+    $this->get($photo->photo_url)
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/png')
+        ->assertContent($png);
 });
 
 test('animal creation validates required fields', function () {

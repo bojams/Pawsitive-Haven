@@ -16,7 +16,10 @@ class AnimalPhoto extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['animal_id', 'photo_url'];
+    protected $fillable = ['animal_id', 'photo_url', 'photo_data', 'mime_type'];
+
+    /** @var array<int, string> */
+    protected $hidden = ['photo_data'];
 
     /** @return BelongsTo<Animal, $this> */
     public function animal(): BelongsTo
