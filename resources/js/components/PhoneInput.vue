@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { ChevronDown } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { cn } from '@/lib/utils';
 
 type Country = {
@@ -118,6 +118,16 @@ watch(
         national.value = parsed.national;
     },
 );
+
+// Keep v-model in sync with the normalized initial value (e.g. legacy "0812…").
+onMounted(() => {
+    if (
+        props.modelValue !== undefined &&
+        props.modelValue !== fullValue.value
+    ) {
+        emit('update:modelValue', fullValue.value);
+    }
+});
 
 const sanitizeNational = (raw: string): { dial: string; national: string } => {
     // "+62 ..." pasted into the local field is a full international number.
