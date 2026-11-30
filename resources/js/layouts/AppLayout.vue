@@ -9,7 +9,7 @@ import {
     Users,
     X,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, Transition } from 'vue';
 import PawLogo from '@/components/PawLogo.vue';
 import { Toaster } from '@/components/ui';
 import { resetAppearance } from '@/composables/useAppearance';
@@ -96,7 +96,7 @@ const itemClass = (active: boolean) =>
 <template>
     <div class="flex min-h-screen bg-page">
         <aside
-            class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-card lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-card transition-transform duration-300 ease-out motion-reduce:transition-none lg:translate-x-0"
             :class="mobileOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div class="flex flex-col gap-6 p-5">
@@ -180,11 +180,18 @@ const itemClass = (active: boolean) =>
             </div>
         </aside>
 
-        <div
-            v-if="mobileOpen"
-            class="fixed inset-0 z-40 bg-black/30 lg:hidden"
-            @click="mobileOpen = false"
-        />
+        <Transition
+            enter-active-class="transition-opacity duration-200 motion-reduce:transition-none"
+            leave-active-class="transition-opacity duration-200 motion-reduce:transition-none"
+            enter-from-class="opacity-0"
+            leave-to-class="opacity-0"
+        >
+            <div
+                v-if="mobileOpen"
+                class="fixed inset-0 z-40 bg-black/30 lg:hidden"
+                @click="mobileOpen = false"
+            />
+        </Transition>
 
         <div class="flex min-w-0 flex-1 flex-col lg:ml-64">
             <header

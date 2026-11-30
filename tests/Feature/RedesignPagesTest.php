@@ -4,6 +4,7 @@ use App\Enums\AdoptionStatus;
 use App\Enums\UserRole;
 use App\Models\AdoptionApplication;
 use App\Models\Animal;
+use App\Models\AnimalMedicalNote;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -91,9 +92,10 @@ test('admin can update a user role but cannot resend an invitation to an active 
         ->assertSessionHas('error');
 });
 
-test('animal registry exposes the selected animal to the inline form', function () {
+test('animal registry exposes the selected animal to the edit dialog', function () {
     $staff = User::factory()->staff()->create();
     $animal = Animal::factory()->create();
+    AnimalMedicalNote::factory()->create(['animal_id' => $animal->id]);
 
     $this->actingAs($staff)->get(route('admin.animals.index'))
         ->assertOk()
@@ -109,7 +111,8 @@ test('animal registry exposes the selected animal to the inline form', function 
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/animals/Index')
             ->where('editingAnimal.id', $animal->id)
-            ->has('editingAnimal.photos'));
+            ->has('editingAnimal.photos')
+            ->has('editingAnimal.medical_notes.0.note'));
 });
 
 test('auth screens expose the redesigned sign in and registration forms', function () {

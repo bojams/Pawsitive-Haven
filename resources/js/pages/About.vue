@@ -155,9 +155,10 @@ const faqs = [
             aria-label="Sanctuary impact"
         >
             <article
-                v-for="item in impact"
+                v-for="(item, index) in impact"
                 :key="item.value"
-                class="flex flex-col gap-7 rounded-xl border border-line bg-card p-6 shadow-card"
+                v-reveal="index * 70"
+                class="card-hover flex flex-col gap-7 rounded-xl border border-line bg-card p-6 shadow-card hover:border-brand/30 hover:shadow-lg motion-reduce:transform-none"
             >
                 <span
                     class="flex size-10 items-center justify-center rounded-lg"
@@ -198,8 +199,9 @@ const faqs = [
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div
-                        v-for="step in steps"
+                        v-for="(step, index) in steps"
                         :key="step.title"
+                        v-reveal="index * 60"
                         class="flex flex-col gap-1.5 rounded-lg bg-subtle p-4"
                     >
                         <div class="flex items-center gap-2">
@@ -240,8 +242,9 @@ const faqs = [
                 </div>
                 <div class="grid gap-4 sm:grid-cols-3">
                     <article
-                        v-for="leader in leaders"
+                        v-for="(leader, index) in leaders"
                         :key="leader.initials"
+                        v-reveal="index * 60"
                         class="flex flex-col gap-2 rounded-lg bg-subtle p-4"
                     >
                         <span

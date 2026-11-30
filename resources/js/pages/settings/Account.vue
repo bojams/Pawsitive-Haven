@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import AccountController from '@/actions/App/Http/Controllers/Settings/AccountController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import PhoneInput from '@/components/PhoneInput.vue';
 import { Button, Input, Label } from '@/components/ui';
 import { accountStatusLabels, formatDate, roleLabels } from '@/lib/labels';
 import { edit } from '@/routes/account';
@@ -75,14 +76,12 @@ const memberSince = computed(() => formatDate(user.value.created_at));
         >
             <div class="grid gap-2">
                 <Label for="phone">Phone number</Label>
-                <Input
+                <PhoneInput
                     id="phone"
                     class="mt-1 block w-full"
                     name="phone"
                     :default-value="user.phone ?? ''"
                     autocomplete="tel"
-                    placeholder="Phone number"
-                    maxlength="20"
                 />
                 <InputError class="mt-2" :message="errors.phone" />
             </div>

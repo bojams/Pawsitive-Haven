@@ -19,7 +19,7 @@ import {
     TableRow,
 } from '@/components/ui';
 import { formatDate } from '@/lib/labels';
-import { create as createAnimal } from '@/routes/admin/animals';
+import { index as indexAnimal } from '@/routes/admin/animals';
 import {
     index as applicationsIndex,
     show as applicationShow,
@@ -68,7 +68,7 @@ const cards = [
 
     <AppLayout title="Dashboard">
         <template #actions>
-            <Link :href="createAnimal().url">
+            <Link :href="`${indexAnimal().url}?add=1`">
                 <Button>
                     <Plus class="size-[14px]" />
                     Add Animal
@@ -81,9 +81,10 @@ const cards = [
             aria-label="Key shelter metrics"
         >
             <article
-                v-for="card in cards"
+                v-for="(card, index) in cards"
                 :key="card.title"
-                class="flex flex-col gap-8 rounded-xl border border-line bg-card p-6 shadow-card"
+                v-reveal="index * 70"
+                class="card-hover flex flex-col gap-8 rounded-xl border border-line bg-card p-6 shadow-card hover:border-brand/30 hover:shadow-lg motion-reduce:transform-none"
             >
                 <div class="flex items-center justify-between gap-4">
                     <span

@@ -3,6 +3,7 @@ import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import ApplyLayout from '@/layouts/ApplyLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import PageTransition from '@/layouts/PageTransition.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import SettingsShell from '@/layouts/settings/Shell.vue';
@@ -15,20 +16,22 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
+            // PageTransition is always innermost so it wraps Inertia's keyed
+            // page vnode. Keeping shells outside avoids animating the chrome.
             case name.startsWith('admin/'):
-                return null;
+                return [PageTransition];
             case name === 'About':
             case name.startsWith('catalog/'):
             case name === 'adopter/MyAdoptions':
-                return PublicLayout;
+                return [PublicLayout, PageTransition];
             case name === 'adopter/Apply':
-                return ApplyLayout;
+                return [ApplyLayout, PageTransition];
             case name.startsWith('auth/'):
-                return AuthLayout;
+                return [AuthLayout, PageTransition];
             case name.startsWith('settings/'):
-                return [SettingsShell, SettingsLayout];
+                return [SettingsShell, SettingsLayout, PageTransition];
             default:
-                return AppLayout;
+                return [AppLayout, PageTransition];
         }
     },
     withApp: (app) => {

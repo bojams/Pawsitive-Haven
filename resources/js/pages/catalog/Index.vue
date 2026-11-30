@@ -29,13 +29,24 @@ const props = defineProps<{
     };
 }>();
 
+// Laravel's `$request->only()` returns a JSON array when there are no query
+// params, so treat that as "no filters" instead of reading Array.prototype.sort.
+const initialFilters: Partial<{
+    search: string;
+    species: string;
+    gender: string;
+    size: string;
+    status: string;
+    sort: string;
+}> = Array.isArray(props.filters) ? {} : props.filters;
+
 const form = reactive({
-    search: props.filters.search ?? '',
-    species: props.filters.species ?? '',
-    gender: props.filters.gender ?? '',
-    size: props.filters.size ?? '',
-    status: props.filters.status ?? '',
-    sort: props.filters.sort ?? 'newest',
+    search: initialFilters.search ?? '',
+    species: initialFilters.species ?? '',
+    gender: initialFilters.gender ?? '',
+    size: initialFilters.size ?? '',
+    status: initialFilters.status ?? '',
+    sort: initialFilters.sort ?? 'newest',
 });
 
 const sortOptions = [
@@ -178,11 +189,14 @@ const clearFilters = () => {
             class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             aria-label="Rescue animal catalog"
         >
-            <AnimalCard
-                v-for="animal in animals.data"
+            <div
+                v-for="(animal, index) in animals.data"
                 :key="animal.id"
-                :animal="animal"
-            />
+                v-reveal="index * 60"
+                class="h-full"
+            >
+                <AnimalCard :animal="animal" />
+            </div>
         </section>
 
         <div

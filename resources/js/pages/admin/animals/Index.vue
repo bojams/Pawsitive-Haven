@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AnimalFormPanel from './AnimalFormPanel.vue';
@@ -10,6 +10,7 @@ import {
     Button,
     Dialog,
     DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -21,11 +22,11 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui';
-import { create, destroy, edit } from '@/routes/admin/animals';
+import { create, destroy, edit, index } from '@/routes/admin/animals';
 import { show as catalogShow } from '@/routes/catalog';
 import type { Animal, Paginated, SelectOption } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     animals: Paginated<Animal>;
     filters: { search?: string; status?: string };
     statusOptions: SelectOption[];
@@ -46,6 +47,81 @@ const healthSummary = (animal: Animal) =>
                 : 'Neutered'
             : 'Not sterilized',
     ].join(' • ');
+
+const formOpen = ref(false);
+const saving = ref(false);
+const registryUrl = ref(index().url);
+const openRequestId = ref(0);
+
+const rememberRegistryUrl = () => {
+    const indexPath = new URL(index().url, window.location.origin).pathname;
+    if (window.location.pathname !== indexPath) return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete('add');
+    registryUrl.value = `${url.pathname}${url.search}`;
+};
+
+const restoreRegistryUrl = () => {
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current === registryUrl.value) return;
+
+    router.visit(registryUrl.value, {
+        replace: true,
+        only: ['editingAnimal'],
+        preserveState: true,
+        preserveScroll: true,
+    });
+};
+
+onMounted(() => {
+    rememberRegistryUrl();
+    if (
+        props.editingAnimal ||
+        new URLSearchParams(window.location.search).has('add')
+    ) {
+        formOpen.value = true;
+    }
+});
+
+const openVisit = (url: string) => {
+    rememberRegistryUrl();
+    const requestId = ++openRequestId.value;
+    router.get(
+        url,
+        {},
+        {
+            replace: true,
+            only: ['editingAnimal'],
+            preserveState: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                if (requestId === openRequestId.value) {
+                    formOpen.value = true;
+                }
+            },
+        },
+    );
+};
+
+const openCreate = () => openVisit(create().url);
+const openEdit = (animal: Animal) => openVisit(edit(animal.id).url);
+
+const closeForm = () => {
+    openRequestId.value++;
+    formOpen.value = false;
+    restoreRegistryUrl();
+};
+
+const cancelForm = () => {
+    if (saving.value) return;
+    closeForm();
+};
+
+const savedForm = () => {
+    saving.value = false;
+    formOpen.value = false;
+};
 
 const deleteConfirm = ref(false);
 const deleteTarget = ref<Animal | null>(null);
@@ -74,11 +150,9 @@ const handleDeleteConfirm = () => {
 
     <AppLayout title="Animal Registry">
         <template #actions>
-            <Button as-child>
-                <Link :href="create().url">
-                    <Plus class="size-[14px]" />
-                    Add Animal
-                </Link>
+            <Button type="button" @click="openCreate">
+                <Plus class="size-[14px]" />
+                Add Animal
             </Button>
         </template>
 
@@ -149,13 +223,16 @@ const handleDeleteConfirm = () => {
                                 >
                                     <Eye class="size-[18px]" />
                                 </Link>
-                                <Link
-                                    :href="edit(animal.id).url"
-                                    class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-card text-brand transition-colors hover:bg-subtle"
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    class="size-11 rounded-lg border border-line bg-card text-brand transition-colors hover:bg-subtle"
                                     :aria-label="`Edit ${animal.name}`"
+                                    @click="openEdit(animal)"
                                 >
                                     <Pencil class="size-[18px]" />
-                                </Link>
+                                </Button>
                                 <button
                                     type="button"
                                     class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-card text-danger transition-colors hover:bg-subtle"
@@ -176,11 +253,13 @@ const handleDeleteConfirm = () => {
                                 <p class="text-body">
                                     No animals in the registry yet.
                                 </p>
-                                <Button as-child variant="outline">
-                                    <Link :href="create().url">
-                                        <Plus class="size-[14px]" />
-                                        Add Animal
-                                    </Link>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    @click="openCreate"
+                                >
+                                    <Plus class="size-[14px]" />
+                                    Add Animal
                                 </Button>
                             </div>
                         </TableCell>
@@ -196,13 +275,42 @@ const handleDeleteConfirm = () => {
             noun="animals"
         />
 
-        <AnimalFormPanel
-            class="mt-6"
-            :key="editingAnimal?.id ?? 'new'"
-            :animal="editingAnimal"
-            :status-options="statusOptions"
-            :options="options"
-        />
+        <Dialog
+            :open="formOpen"
+            @update:open="
+                (open) => {
+                    if (!open) cancelForm();
+                }
+            "
+        >
+            <DialogScrollContent class="sm:max-w-3xl">
+                <DialogHeader>
+                    <DialogTitle>
+                        {{
+                            editingAnimal
+                                ? `Edit ${editingAnimal.name}`
+                                : 'Add Animal'
+                        }}
+                    </DialogTitle>
+                    <DialogDescription>
+                        {{
+                            editingAnimal
+                                ? 'Update this animal record and its health notes.'
+                                : 'Add a new animal to the shelter registry.'
+                        }}
+                    </DialogDescription>
+                </DialogHeader>
+                <AnimalFormPanel
+                    :key="editingAnimal?.id ?? 'new'"
+                    :animal="editingAnimal"
+                    :status-options="statusOptions"
+                    :options="options"
+                    @cancel="cancelForm"
+                    @saved="savedForm"
+                    @saving="saving = $event"
+                />
+            </DialogScrollContent>
+        </Dialog>
 
         <Dialog v-model:open="deleteConfirm">
             <DialogContent class="sm:max-w-md">

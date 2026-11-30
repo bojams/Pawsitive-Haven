@@ -4,6 +4,7 @@ import { Mail, Phone, ShieldCheck, UserRound } from '@lucide/vue';
 import IconInput from '@/components/IconInput.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import PhoneInput from '@/components/PhoneInput.vue';
 import { Button } from '@/components/ui';
 import { Label } from '@/components/ui';
 import { Spinner } from '@/components/ui';
@@ -90,13 +91,11 @@ const submit = () => {
 
         <div class="flex flex-col gap-1.5">
             <Label for="phone">Phone number</Label>
-            <IconInput
+            <PhoneInput
                 id="phone"
                 v-model="form.phone"
                 name="phone"
-                type="tel"
                 :icon="Phone"
-                placeholder="+62 812 3456 7890"
                 autocomplete="tel"
                 :tabindex="3"
                 required

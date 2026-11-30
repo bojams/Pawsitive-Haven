@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AccountUpdateRequest extends FormRequest
@@ -12,8 +13,15 @@ class AccountUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'regex:/^[0-9]{1,13}$/'],
             'address' => ['nullable', 'string', 'max:1000'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->phone)) {
+            $this->merge(['phone' => PhoneNumber::normalize($this->phone)]);
+        }
     }
 }

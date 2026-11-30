@@ -35,7 +35,7 @@ test('adopter phone number is normalised before saving', function () {
         'contact_phone' => '+62 812-3456-7890',
     ])->assertRedirect(route('adoptions.index'));
 
-    expect(AdoptionApplication::firstOrFail()->contact_phone)->toBe('+6281234567890');
+    expect(AdoptionApplication::firstOrFail()->contact_phone)->toBe('6281234567890');
 });
 
 test('invalid phone numbers are rejected', function () {
@@ -46,7 +46,7 @@ test('invalid phone numbers are rejected', function () {
         'animal_id' => $animal->id,
         'reason' => 'Ingin mengadopsi.',
         'living_condition' => 'Rumah berpagar.',
-        'contact_phone' => '12345',
+        'contact_phone' => '08123abc4567',
     ])->assertSessionHasErrors('contact_phone');
 
     expect(AdoptionApplication::count())->toBe(0);

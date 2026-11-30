@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { PawPrint } from '@lucide/vue';
-import IconInput from '@/components/IconInput.vue';
 import InputError from '@/components/InputError.vue';
+import PhoneInput from '@/components/PhoneInput.vue';
 import SelectField from '@/components/SelectField.vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
 import { Button } from '@/components/ui';
@@ -148,10 +148,10 @@ const submit = () => {
 
             <div class="flex flex-col gap-1.5">
                 <Label for="apply-phone">Phone number</Label>
-                <IconInput
+                <PhoneInput
                     id="apply-phone"
                     v-model="form.contact_phone"
-                    placeholder="+62 812 3456 7890"
+                    name="contact_phone"
                     autocomplete="tel"
                 />
                 <InputError :message="form.errors.contact_phone" />

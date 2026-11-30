@@ -4,7 +4,7 @@ test('settings pages do not always use the staff shell', function () {
     $app = file_get_contents(resource_path('js/app.ts'));
 
     expect($app)->toContain("case name.startsWith('settings/'):")
-        ->and($app)->toContain('return [SettingsShell, SettingsLayout];')
+        ->and($app)->toContain('SettingsShell, SettingsLayout')
         ->and($app)->not->toContain('[AppLayout, SettingsLayout]');
 });
 

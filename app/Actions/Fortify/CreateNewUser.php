@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -19,9 +20,14 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        $phone = $input['phone'] ?? null;
+        if (is_string($phone)) {
+            $input['phone'] = PhoneNumber::normalize($phone);
+        }
+
         Validator::make($input, [
             ...$this->profileRules(),
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'regex:/^[0-9]{1,13}$/'],
             'password' => $this->passwordRules(),
         ])->validate();
 

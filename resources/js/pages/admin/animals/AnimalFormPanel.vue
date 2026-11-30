@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { ImagePlus, X } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import SelectField from '@/components/SelectField.vue';
 import { Button } from '@/components/ui';
@@ -24,6 +24,12 @@ const props = defineProps<{
         genders: SelectOption[];
         sizes: SelectOption[];
     };
+}>();
+
+const emit = defineEmits<{
+    cancel: [];
+    saved: [];
+    saving: [value: boolean];
 }>();
 
 const existingNotes: MedicalNote[] = (props.animal?.medical_notes ?? []).map(
@@ -113,6 +119,10 @@ const existingPhotos = computed(
 const photoInput = ref<HTMLInputElement | null>(null);
 const photoPreviews = ref<string[]>([]);
 
+onUnmounted(() => {
+    photoPreviews.value.forEach((url) => URL.revokeObjectURL(url));
+});
+
 function onPhotosSelected(event: Event) {
     const files = Array.from((event.target as HTMLInputElement).files ?? []);
     form.photos.push(...files);
@@ -133,6 +143,7 @@ const removeExistingPhoto = (id: string) => {
 };
 
 const submit = () => {
+    emit('saving', true);
     const note = form.new_note.trim();
 
     if (note) {
@@ -143,7 +154,12 @@ const submit = () => {
         form.new_note = '';
     }
 
-    const options = { forceFormData: true, preserveScroll: true };
+    const options = {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => emit('saved'),
+        onFinish: () => emit('saving', false),
+    };
 
     if (props.animal) {
         form.put(update.url(props.animal.id), options);
@@ -154,18 +170,7 @@ const submit = () => {
 </script>
 
 <template>
-    <section
-        class="rounded-xl border border-line bg-card p-6 shadow-card"
-        aria-label="Add or edit animal record"
-    >
-        <div class="border-b border-line pb-4">
-            <h2
-                class="font-display text-lg leading-[26px] font-semibold text-heading"
-            >
-                Add / Edit Animal Profile &amp; Health Record
-            </h2>
-        </div>
-
+    <div>
         <form class="mt-5 flex flex-col gap-5" @submit.prevent="submit">
             <div class="grid gap-5 md:grid-cols-2">
                 <div class="flex flex-col gap-1.5">
@@ -386,6 +391,14 @@ const submit = () => {
                 class="flex flex-wrap justify-end gap-3 border-t border-line pt-4"
             >
                 <Button
+                    type="button"
+                    variant="outline"
+                    :disabled="form.processing"
+                    @click="emit('cancel')"
+                >
+                    Cancel
+                </Button>
+                <Button
                     type="submit"
                     :disabled="form.processing"
                     class="min-w-[185px]"
@@ -394,5 +407,5 @@ const submit = () => {
                 </Button>
             </div>
         </form>
-    </section>
+    </div>
 </template>

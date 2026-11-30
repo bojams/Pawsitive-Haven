@@ -28,7 +28,7 @@ const tones: Record<AnimalStatus, 'mint' | 'amber' | 'rose' | 'leaf'> = {
 
 <template>
     <article
-        class="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card shadow-card"
+        class="card-hover flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card shadow-card hover:border-brand/30 hover:shadow-lg motion-reduce:transform-none"
     >
         <Link :href="show(animal.id)" class="group block">
             <div class="relative aspect-[4/3] w-full overflow-hidden bg-subtle">
