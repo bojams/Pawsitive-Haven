@@ -33,7 +33,8 @@ RUN composer dump-autoload --no-dev --classmap-authoritative \
        php artisan migrate --force \
     && DB_CONNECTION=sqlite DB_DATABASE=/app/database/database.sqlite \
        APP_KEY=base64:+nSKpsjX/5G5yzm/Nkd87tcfXnSTbFTfkhzgcGWDh8s= \
-       php artisan db:seed --force
+       php artisan db:seed --force \
+    && php artisan storage:link --force
 
 FROM base AS runtime
 

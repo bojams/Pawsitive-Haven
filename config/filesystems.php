@@ -41,7 +41,10 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Root-relative so uploads work behind Vercel's proxy and on every
+            // preview domain. APP_URL defaults to http://localhost in the image,
+            // which would otherwise be baked into photo_url on upload.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
