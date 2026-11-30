@@ -76,8 +76,10 @@ const restoreRegistryUrl = () => {
 
 onMounted(() => {
     rememberRegistryUrl();
+    const createPath = new URL(create().url, window.location.origin).pathname;
     if (
         props.editingAnimal ||
+        window.location.pathname === createPath ||
         new URLSearchParams(window.location.search).has('add')
     ) {
         formOpen.value = true;
@@ -119,6 +121,7 @@ const cancelForm = () => {
 };
 
 const savedForm = () => {
+    openRequestId.value++;
     saving.value = false;
     formOpen.value = false;
 };

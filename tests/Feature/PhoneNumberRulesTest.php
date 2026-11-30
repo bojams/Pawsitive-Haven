@@ -50,6 +50,39 @@ test('registration phone containing letters is rejected', function () {
     ])->assertSessionHasErrors('phone');
 });
 
+test('account phone is stored as digits when formatting is supplied', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->patch(route('account.update'), [
+        'phone' => '+62 812-3456-7890',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->fresh()->phone)->toBe('6281234567890');
+});
+
+test('empty account phone is cleared', function () {
+    $user = User::factory()->create(['phone' => '6281234567890']);
+
+    $this->actingAs($user)->patch(route('account.update'), [
+        'phone' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->fresh()->phone)->toBeNull();
+});
+
+test('registration phone is stored without formatting', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Test User',
+        'email' => 'phone-format@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'phone' => '+62 812-3456-7890',
+    ])->assertSessionHasNoErrors();
+
+    expect(User::where('email', 'phone-format@example.com')->firstOrFail()->phone)
+        ->toBe('6281234567890');
+});
+
 test('adoption phone accepts a country code other than Indonesia', function () {
     $adopter = User::factory()->create();
     $animal = Animal::factory()->create();

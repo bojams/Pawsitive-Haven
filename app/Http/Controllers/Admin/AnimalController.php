@@ -25,6 +25,11 @@ class AnimalController extends Controller
      */
     public function index(Request $request): Response
     {
+        return $this->registry($request);
+    }
+
+    private function registry(Request $request, ?Animal $editingAnimal = null): Response
+    {
         $animals = Animal::query()
             ->with('photos')
             ->withCount(['adoptionApplications as pending_applications_count' => fn ($query) => $query->where('status', 'pending')])
@@ -42,13 +47,13 @@ class AnimalController extends Controller
             'filters' => $request->only(['search', 'status']),
             'statusOptions' => collect(AnimalStatus::cases())->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
             'options' => $this->options(),
-            'editingAnimal' => $this->editingAnimal($request),
+            'editingAnimal' => $editingAnimal ?? $this->editingAnimal($request),
         ]);
     }
 
     public function create(Request $request): Response
     {
-        return $this->index($request);
+        return $this->registry($request);
     }
 
     public function store(AnimalRequest $request): RedirectResponse
@@ -84,13 +89,7 @@ class AnimalController extends Controller
     {
         $animal->load(['photos', 'medicalNotes']);
 
-        return Inertia::render('admin/animals/Index', [
-            'animals' => Animal::query()->with('photos')->latest()->paginate(10)->withQueryString(),
-            'filters' => $request->only(['search', 'status']),
-            'statusOptions' => collect(AnimalStatus::cases())->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]),
-            'options' => $this->options(),
-            'editingAnimal' => $animal,
-        ]);
+        return $this->registry($request, $animal);
     }
 
     public function update(AnimalRequest $request, Animal $animal): RedirectResponse

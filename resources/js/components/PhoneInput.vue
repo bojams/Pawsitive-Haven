@@ -40,6 +40,7 @@ const countries: Country[] = [
     { dial: '966', flag: '🇸🇦', name: 'Saudi Arabia', example: '501234567' },
     { dial: '55', flag: '🇧🇷', name: 'Brazil', example: '11987654321' },
     { dial: '27', flag: '🇿🇦', name: 'South Africa', example: '821234567' },
+    { dial: '', flag: '🌐', name: 'Other', example: '1234567890' },
 ];
 
 const MAX_DIGITS = 13;
@@ -74,15 +75,30 @@ const emit = defineEmits<{
 const parse = (raw: string): { dial: string; national: string } => {
     const digits = raw.replace(/\D/g, '');
     const match = [...countries]
+        .filter((country) => country.dial !== '')
         .sort((a, b) => b.dial.length - a.dial.length)
         .find((country) => digits.startsWith(country.dial));
 
-    const dial = match?.dial ?? '62';
-    let national = digits.slice(match ? match.dial.length : 0);
+    if (match) {
+        let national = digits.slice(match.dial.length);
+        if (match.dial === '62') national = national.replace(/^0/, '');
 
-    if (dial === '62') national = national.replace(/^0/, '');
+        return {
+            dial: match.dial,
+            national: national.slice(0, MAX_DIGITS - match.dial.length),
+        };
+    }
 
-    return { dial, national: national.slice(0, MAX_DIGITS - dial.length) };
+    // A leading 0 is an Indonesian local number; keep other codes untouched.
+    if (!digits || digits.startsWith('0')) {
+        return {
+            dial: '62',
+            national: digits.replace(/^0/, '').slice(0, MAX_DIGITS - 2),
+        };
+    }
+
+    // Unknown country code: preserve the raw digits instead of guessing +62.
+    return { dial: '', national: digits.slice(0, MAX_DIGITS) };
 };
 
 const initial = parse(props.modelValue ?? props.defaultValue ?? '');
@@ -183,7 +199,11 @@ const onCountryChange = (event: Event) => {
                         :key="country.dial"
                         :value="country.dial"
                     >
-                        {{ country.flag }} +{{ country.dial }}
+                        {{
+                            country.dial
+                                ? `${country.flag} +${country.dial}`
+                                : `${country.flag} Other`
+                        }}
                     </option>
                 </select>
                 <ChevronDown

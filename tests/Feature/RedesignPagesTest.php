@@ -92,6 +92,34 @@ test('admin can update a user role but cannot resend an invitation to an active 
         ->assertSessionHas('error');
 });
 
+test('animal registry create route reuses the index props', function () {
+    $staff = User::factory()->staff()->create();
+    Animal::factory()->create();
+
+    $this->actingAs($staff)->get(route('admin.animals.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/animals/Index')
+            ->where('editingAnimal', null)
+            ->has('animals.data.0.pending_applications_count')
+            ->has('options.genders')
+            ->has('statusOptions'));
+});
+
+test('animal registry edit route keeps the index filters and counts', function () {
+    $staff = User::factory()->staff()->create();
+    $animal = Animal::factory()->create(['name' => 'Zebra']);
+    Animal::factory()->create(['name' => 'Mochi']);
+
+    $this->actingAs($staff)->get(route('admin.animals.edit', $animal).'?search=Zebra')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/animals/Index')
+            ->where('editingAnimal.id', $animal->id)
+            ->where('animals.total', 1)
+            ->has('animals.data.0.pending_applications_count'));
+});
+
 test('animal registry exposes the selected animal to the edit dialog', function () {
     $staff = User::factory()->staff()->create();
     $animal = Animal::factory()->create();
