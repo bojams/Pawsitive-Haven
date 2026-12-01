@@ -1,6 +1,6 @@
 {
-  "_AdoptionStatusBadge-HHO_KtKa.js": {
-    "file": "assets/AdoptionStatusBadge-HHO_KtKa.js",
+  "_AdoptionStatusBadge-CK-dXmXo.js": {
+    "file": "assets/AdoptionStatusBadge-CK-dXmXo.js",
     "name": "AdoptionStatusBadge",
     "imports": [
       "_wayfinder-DNL0wtaT.js",
@@ -8,8 +8,8 @@
       "_StatusPill-CqgADdWR.js"
     ]
   },
-  "_AnimalFormPanel-Ae5pYM1Q.js": {
-    "file": "assets/AnimalFormPanel-Ae5pYM1Q.js",
+  "_AnimalFormPanel-BE6ht6Xo.js": {
+    "file": "assets/AnimalFormPanel-BE6ht6Xo.js",
     "name": "AnimalFormPanel",
     "imports": [
       "_rolldown-runtime-DK3Fl9T5.js",
@@ -24,8 +24,8 @@
       "_InputError-5jwUechZ.js"
     ]
   },
-  "_AnimalStatusBadge-BExEs9Ly.js": {
-    "file": "assets/AnimalStatusBadge-BExEs9Ly.js",
+  "_AnimalStatusBadge-miobHogA.js": {
+    "file": "assets/AnimalStatusBadge-miobHogA.js",
     "name": "AnimalStatusBadge",
     "imports": [
       "_wayfinder-DNL0wtaT.js",
@@ -351,7 +351,7 @@
     "name": "wayfinder"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C27abS1P.css",
+    "file": "assets/app-mMCc2Xpi.css",
     "name": "app",
     "names": [
       "app.css"
@@ -360,7 +360,7 @@
     "isEntry": true
   },
   "resources/js/app.ts": {
-    "file": "assets/app-DI4quAYm.js",
+    "file": "assets/app-CB-fR0ua.js",
     "name": "app",
     "src": "resources/js/app.ts",
     "isEntry": true,
@@ -375,7 +375,7 @@
       "resources/js/pages/admin/Dashboard.vue",
       "resources/js/pages/admin/adoptions/Index.vue",
       "resources/js/pages/admin/adoptions/Verify.vue",
-      "_AnimalFormPanel-Ae5pYM1Q.js",
+      "_AnimalFormPanel-BE6ht6Xo.js",
       "resources/js/pages/admin/animals/Form.vue",
       "resources/js/pages/admin/animals/Index.vue",
       "resources/js/pages/admin/users/Index.vue",
@@ -396,7 +396,7 @@
     ]
   },
   "resources/js/pages/About.vue": {
-    "file": "assets/About-BvqPtczr.js",
+    "file": "assets/About-CIn_KmAW.js",
     "name": "About",
     "src": "resources/js/pages/About.vue",
     "isDynamicEntry": true,
@@ -408,7 +408,7 @@
     ]
   },
   "resources/js/pages/admin/Dashboard.vue": {
-    "file": "assets/Dashboard-BlTl7LT2.js",
+    "file": "assets/Dashboard-OSROOdv4.js",
     "name": "Dashboard",
     "src": "resources/js/pages/admin/Dashboard.vue",
     "isDynamicEntry": true,
@@ -418,11 +418,11 @@
       "_plus-Ou5o_0Gr.js",
       "_TableRow-Bh0LP12g.js",
       "resources/js/app.ts",
-      "_AdoptionStatusBadge-HHO_KtKa.js"
+      "_AdoptionStatusBadge-CK-dXmXo.js"
     ]
   },
   "resources/js/pages/admin/adoptions/Index.vue": {
-    "file": "assets/Index-6yTyjeE4.js",
+    "file": "assets/Index-DbpINecG.js",
     "name": "Index",
     "src": "resources/js/pages/admin/adoptions/Index.vue",
     "isDynamicEntry": true,
@@ -439,7 +439,7 @@
     ]
   },
   "resources/js/pages/admin/adoptions/Verify.vue": {
-    "file": "assets/Verify-D_jcfJl4.js",
+    "file": "assets/Verify-DGngJ6Cb.js",
     "name": "Verify",
     "src": "resources/js/pages/admin/adoptions/Verify.vue",
     "isDynamicEntry": true,
@@ -456,7 +456,7 @@
     ]
   },
   "resources/js/pages/admin/animals/Form.vue": {
-    "file": "assets/Form-B7GHIvTQ.js",
+    "file": "assets/Form-BFULBiMy.js",
     "name": "Form",
     "src": "resources/js/pages/admin/animals/Form.vue",
     "isDynamicEntry": true,
@@ -477,7 +477,7 @@
     ]
   },
   "resources/js/pages/admin/animals/Index.vue": {
-    "file": "assets/Index-CZBWKt0Q.js",
+    "file": "assets/Index-BwijXM_s.js",
     "name": "Index",
     "src": "resources/js/pages/admin/animals/Index.vue",
     "isDynamicEntry": true,
@@ -492,12 +492,12 @@
       "_DialogTitle-DF45bbg4.js",
       "_TableRow-Bh0LP12g.js",
       "resources/js/app.ts",
-      "_AnimalFormPanel-Ae5pYM1Q.js",
-      "_AnimalStatusBadge-BExEs9Ly.js"
+      "_AnimalFormPanel-BE6ht6Xo.js",
+      "_AnimalStatusBadge-miobHogA.js"
     ]
   },
   "resources/js/pages/admin/users/Index.vue": {
-    "file": "assets/Index-BRD3yYV-.js",
+    "file": "assets/Index-Dav845of.js",
     "name": "Index",
     "src": "resources/js/pages/admin/users/Index.vue",
     "isDynamicEntry": true,
@@ -507,6 +507,7 @@
       "_Pagination-Dh77W4IV.js",
       "_DialogTitle-DF45bbg4.js",
       "_Label-95_1_XIB.js",
+      "_Input-D-LtuVYw.js",
       "_TableRow-Bh0LP12g.js",
       "resources/js/app.ts",
       "_StatusPill-CqgADdWR.js",
@@ -516,7 +517,7 @@
     ]
   },
   "resources/js/pages/adopter/Apply.vue": {
-    "file": "assets/Apply-CTbTSfQP.js",
+    "file": "assets/Apply-y0gkVttm.js",
     "name": "Apply",
     "src": "resources/js/pages/adopter/Apply.vue",
     "isDynamicEntry": true,
@@ -528,12 +529,12 @@
       "resources/js/app.ts",
       "_SelectField-CxoWq-2m.js",
       "_InputError-5jwUechZ.js",
-      "_AnimalStatusBadge-BExEs9Ly.js",
+      "_AnimalStatusBadge-miobHogA.js",
       "_PhoneInput-BEhZEL31.js"
     ]
   },
   "resources/js/pages/adopter/MyAdoptions.vue": {
-    "file": "assets/MyAdoptions-CX80r9up.js",
+    "file": "assets/MyAdoptions-C80DW4_4.js",
     "name": "MyAdoptions",
     "src": "resources/js/pages/adopter/MyAdoptions.vue",
     "isDynamicEntry": true,
@@ -543,11 +544,11 @@
       "_Pagination-Dh77W4IV.js",
       "_DialogTitle-DF45bbg4.js",
       "resources/js/app.ts",
-      "_AdoptionStatusBadge-HHO_KtKa.js"
+      "_AdoptionStatusBadge-CK-dXmXo.js"
     ]
   },
   "resources/js/pages/auth/ConfirmPassword.vue": {
-    "file": "assets/ConfirmPassword-zu1MiPoj.js",
+    "file": "assets/ConfirmPassword-BdT-47o9.js",
     "name": "ConfirmPassword",
     "src": "resources/js/pages/auth/ConfirmPassword.vue",
     "isDynamicEntry": true,
@@ -564,7 +565,7 @@
     ]
   },
   "resources/js/pages/auth/ForgotPassword.vue": {
-    "file": "assets/ForgotPassword-CkQ9Knxn.js",
+    "file": "assets/ForgotPassword-Dt0fEQ7X.js",
     "name": "ForgotPassword",
     "src": "resources/js/pages/auth/ForgotPassword.vue",
     "isDynamicEntry": true,
@@ -580,7 +581,7 @@
     ]
   },
   "resources/js/pages/auth/Login.vue": {
-    "file": "assets/Login-CUHxQZ_h.js",
+    "file": "assets/Login-D2zmOnfV.js",
     "name": "Login",
     "src": "resources/js/pages/auth/Login.vue",
     "isDynamicEntry": true,
@@ -599,7 +600,7 @@
     ]
   },
   "resources/js/pages/auth/Register.vue": {
-    "file": "assets/Register-SyWtitH2.js",
+    "file": "assets/Register-CYo26xPb.js",
     "name": "Register",
     "src": "resources/js/pages/auth/Register.vue",
     "isDynamicEntry": true,
@@ -647,7 +648,7 @@
     ]
   },
   "resources/js/pages/catalog/Index.vue": {
-    "file": "assets/Index-0ZZkpaGn.js",
+    "file": "assets/Index-vMOwBtI8.js",
     "name": "Index",
     "src": "resources/js/pages/catalog/Index.vue",
     "isDynamicEntry": true,
@@ -665,19 +666,19 @@
     ]
   },
   "resources/js/pages/catalog/Show.vue": {
-    "file": "assets/Show-WBbxbjJ2.js",
+    "file": "assets/Show-CVzioasR.js",
     "name": "Show",
     "src": "resources/js/pages/catalog/Show.vue",
     "isDynamicEntry": true,
     "imports": [
       "_wayfinder-DNL0wtaT.js",
       "resources/js/app.ts",
-      "_AdoptionStatusBadge-HHO_KtKa.js",
-      "_AnimalStatusBadge-BExEs9Ly.js"
+      "_AdoptionStatusBadge-CK-dXmXo.js",
+      "_AnimalStatusBadge-miobHogA.js"
     ]
   },
   "resources/js/pages/settings/Account.vue": {
-    "file": "assets/Account-BHqXcglr.js",
+    "file": "assets/Account-CJ30EHKO.js",
     "name": "Account",
     "src": "resources/js/pages/settings/Account.vue",
     "isDynamicEntry": true,
@@ -692,7 +693,7 @@
     ]
   },
   "resources/js/pages/settings/Appearance.vue": {
-    "file": "assets/Appearance-xQBx_0V8.js",
+    "file": "assets/Appearance-DSK9x0p8.js",
     "name": "Appearance",
     "src": "resources/js/pages/settings/Appearance.vue",
     "isDynamicEntry": true,
@@ -703,7 +704,7 @@
     ]
   },
   "resources/js/pages/settings/Profile.vue": {
-    "file": "assets/Profile-DT6DESw5.js",
+    "file": "assets/Profile-CJq71wh1.js",
     "name": "Profile",
     "src": "resources/js/pages/settings/Profile.vue",
     "isDynamicEntry": true,
@@ -720,7 +721,7 @@
     ]
   },
   "resources/js/pages/settings/Security.vue": {
-    "file": "assets/Security-C2hiuhRH.js",
+    "file": "assets/Security-0cSJYjyI.js",
     "name": "Security",
     "src": "resources/js/pages/settings/Security.vue",
     "isDynamicEntry": true,
