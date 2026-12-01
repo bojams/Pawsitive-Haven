@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Notifications\ShelterInvitation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,6 +36,32 @@ class UserController extends Controller
             'filters' => $request->only(['search', 'role', 'status']),
             'roleOptions' => collect(UserRole::cases())->map(fn ($r) => ['value' => $r->value, 'label' => $r->label()]),
         ]);
+    }
+
+    /**
+     * Buat akun staf baru dengan status pending dan kirim undangannya.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'role' => ['required', Rule::in([UserRole::Staff->value])],
+        ]);
+
+        $user = new User;
+        $user->forceFill([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Str::random(48),
+            'role' => UserRole::from($validated['role']),
+            'account_status' => 'pending',
+            'email_verified_at' => now(),
+        ])->save();
+
+        $this->sendInvitation($user);
+
+        return back()->with('success', "Invitation sent to {$user->email}.");
     }
 
     /**
@@ -67,8 +95,25 @@ class UserController extends Controller
             return back()->with('error', 'Only accounts with a pending status can be invited again.');
         }
 
-        $user->notify(new ShelterInvitation($user->role?->label() ?? 'Shelter user'));
+        $this->sendInvitation($user);
 
         return back()->with('success', "Invitation resent to {$user->email}.");
+    }
+
+    /**
+     * Kirim tautan pembuatan kata sandi agar akun pending bisa dipakai.
+     */
+    private function sendInvitation(User $user): void
+    {
+        $token = Password::broker()->createToken($user);
+        $setupUrl = route('password.reset', [
+            'token' => $token,
+            'email' => $user->email,
+        ]);
+
+        $user->notify(new ShelterInvitation(
+            $user->role?->label() ?? 'Shelter user',
+            $setupUrl,
+        ));
     }
 }

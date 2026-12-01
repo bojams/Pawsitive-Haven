@@ -49,6 +49,9 @@ const healthSummary = (animal: Animal) =>
     ].join(' • ');
 
 const formOpen = ref(false);
+// Stable per-dialog key: bumping it on open gives the form a fresh instance
+// without re-keying it mid-save (which used to lose the `saved` event).
+const formKey = ref(0);
 const saving = ref(false);
 const registryUrl = ref(index().url);
 const openRequestId = ref(0);
@@ -88,6 +91,7 @@ onMounted(() => {
 
 const openVisit = (url: string) => {
     rememberRegistryUrl();
+    formKey.value++;
     const requestId = ++openRequestId.value;
     router.get(
         url,
@@ -165,20 +169,20 @@ const handleDeleteConfirm = () => {
             <Table>
                 <TableHeader>
                     <TableRow class="bg-subtle">
-                        <TableHead class="h-[52px] px-6">Animal</TableHead>
-                        <TableHead class="h-[52px] px-6"
+                        <TableHead class="h-[52px] px-4">Animal</TableHead>
+                        <TableHead class="h-[52px] px-4"
                             >Species &amp; Breed</TableHead
                         >
-                        <TableHead class="h-[52px] px-6">Health</TableHead>
-                        <TableHead class="h-[52px] px-6">Status</TableHead>
-                        <TableHead class="h-[52px] px-6 text-right"
+                        <TableHead class="h-[52px] px-4">Health</TableHead>
+                        <TableHead class="h-[52px] px-4">Status</TableHead>
+                        <TableHead class="h-[52px] px-4 text-right"
                             >Actions</TableHead
                         >
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     <TableRow v-for="animal in animals.data" :key="animal.id">
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <div class="flex items-center gap-3">
                                 <img
                                     v-if="animal.photos?.[0]"
@@ -199,25 +203,27 @@ const handleDeleteConfirm = () => {
                                     <span class="text-xs text-body">
                                         {{
                                             animal.registry_code ??
-                                            `ID #${animal.id}`
+                                            `ID #${animal.id.slice(0, 8)}`
                                         }}
                                     </span>
                                 </div>
                             </div>
                         </TableCell>
-                        <TableCell class="px-6 py-4 text-body">
+                        <TableCell
+                            class="max-w-[180px] px-4 py-4 whitespace-normal text-body"
+                        >
                             {{ animal.species }}
                             <template v-if="animal.breed">
                                 • {{ animal.breed }}</template
                             >
                         </TableCell>
-                        <TableCell class="px-6 py-4 text-body">
+                        <TableCell class="px-4 py-4 text-body">
                             {{ healthSummary(animal) }}
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <AnimalStatusBadge :status="animal.status" />
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <div class="flex justify-end gap-2">
                                 <Link
                                     :href="catalogShow(animal.id).url"
@@ -250,7 +256,7 @@ const handleDeleteConfirm = () => {
                     <TableRow v-if="animals.data.length === 0">
                         <TableCell
                             colspan="5"
-                            class="px-6 py-12 text-center text-body"
+                            class="px-4 py-12 text-center text-body"
                         >
                             <div class="flex flex-col items-center gap-3">
                                 <p class="text-body">
@@ -304,7 +310,7 @@ const handleDeleteConfirm = () => {
                     </DialogDescription>
                 </DialogHeader>
                 <AnimalFormPanel
-                    :key="editingAnimal?.id ?? 'new'"
+                    :key="formKey"
                     :animal="editingAnimal"
                     :status-options="statusOptions"
                     :options="options"

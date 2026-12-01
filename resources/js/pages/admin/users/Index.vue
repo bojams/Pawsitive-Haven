@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { reactive, ref, watch } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -9,6 +9,7 @@ import Pagination from '@/components/Pagination.vue';
 import SelectField from '@/components/SelectField.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import { Button } from '@/components/ui';
+import { Input } from '@/components/ui';
 import {
     Dialog,
     DialogContent,
@@ -27,8 +28,7 @@ import {
     TableRow,
 } from '@/components/ui';
 import { formatDate, initials, roleLabels } from '@/lib/labels';
-import { register } from '@/routes';
-import { index, resend, update } from '@/routes/admin/users';
+import { index, resend, store, update } from '@/routes/admin/users';
 import type { Paginated, SelectOption, User, UserRole } from '@/types';
 
 const props = defineProps<{
@@ -59,6 +59,28 @@ watch(
     () => debouncedSubmit(),
     { deep: true },
 );
+
+const inviteOpen = ref(false);
+const inviteForm = useForm({
+    name: '',
+    email: '',
+});
+
+const openInvite = () => {
+    inviteForm.reset();
+    inviteForm.clearErrors();
+    inviteOpen.value = true;
+};
+
+const sendInvite = () => {
+    inviteForm.post(store.url(), {
+        preserveScroll: true,
+        onSuccess: () => {
+            inviteOpen.value = false;
+            inviteForm.reset();
+        },
+    });
+};
 
 const selected = ref<User | null>(null);
 const manageOpen = ref(false);
@@ -112,9 +134,7 @@ const statusTone = (status: 'active' | 'pending') =>
 
     <AppLayout title="Users">
         <template #actions>
-            <Button as-child>
-                <Link :href="register().url">Invite Staff</Link>
-            </Button>
+            <Button type="button" @click="openInvite">Invite Staff</Button>
         </template>
 
         <section
@@ -149,18 +169,20 @@ const statusTone = (status: 'active' | 'pending') =>
             <Table>
                 <TableHeader>
                     <TableRow class="bg-subtle">
-                        <TableHead class="h-[52px] px-6">User</TableHead>
-                        <TableHead class="h-[52px] px-6">Role</TableHead>
-                        <TableHead class="h-[52px] px-6">Joined</TableHead>
-                        <TableHead class="h-[52px] px-6">Status</TableHead>
-                        <TableHead class="h-[52px] px-6 text-right"
+                        <TableHead class="h-[52px] px-4">User</TableHead>
+                        <TableHead class="h-[52px] px-4">Role</TableHead>
+                        <TableHead class="hidden h-[52px] px-4 xl:table-cell"
+                            >Joined</TableHead
+                        >
+                        <TableHead class="h-[52px] px-4">Status</TableHead>
+                        <TableHead class="h-[52px] px-4 text-right"
                             >Action</TableHead
                         >
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     <TableRow v-for="user in users.data" :key="user.id">
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <div class="flex items-center gap-3">
                                 <span
                                     class="flex size-10 shrink-0 items-center justify-center rounded-full font-display text-sm leading-5 font-semibold"
@@ -187,17 +209,17 @@ const statusTone = (status: 'active' | 'pending') =>
                                 </div>
                             </div>
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <StatusPill
                                 :label="roleLabels[user.role]"
                                 :tone="roleTone(user.role)"
                                 :dot="false"
                             />
                         </TableCell>
-                        <TableCell class="px-6 py-4 text-body">
+                        <TableCell class="hidden px-4 py-4 text-body xl:table-cell">
                             {{ formatDate(user.created_at) }}
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <StatusPill
                                 :label="
                                     (user.account_status ?? 'active') ===
@@ -210,7 +232,7 @@ const statusTone = (status: 'active' | 'pending') =>
                                 "
                             />
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <div class="flex justify-end gap-2">
                                 <Button
                                     v-if="
@@ -236,7 +258,7 @@ const statusTone = (status: 'active' | 'pending') =>
                     <TableRow v-if="users.data.length === 0">
                         <TableCell
                             colspan="5"
-                            class="px-6 py-12 text-center text-body"
+                            class="px-4 py-12 text-center text-body"
                         >
                             No users match your filters.
                         </TableCell>
@@ -251,6 +273,59 @@ const statusTone = (status: 'active' | 'pending') =>
             variant="simple"
             noun="users"
         />
+
+        <Dialog v-model:open="inviteOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Invite Staff</DialogTitle>
+                    <DialogDescription>
+                        Create a pending staff account and email a link to set
+                        a password.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form class="flex flex-col gap-4" @submit.prevent="sendInvite">
+                    <div class="flex flex-col gap-1.5">
+                        <Label for="invite-name">Full name</Label>
+                        <Input
+                            id="invite-name"
+                            v-model="inviteForm.name"
+                            required
+                            autocomplete="name"
+                        />
+                        <InputError :message="inviteForm.errors.name" />
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <Label for="invite-email">Email address</Label>
+                        <Input
+                            id="invite-email"
+                            v-model="inviteForm.email"
+                            type="email"
+                            required
+                            autocomplete="email"
+                        />
+                        <InputError :message="inviteForm.errors.email" />
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            @click="inviteOpen = false"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            :disabled="inviteForm.processing"
+                        >
+                            Send Invitation
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
 
         <Dialog v-model:open="manageOpen">
             <DialogContent class="sm:max-w-md">

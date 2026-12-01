@@ -100,18 +100,20 @@ const photoUrl = (application: AdoptionApplication) =>
         <section
             class="mt-6 overflow-x-auto rounded-xl border border-line bg-card shadow-card"
         >
-            <Table class="min-w-[1100px]">
+            <Table>
                 <TableHeader>
                     <TableRow class="bg-subtle">
-                        <TableHead class="h-[52px] px-6">ID</TableHead>
-                        <TableHead class="h-[52px] px-6">Applicant</TableHead>
-                        <TableHead class="h-[52px] px-6">Animal</TableHead>
-                        <TableHead class="h-[52px] px-6">Submitted</TableHead>
-                        <TableHead class="h-[52px] px-6">Status</TableHead>
-                        <TableHead class="h-[52px] min-w-[300px] px-6"
-                            >Review</TableHead
+                        <TableHead class="hidden h-[52px] px-4 xl:table-cell"
+                            >ID</TableHead
                         >
-                        <TableHead class="h-[52px] px-6 text-right"
+                        <TableHead class="h-[52px] px-4">Applicant</TableHead>
+                        <TableHead class="h-[52px] px-4">Animal</TableHead>
+                        <TableHead class="hidden h-[52px] px-4 xl:table-cell"
+                            >Submitted</TableHead
+                        >
+                        <TableHead class="h-[52px] px-4">Status</TableHead>
+                        <TableHead class="h-[52px] px-4">Review</TableHead>
+                        <TableHead class="h-[52px] px-4 text-right"
                             >Action</TableHead
                         >
                     </TableRow>
@@ -121,10 +123,12 @@ const photoUrl = (application: AdoptionApplication) =>
                         v-for="application in applications.data"
                         :key="application.id"
                     >
-                        <TableCell class="px-6 py-4 text-body">
+                        <TableCell
+                            class="hidden px-4 py-4 text-body xl:table-cell"
+                        >
                             {{ shortReference(application.id) }}
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <div class="flex flex-col">
                                 <span class="font-medium text-heading">
                                     {{
@@ -141,7 +145,7 @@ const photoUrl = (application: AdoptionApplication) =>
                                 </span>
                             </div>
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <div class="flex items-center gap-3">
                                 <Link
                                     v-if="application.animal"
@@ -184,10 +188,12 @@ const photoUrl = (application: AdoptionApplication) =>
                                 </div>
                             </div>
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell
+                            class="hidden px-4 py-4 xl:table-cell"
+                        >
                             {{ formatDate(application.created_at) }}
                         </TableCell>
-                        <TableCell class="px-6 py-4">
+                        <TableCell class="px-4 py-4">
                             <StatusPill
                                 :label="
                                     application.status.charAt(0).toUpperCase() +
@@ -196,7 +202,7 @@ const photoUrl = (application: AdoptionApplication) =>
                                 :tone="adoptionStatusTone(application.status)"
                             />
                         </TableCell>
-                        <TableCell class="min-w-[300px] px-6 py-4 align-top">
+                        <TableCell class="px-4 py-4 align-top">
                             <div class="flex min-w-0 flex-col gap-1">
                                 <template
                                     v-if="application.status === 'pending'"
@@ -234,7 +240,7 @@ const photoUrl = (application: AdoptionApplication) =>
                                 </template>
                             </div>
                         </TableCell>
-                        <TableCell class="px-6 py-4 text-right">
+                        <TableCell class="px-4 py-4 text-right">
                             <Link
                                 :href="show(application.id).url"
                                 class="inline-flex h-11 items-center justify-center rounded-lg border px-4 text-sm leading-5 font-semibold tracking-[0.1px] transition-colors"
@@ -255,7 +261,7 @@ const photoUrl = (application: AdoptionApplication) =>
                     <TableRow v-if="applications.data.length === 0">
                         <TableCell
                             colspan="7"
-                            class="px-6 py-12 text-center text-body"
+                            class="px-4 py-12 text-center text-body"
                         >
                             No applications match your filters.
                             <Link

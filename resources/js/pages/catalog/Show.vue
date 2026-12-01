@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     HeartHandshake,
@@ -31,6 +31,10 @@ const props = defineProps<{
         reviewer?: { id: string; name: string } | null;
     } | null;
 }>();
+
+const page = usePage();
+const authUser = computed(() => (page.props.auth as { user?: { role?: string } | null } | undefined)?.user ?? null);
+const canApply = computed(() => !authUser.value || authUser.value.role === 'adopter');
 
 const photos = computed(() => props.animal.photos ?? []);
 const activePhoto = ref(0);
@@ -204,7 +208,7 @@ const meta = computed(() =>
 
                 <div class="flex flex-col gap-3 border-t border-line pt-4">
                     <Link
-                        v-if="!userApplication"
+                        v-if="canApply && !userApplication"
                         :href="applyCreate(animal.id).url"
                         class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-6 text-sm leading-5 font-semibold tracking-[0.1px] text-white shadow-card transition-colors hover:bg-brand/90"
                     >
@@ -212,7 +216,7 @@ const meta = computed(() =>
                         Apply to Adopt {{ animal.name }}
                     </Link>
                     <div
-                        v-else
+                        v-else-if="userApplication"
                         class="flex flex-col gap-2 rounded-lg bg-subtle p-3"
                     >
                         <div class="flex items-center justify-between gap-3">
@@ -248,6 +252,13 @@ const meta = computed(() =>
                                 on {{ formatDate(userApplication.updated_at) }}
                             </p>
                         </div>
+                    </div>
+                    <div
+                        v-else
+                        class="rounded-lg bg-subtle p-3 text-center text-sm text-body"
+                    >
+                        Staff and admin accounts cannot submit adoption
+                        applications.
                     </div>
                     <p class="text-center text-sm leading-5 text-body">
                         No adoption fee • Includes starter health record &amp;

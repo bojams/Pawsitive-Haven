@@ -66,6 +66,30 @@ test('duplicate pending application is prevented', function () {
     expect(AdoptionApplication::count())->toBe(1);
 });
 
+test('adopter is limited to 3 active applications', function () {
+    $adopter = User::factory()->create();
+
+    for ($i = 0; $i < 3; $i++) {
+        $animal = Animal::factory()->create();
+        AdoptionApplication::factory()->create([
+            'applicant_id' => $adopter->id,
+            'animal_id' => $animal->id,
+            'status' => AdoptionStatus::Pending,
+        ]);
+    }
+
+    $extraAnimal = Animal::factory()->create();
+
+    $this->actingAs($adopter)->post(route('adoptions.store'), [
+        'animal_id' => $extraAnimal->id,
+        'reason' => 'Ingin mengadopsi.',
+        'living_condition' => 'Rumah berpagar.',
+        'contact_phone' => '081234567890',
+    ])->assertSessionHasErrors('animal');
+
+    expect(AdoptionApplication::where('applicant_id', $adopter->id)->count())->toBe(3);
+});
+
 test('unavailable animal cannot be applied for', function () {
     $adopter = User::factory()->create();
     $animal = Animal::factory()->adopted()->create();

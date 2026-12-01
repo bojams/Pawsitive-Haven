@@ -20,6 +20,10 @@ type Props = {
 
 const props = defineProps<Props>();
 
+import { onMounted, ref } from 'vue';
+
+const mounted = ref(false);
+
 const { verify, isLoading, error, isSupported } = usePasskeyVerify({
     ...(props.routes
         ? {
@@ -33,10 +37,14 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         router.visit(response.redirect ?? '/dashboard');
     },
 });
+
+onMounted(() => {
+    mounted.value = true;
+});
 </script>
 
 <template>
-    <div v-if="isSupported">
+    <div v-if="mounted && isSupported">
         <div class="grid gap-2">
             <Button
                 type="button"

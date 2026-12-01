@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Enums\AdoptionStatus;
 use App\Models\AdoptionApplication;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -38,6 +39,16 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+
+        // Bridge classic Laravel session flashes into Inertia's one-time flash
+        // payload so the frontend can toast them (and only once).
+        if ($success = $request->session()->get('success')) {
+            Inertia::flash('success', $success);
+        }
+
+        if ($error = $request->session()->get('error')) {
+            Inertia::flash('error', $error);
+        }
 
         return [
             ...parent::share($request),

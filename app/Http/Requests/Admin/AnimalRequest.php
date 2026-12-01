@@ -34,7 +34,7 @@ class AnimalRequest extends FormRequest
             'shelter_location' => ['nullable', 'string', 'max:150'],
 
             'photos' => ['nullable', 'array', 'max:6'],
-            'photos.*' => ['image', 'max:2048'],
+            'photos.*' => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:2048'],
             'removed_photo_ids' => ['nullable', 'array'],
             'removed_photo_ids.*' => ['uuid'],
 

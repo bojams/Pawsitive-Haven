@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AdoptionStatus;
 use App\Http\Requests\StoreAdoptionRequest;
 use App\Models\AdoptionApplication;
 use App\Models\Animal;
@@ -20,14 +21,28 @@ class AdoptionApplicationController extends Controller
      */
     public function index(Request $request): Response
     {
-        $applications = $request->user()->adoptionApplications()
+        $tab = $request->string('tab')->value() === 'history' ? 'history' : 'active';
+
+        $activeStatuses = [AdoptionStatus::Pending, AdoptionStatus::Approved];
+        $historyStatuses = [AdoptionStatus::Rejected, AdoptionStatus::Cancelled];
+        $statuses = $tab === 'history' ? $historyStatuses : $activeStatuses;
+
+        $base = $request->user()->adoptionApplications();
+
+        $applications = (clone $base)
             ->with(['animal.photos', 'reviewer:id,name'])
+            ->whereIn('status', $statuses)
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
         return Inertia::render('adopter/MyAdoptions', [
             'applications' => $applications,
+            'tab' => $tab,
+            'counts' => [
+                'active' => (clone $base)->whereIn('status', $activeStatuses)->count(),
+                'history' => (clone $base)->whereIn('status', $historyStatuses)->count(),
+            ],
         ]);
     }
 

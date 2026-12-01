@@ -157,6 +157,12 @@ const submit = () => {
                 <InputError :message="form.errors.contact_phone" />
             </div>
 
+            <InputError
+                v-if="(form.errors as Record<string, string>).animal"
+                class="text-sm"
+                :message="(form.errors as Record<string, string>).animal"
+            />
+
             <div
                 class="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4"
             >

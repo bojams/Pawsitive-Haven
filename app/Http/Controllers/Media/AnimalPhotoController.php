@@ -20,10 +20,16 @@ class AnimalPhotoController extends Controller
 
         abort_if($bytes === false, 404);
 
+        $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        $mime = in_array($photo->mime_type, $allowed, true)
+            ? $photo->mime_type
+            : 'application/octet-stream';
+
         return response($bytes, 200, [
-            'Content-Type' => $photo->mime_type ?: 'application/octet-stream',
+            'Content-Type' => $mime,
             'Cache-Control' => 'public, max-age=31536000, immutable',
             'X-Content-Type-Options' => 'nosniff',
+            'Content-Disposition' => 'inline',
         ]);
     }
 }

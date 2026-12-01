@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
         // Manajemen pengguna khusus admin.
         Route::middleware('role:admin')->group(function () {
             Route::get('users', [UserController::class, 'index'])->name('users.index');
+            Route::post('users', [UserController::class, 'store'])->name('users.store');
             Route::patch('users/{user}', [UserController::class, 'update'])->whereUuid('user')->name('users.update');
             Route::post('users/{user}/resend', [UserController::class, 'resend'])->whereUuid('user')->name('users.resend');
         });

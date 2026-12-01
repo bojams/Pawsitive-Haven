@@ -41,14 +41,13 @@ defineOptions({
     >
         <div class="space-y-6">
             <div class="grid gap-2">
-                <Label htmlFor="password">Password</Label>
+                <Label for="password">Password</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     class="mt-1 block w-full"
                     required
                     autocomplete="current-password"
-                    autofocus
                 />
 
                 <InputError :message="errors.password" />

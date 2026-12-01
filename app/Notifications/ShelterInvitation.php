@@ -13,8 +13,12 @@ class ShelterInvitation extends Notification
 
     /**
      * @param  string  $roleLabel  Label peran yang diberikan administrator.
+     * @param  string|null  $setupUrl  Tautan untuk membuat kata sandi akun.
      */
-    public function __construct(public readonly string $roleLabel) {}
+    public function __construct(
+        public readonly string $roleLabel,
+        public readonly ?string $setupUrl = null,
+    ) {}
 
     /**
      * @return array<int, string>
@@ -30,7 +34,10 @@ class ShelterInvitation extends Notification
             ->subject('Your Pawsitive Haven account is ready')
             ->line('An administrator has sent you an invitation to Pawsitive Haven.')
             ->line('Your role: '.$this->roleLabel)
-            ->action('Sign in', URL::route('login'))
+            ->action(
+                $this->setupUrl ? 'Set your password' : 'Sign in',
+                $this->setupUrl ?? URL::route('login'),
+            )
             ->line('If you were not expecting this invitation, you can ignore this email.');
     }
 }

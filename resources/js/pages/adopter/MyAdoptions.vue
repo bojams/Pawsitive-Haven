@@ -14,15 +14,17 @@ import {
 import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
 import Pagination from '@/components/Pagination.vue';
 import { formatDate } from '@/lib/labels';
-import { cancel } from '@/routes/adoptions';
+import { index as adoptionsIndex, cancel } from '@/routes/adoptions';
 import { index as catalogIndex, show as catalogShow } from '@/routes/catalog';
-import type { AdoptionApplication, AdoptionStatus, Paginated } from '@/types';
+import type { AdoptionApplication, Paginated } from '@/types';
 
 const props = defineProps<{
     applications: Paginated<AdoptionApplication>;
+    tab: 'active' | 'history';
+    counts: { active: number; history: number };
 }>();
 
-const tab = ref<'active' | 'history'>('active');
+const tab = computed(() => props.tab);
 
 const statusMessage = (application: AdoptionApplication): string => {
     switch (application.status) {
@@ -37,23 +39,25 @@ const statusMessage = (application: AdoptionApplication): string => {
     }
 };
 
-const isActive = (status: AdoptionStatus) =>
-    status === 'pending' || status === 'approved';
+const activeCount = computed(() => props.counts.active);
+const historyCount = computed(() => props.counts.history);
+const visible = computed(() => props.applications.data);
 
-const activeCount = computed(
-    () =>
-        props.applications.data.filter((application) =>
-            isActive(application.status),
-        ).length,
-);
+const switchTab = (next: 'active' | 'history') => {
+    if (next === tab.value) {
+        return;
+    }
 
-const visible = computed(() =>
-    props.applications.data.filter((application) =>
-        tab.value === 'active'
-            ? isActive(application.status)
-            : !isActive(application.status),
-    ),
-);
+    router.get(
+        adoptionsIndex().url,
+        { tab: next },
+        {
+            preserveState: true,
+            preserveScroll: true,
+            only: ['applications', 'tab', 'counts'],
+        },
+    );
+};
 
 const photoUrl = (application: AdoptionApplication) =>
     application.animal?.photos?.[0]?.photo_url ??
@@ -115,7 +119,7 @@ const confirmCancel = () => {
                             ? 'bg-brand-soft text-brand'
                             : 'text-body hover:bg-subtle'
                     "
-                    @click="tab = 'active'"
+                    @click="switchTab('active')"
                 >
                     Active Requests ({{ activeCount }})
                 </button>
@@ -127,9 +131,9 @@ const confirmCancel = () => {
                             ? 'bg-brand-soft text-brand'
                             : 'text-body hover:bg-subtle'
                     "
-                    @click="tab = 'history'"
+                    @click="switchTab('history')"
                 >
-                    History
+                    History ({{ historyCount }})
                 </button>
             </div>
         </div>

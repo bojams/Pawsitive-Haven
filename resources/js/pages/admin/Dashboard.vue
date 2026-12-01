@@ -31,6 +31,9 @@ const props = defineProps<{
     recentApplications: AdoptionApplication[];
 }>();
 
+const adoptionDelta =
+    props.stats.adoptions_this_month - props.stats.adoptions_last_month;
+
 const cards = [
     {
         title: 'Total Animals',
@@ -55,7 +58,10 @@ const cards = [
     },
     {
         title: 'Adoptions This Month',
-        hint: `+${props.stats.adoptions_this_month - props.stats.adoptions_last_month} compared to last month`,
+        hint:
+            adoptionDelta === 0
+                ? 'Same as last month'
+                : `${adoptionDelta > 0 ? '+' : ''}${adoptionDelta} compared to last month`,
         value: props.stats.adoptions_this_month,
         icon: HeartHandshake,
         tone: 'bg-mint-soft text-mint-ink',
