@@ -7,15 +7,25 @@
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script nonce="{{ $cspNonce ?? '' }}">
             (function() {
-                const appearance = '{{ $appearance ?? "light" }}';
-
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-                    if (prefersDark) {
+                try {
+                    const appearance = '{{ $appearance ?? "system" }}';
+                    if (appearance === 'dark') {
                         document.documentElement.classList.add('dark');
+                        document.documentElement.style.colorScheme = 'dark';
+                    } else if (appearance === 'light') {
+                        document.documentElement.classList.remove('dark');
+                        document.documentElement.style.colorScheme = 'light';
+                    } else {
+                        // system
+                        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                        if (prefersDark) {
+                            document.documentElement.classList.add('dark');
+                        } else {
+                            document.documentElement.classList.remove('dark');
+                        }
+                        document.documentElement.style.colorScheme = prefersDark ? 'dark' : 'light';
                     }
-                }
+                } catch (e) {}
             })();
         </script>
 
@@ -23,10 +33,12 @@
         <style>
             html {
                 background-color: oklch(1 0 0);
+                color-scheme: light;
             }
 
             html.dark {
                 background-color: oklch(0.145 0 0);
+                color-scheme: dark;
             }
         </style>
 

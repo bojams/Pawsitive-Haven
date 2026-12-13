@@ -8,26 +8,43 @@ export type UseAppearanceReturn = {
     appearance: Ref<Appearance>;
     resolvedAppearance: ComputedRef<ResolvedAppearance>;
     updateAppearance: (value: Appearance) => void;
+    syncFromServer: (theme: string | null | undefined) => void;
 };
+
+function readCookie(name: string): string | null {
+    if (typeof document === 'undefined') {
+        return null;
+    }
+    const match = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+    return match ? decodeURIComponent(match[2]) : null;
+}
+
+function getXsrfToken(): string | null {
+    const token = readCookie('XSRF-TOKEN');
+    if (!token) {
+        return null;
+    }
+    try {
+        return decodeURIComponent(token);
+    } catch {
+        return token;
+    }
+}
 
 export function updateTheme(value: Appearance): void {
     if (typeof window === 'undefined') {
         return;
     }
 
+    let isDark = false;
     if (value === 'system') {
-        const mediaQueryList = window.matchMedia(
-            '(prefers-color-scheme: dark)',
-        );
-        const systemTheme = mediaQueryList.matches ? 'dark' : 'light';
-
-        document.documentElement.classList.toggle(
-            'dark',
-            systemTheme === 'dark',
-        );
+        isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     } else {
-        document.documentElement.classList.toggle('dark', value === 'dark');
+        isDark = value === 'dark';
     }
+
+    document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 }
 
 const setCookie = (name: string, value: string, days = 365) => {
@@ -36,7 +53,6 @@ const setCookie = (name: string, value: string, days = 365) => {
     }
 
     const maxAge = days * 24 * 60 * 60;
-
     document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
 };
 
@@ -44,94 +60,163 @@ const mediaQuery = () => {
     if (typeof window === 'undefined') {
         return null;
     }
-
     return window.matchMedia('(prefers-color-scheme: dark)');
 };
 
-const getStoredAppearance = () => {
-    if (typeof window === 'undefined') {
-        return null;
+function safeGetThemeStorage(): Appearance | null {
+    try {
+        const v = localStorage.getItem('theme');
+        if (v === 'light' || v === 'dark' || v === 'system') {
+            return v;
+        }
+        // migrate old key
+        const old = localStorage.getItem('appearance');
+        if (old === 'light' || old === 'dark' || old === 'system') {
+            return old;
+        }
+    } catch {
+        // ignore
     }
+    return null;
+}
 
-    return localStorage.getItem('appearance') as Appearance | null;
-};
+function safeSetThemeStorage(value: Appearance): void {
+    try {
+        localStorage.setItem('theme', value);
+    } catch {
+        // ignore
+    }
+}
+
+function safeRemoveThemeStorage(): void {
+    try {
+        localStorage.removeItem('theme');
+    } catch {
+        // ignore
+    }
+}
 
 const prefersDark = (): boolean => {
     if (typeof window === 'undefined') {
         return false;
     }
-
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
 const handleSystemThemeChange = () => {
-    const currentAppearance = getStoredAppearance();
-
-    updateTheme(currentAppearance || 'light');
+    if (appearance.value === 'system') {
+        updateTheme('system');
+    }
 };
 
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {
         return;
     }
-
-    // Initialize theme from saved preference or default to system...
-    const savedAppearance = getStoredAppearance();
-    updateTheme(savedAppearance || 'light');
-
-    // Set up system theme change listener...
+    const saved = safeGetThemeStorage();
+    const initial: Appearance = saved ?? 'system';
+    appearance.value = initial;
+    updateTheme(initial);
+    mediaQuery()?.removeEventListener('change', handleSystemThemeChange);
     mediaQuery()?.addEventListener('change', handleSystemThemeChange);
 }
 
-const appearance = ref<Appearance>('light');
+const appearance = ref<Appearance>('system');
 
 export function useAppearance(): UseAppearanceReturn {
     onMounted(() => {
-        const savedAppearance = localStorage.getItem(
-            'appearance',
-        ) as Appearance | null;
-
-        if (savedAppearance) {
-            appearance.value = savedAppearance;
+        const saved = safeGetThemeStorage();
+        if (saved) {
+            appearance.value = saved;
+        } else {
+            appearance.value = 'system';
         }
+        updateTheme(appearance.value);
     });
 
     const resolvedAppearance = computed<ResolvedAppearance>(() => {
         if (appearance.value === 'system') {
             return prefersDark() ? 'dark' : 'light';
         }
-
         return appearance.value;
     });
 
-    function updateAppearance(value: Appearance) {
+    function syncFromServer(theme: string | null | undefined) {
+        let next: Appearance = 'system';
+        if (theme === 'light' || theme === 'dark') {
+            next = theme;
+        } else {
+            // null/system -> use local/cookie/system
+            const saved = safeGetThemeStorage();
+            next = saved ?? 'system';
+        }
+        appearance.value = next;
+        safeSetThemeStorage(next);
+        setCookie('appearance', next);
+        updateTheme(next);
+    }
+
+    async function updateAppearance(value: Appearance) {
+        const prev = appearance.value;
         appearance.value = value;
-
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', value);
-
-        // Store in cookie for SSR...
+        safeSetThemeStorage(value);
         setCookie('appearance', value);
-
         updateTheme(value);
+
+        // Try to persist to server if logged in (best effort)
+        try {
+            const xsrf = getXsrfToken();
+            const res = await fetch('/settings/theme', {
+                method: 'PATCH',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}),
+                },
+                body: JSON.stringify({ theme: value }),
+            });
+            if (!res.ok) {
+                // 401/419 etc: keep local change, just warn
+                console.warn('Theme preference save failed:', res.status);
+            }
+        } catch (e) {
+            console.warn('Theme preference save failed (network):', e);
+            // do not revert
+        }
     }
 
     return {
         appearance,
         resolvedAppearance,
         updateAppearance,
+        syncFromServer,
     };
 }
 
+export function syncFromServerTheme(theme: string | null | undefined): void {
+    let next: Appearance = 'system';
+    if (theme === 'light' || theme === 'dark') {
+        // DB says explicit light/dark - wins
+        next = theme;
+        safeSetThemeStorage(next);
+        setCookie('appearance', next);
+    } else {
+        // DB says system/null - user wants to follow system
+        next = 'system';
+        safeSetThemeStorage('system');
+        setCookie('appearance', 'system');
+    }
+    appearance.value = next;
+    updateTheme(next);
+}
+
 export function resetAppearance(): void {
-    if (typeof window !== 'undefined') {
-        window.localStorage.removeItem('appearance');
-    }
-
-    if (typeof document !== 'undefined') {
-        document.cookie = 'appearance=;path=/;max-age=0;SameSite=Lax';
-    }
-
-    appearance.value = 'light';
-    updateTheme('light');
+    // On logout: return to guest behavior (system/localStorage), do NOT force light
+    const saved = safeGetThemeStorage();
+    const next: Appearance = saved ?? 'system';
+    appearance.value = next;
+    setCookie('appearance', next);
+    updateTheme(next);
 }
