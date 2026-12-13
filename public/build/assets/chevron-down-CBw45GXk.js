@@ -1,0 +1,1 @@
+import{r as e}from"./wayfinder-W4Nzd2LV.js";var t=e({name:`chevron-down`,size:24,node:[[`path`,{d:`m6 9 6 6 6-6`,key:`qrunsl`}]]});export{t};

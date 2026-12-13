@@ -10,7 +10,7 @@ import { Label } from '@/components/ui';
 import { Textarea } from '@/components/ui';
 import { formatAge, genderLabels } from '@/lib/labels';
 import { store } from '@/routes/adoptions';
-import { index as catalogIndex } from '@/routes/catalog';
+import { show as catalogShow } from '@/routes/catalog';
 import type { Animal, User } from '@/types';
 
 const props = defineProps<{
@@ -115,7 +115,9 @@ const submit = () => {
                         class="min-h-[82px]"
                         maxlength="500"
                     />
-                    <p class="text-xs text-faint">500 characters max</p>
+                    <p class="text-xs text-faint">
+                        {{ form.reason.length }} / 500 characters
+                    </p>
                 </div>
                 <InputError :message="form.errors.reason" />
             </div>
@@ -141,7 +143,9 @@ const submit = () => {
                         class="min-h-[82px]"
                         maxlength="1000"
                     />
-                    <p class="text-xs text-faint">1000 characters max</p>
+                    <p class="text-xs text-faint">
+                        {{ form.experience.length }} / 1000 characters
+                    </p>
                 </div>
                 <InputError :message="form.errors.experience" />
             </div>
@@ -167,7 +171,7 @@ const submit = () => {
                 class="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4"
             >
                 <Link
-                    :href="catalogIndex().url"
+                    :href="catalogShow(animal.id).url"
                     class="inline-flex h-11 items-center justify-center rounded-lg border border-line bg-card px-5 text-sm leading-5 font-semibold tracking-[0.1px] text-heading transition-colors hover:bg-subtle"
                 >
                     Cancel

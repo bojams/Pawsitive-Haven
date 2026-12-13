@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
+    BarChart3,
+    ClipboardList,
+    HeartHandshake,
     PawPrint,
     Plus,
     ShieldCheck,
-    ClipboardList,
-    HeartHandshake,
+    TrendingUp,
 } from '@lucide/vue';
-import AppLayout from '@/layouts/AppLayout.vue';
+import { computed } from 'vue';
 import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
-import { Button } from '@/components/ui';
+import AnimatedNumber from '@/components/AnimatedNumber.vue';
 import {
+    Button,
     Table,
     TableBody,
     TableCell,
@@ -18,23 +21,46 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate } from '@/lib/labels';
-import { index as indexAnimal } from '@/routes/admin/animals';
 import {
     index as applicationsIndex,
     show as applicationShow,
 } from '@/routes/admin/adoptions';
-import type { AdoptionApplication, DashboardStats } from '@/types';
+import { index as indexAnimal } from '@/routes/admin/animals';
+import type {
+    AdoptionApplication,
+    DashboardAnalytics,
+    DashboardStats,
+} from '@/types';
 
 const props = defineProps<{
     stats: DashboardStats;
     recentApplications: AdoptionApplication[];
+    analytics?: DashboardAnalytics;
 }>();
 
-const adoptionDelta =
-    props.stats.adoptions_this_month - props.stats.adoptions_last_month;
+const monthlyAdoptions = computed(
+    () => props.analytics?.monthly_adoptions ?? [],
+);
+const maxMonthlyCount = computed(() =>
+    Math.max(1, ...monthlyAdoptions.value.map((m) => m.count)),
+);
+const speciesBreakdown = computed(
+    () => props.analytics?.species_breakdown ?? [],
+);
+const maxSpeciesCount = computed(() =>
+    Math.max(1, ...speciesBreakdown.value.map((s) => s.count)),
+);
+const statusBreakdown = computed(() => props.analytics?.status_breakdown ?? []);
+const approvalRate = computed(() => props.analytics?.approval_rate ?? 0);
+const reviewedTotal = computed(() => props.analytics?.reviewed_total ?? 0);
 
-const cards = [
+const adoptionDelta = computed(
+    () => props.stats.adoptions_this_month - props.stats.adoptions_last_month,
+);
+
+const cards = computed(() => [
     {
         title: 'Total Animals',
         hint: 'Dogs & cats in registry',
@@ -59,14 +85,14 @@ const cards = [
     {
         title: 'Adoptions This Month',
         hint:
-            adoptionDelta === 0
+            adoptionDelta.value === 0
                 ? 'Same as last month'
-                : `${adoptionDelta > 0 ? '+' : ''}${adoptionDelta} compared to last month`,
+                : `${adoptionDelta.value > 0 ? '+' : ''}${adoptionDelta.value} compared to last month`,
         value: props.stats.adoptions_this_month,
         icon: HeartHandshake,
         tone: 'bg-mint-soft text-mint-ink',
     },
-];
+]);
 </script>
 
 <template>
@@ -102,7 +128,7 @@ const cards = [
                     <span
                         class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading"
                     >
-                        {{ card.value }}
+                        <AnimatedNumber :value="card.value" />
                     </span>
                 </div>
                 <div class="flex flex-col gap-1">
@@ -114,6 +140,148 @@ const cards = [
                     <p class="text-sm leading-5 text-body">{{ card.hint }}</p>
                 </div>
             </article>
+        </section>
+
+        <section
+            v-if="analytics"
+            class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+            aria-label="Shelter adoption analytics"
+        >
+            <div
+                v-reveal="40"
+                class="flex flex-col gap-5 rounded-xl border border-line bg-card p-6 shadow-card"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span
+                            class="flex size-9 items-center justify-center rounded-lg bg-brand-soft text-brand"
+                        >
+                            <TrendingUp class="size-5" />
+                        </span>
+                        <div>
+                            <h2
+                                class="font-display text-lg font-semibold text-heading"
+                            >
+                                Adoption Trend (6 Months)
+                            </h2>
+                            <p class="text-xs text-body">
+                                Approved adoptions completed per month
+                            </p>
+                        </div>
+                    </div>
+                    <span
+                        class="rounded-full bg-mint-soft px-3 py-1 text-xs font-semibold text-mint-ink"
+                    >
+                        {{ approvalRate }}% approval rate
+                    </span>
+                </div>
+
+                <div
+                    class="grid h-44 grid-cols-6 items-end gap-3 border-b border-line pt-4 pb-2"
+                >
+                    <div
+                        v-for="item in monthlyAdoptions"
+                        :key="item.month"
+                        class="flex h-full flex-col items-center justify-end gap-2"
+                    >
+                        <span
+                            class="text-xs font-semibold text-heading tabular-nums"
+                        >
+                            {{ item.count }}
+                        </span>
+                        <div
+                            class="flex w-full max-w-11 flex-1 items-end rounded-t-lg bg-subtle/70"
+                        >
+                            <div
+                                class="w-full rounded-t-lg bg-brand transition-all duration-700 ease-out"
+                                :style="{
+                                    height: `${item.count === 0 ? 6 : Math.max(14, Math.round((item.count / maxMonthlyCount) * 100))}%`,
+                                }"
+                            />
+                        </div>
+                        <span class="text-xs font-medium text-faint">
+                            {{ item.month }}
+                        </span>
+                    </div>
+                </div>
+                <p class="text-xs text-faint">
+                    Based on {{ reviewedTotal }} reviewed adoption
+                    {{ reviewedTotal === 1 ? 'application' : 'applications' }}.
+                </p>
+            </div>
+
+            <div
+                v-reveal="100"
+                class="flex flex-col gap-5 rounded-xl border border-line bg-card p-6 shadow-card"
+            >
+                <div class="flex items-center gap-2.5">
+                    <span
+                        class="flex size-9 items-center justify-center rounded-lg bg-leaf-soft text-leaf"
+                    >
+                        <BarChart3 class="size-5" />
+                    </span>
+                    <div>
+                        <h2
+                            class="font-display text-lg font-semibold text-heading"
+                        >
+                            Registry Breakdown
+                        </h2>
+                        <p class="text-xs text-body">
+                            Species distribution &amp; current statuses
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <div
+                        v-for="item in speciesBreakdown"
+                        :key="item.species"
+                        class="flex flex-col gap-1"
+                    >
+                        <div
+                            class="flex items-center justify-between text-xs font-medium"
+                        >
+                            <span class="text-heading">{{ item.species }}</span>
+                            <span class="text-body tabular-nums">{{
+                                item.count
+                            }}</span>
+                        </div>
+                        <div class="h-2 overflow-hidden rounded-full bg-subtle">
+                            <div
+                                class="h-full rounded-full bg-leaf transition-all duration-700 ease-out"
+                                :style="{
+                                    width: `${Math.round((item.count / maxSpeciesCount) * 100)}%`,
+                                }"
+                            />
+                        </div>
+                    </div>
+                    <p
+                        v-if="speciesBreakdown.length === 0"
+                        class="text-sm text-faint"
+                    >
+                        No animals registered yet.
+                    </p>
+                </div>
+
+                <div
+                    class="mt-auto grid grid-cols-2 gap-2 border-t border-line pt-4"
+                >
+                    <div
+                        v-for="item in statusBreakdown"
+                        :key="item.status"
+                        class="flex items-center justify-between rounded-lg bg-subtle px-3 py-2 text-xs"
+                    >
+                        <span class="font-medium text-body">{{
+                            item.label
+                        }}</span>
+                        <span
+                            class="font-display text-sm font-bold text-heading tabular-nums"
+                        >
+                            {{ item.count }}
+                        </span>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section class="mt-8">

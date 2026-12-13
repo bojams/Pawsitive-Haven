@@ -3,22 +3,27 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowRightLeft,
     ClipboardList,
+    Heart,
     HeartHandshake,
     LayoutDashboard,
     LogOut,
     Menu,
     PawPrint,
     Settings,
+    Sparkles,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import PawLogo from '@/components/PawLogo.vue';
 import { resetAppearance } from '@/composables/useAppearance';
+import { useFavorites } from '@/composables/useFavorites';
 import { initials } from '@/lib/labels';
 import { logout } from '@/routes';
 import { about } from '@/routes';
 import { index as catalogIndex } from '@/routes/catalog';
 import { index as applicationsIndex } from '@/routes/adoptions';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as favoritesIndex } from '@/routes/favorites';
+import { index as matchmakerIndex } from '@/routes/matchmaker';
 import { edit as profileEdit } from '@/routes/profile';
 import { login, register } from '@/routes';
 import type { User } from '@/types';
@@ -29,21 +34,46 @@ const isStaff = computed(
     () => user.value?.role === 'admin' || user.value?.role === 'staff',
 );
 const isAdopter = computed(() => user.value?.role === 'adopter');
+const { favoriteCount } = useFavorites();
 
 const nav = computed(() => [
     {
         label: 'Adopt a Pet',
         href: catalogIndex().url,
         icon: PawPrint,
-        active: () => page.component.startsWith('catalog/'),
+        active: () =>
+            page.component === 'catalog/Index' ||
+            page.component === 'catalog/Show',
+        badge: 0,
     },
+    {
+        label: 'Matchmaker',
+        href: matchmakerIndex().url,
+        icon: Sparkles,
+        active: () => page.component === 'catalog/Matchmaker',
+        badge: 0,
+    },
+    ...(user.value
+        ? [
+              {
+                  label: 'Saved',
+                  href: favoritesIndex().url,
+                  icon: Heart,
+                  active: () => page.component === 'adopter/Saved',
+                  badge: favoriteCount.value,
+              },
+          ]
+        : []),
     ...(isAdopter.value
         ? [
               {
                   label: 'My Applications',
                   href: applicationsIndex().url,
                   icon: ClipboardList,
-                  active: () => page.component === 'adopter/MyAdoptions',
+                  active: () =>
+                      page.component === 'adopter/MyAdoptions' ||
+                      page.component === 'adopter/Certificate',
+                  badge: 0,
               },
           ]
         : []),
@@ -52,6 +82,7 @@ const nav = computed(() => [
         href: about().url,
         icon: HeartHandshake,
         active: () => page.component === 'About',
+        badge: 0,
     },
 ]);
 
@@ -66,7 +97,7 @@ const itemClass = (active: boolean) =>
 
 <template>
     <header
-        class="sticky top-0 z-50 w-full border-b border-line bg-card/95 shadow-header backdrop-blur"
+        class="sticky top-0 z-50 w-full border-b border-line bg-card/95 shadow-header backdrop-blur print:hidden"
     >
         <a
             href="#main-content"
@@ -103,6 +134,12 @@ const itemClass = (active: boolean) =>
                 >
                     <component :is="item.icon" class="size-[18px]" />
                     {{ item.label }}
+                    <span
+                        v-if="item.badge > 0"
+                        class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-soft px-1.5 text-[11px] font-bold text-rose-ink"
+                    >
+                        {{ item.badge }}
+                    </span>
                 </Link>
             </nav>
 

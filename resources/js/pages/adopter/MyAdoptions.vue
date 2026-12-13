@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { PawPrint } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { Award, PawPrint } from '@lucide/vue';
+import { computed, ref, TransitionGroup } from 'vue';
+import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
+import Pagination from '@/components/Pagination.vue';
 import {
     Button,
     Dialog,
@@ -11,10 +13,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui';
-import AdoptionStatusBadge from '@/components/adoptions/AdoptionStatusBadge.vue';
-import Pagination from '@/components/Pagination.vue';
 import { formatDate } from '@/lib/labels';
-import { index as adoptionsIndex, cancel } from '@/routes/adoptions';
+import {
+    index as adoptionsIndex,
+    cancel,
+    certificate,
+} from '@/routes/adoptions';
 import { index as catalogIndex, show as catalogShow } from '@/routes/catalog';
 import type { AdoptionApplication, Paginated } from '@/types';
 
@@ -43,6 +47,8 @@ const activeCount = computed(() => props.counts.active);
 const historyCount = computed(() => props.counts.history);
 const visible = computed(() => props.applications.data);
 
+const switching = ref(false);
+
 const switchTab = (next: 'active' | 'history') => {
     if (next === tab.value) {
         return;
@@ -55,6 +61,12 @@ const switchTab = (next: 'active' | 'history') => {
             preserveState: true,
             preserveScroll: true,
             only: ['applications', 'tab', 'counts'],
+            onStart: () => {
+                switching.value = true;
+            },
+            onFinish: () => {
+                switching.value = false;
+            },
         },
     );
 };
@@ -138,8 +150,11 @@ const confirmCancel = () => {
             </div>
         </div>
 
-        <section
-            class="flex flex-col gap-4"
+        <TransitionGroup
+            tag="section"
+            name="catalog-list"
+            class="relative flex flex-col gap-4 transition-opacity duration-200"
+            :class="switching ? 'opacity-60' : 'opacity-100'"
             aria-label="Adoption application list"
         >
             <article
@@ -181,7 +196,10 @@ const confirmCancel = () => {
                             {{ statusMessage(application) }}
                         </p>
                         <div
-                            v-if="application.status !== 'pending'"
+                            v-if="
+                                application.status === 'approved' ||
+                                application.status === 'rejected'
+                            "
                             class="mt-1 rounded-lg bg-subtle px-3 py-2"
                         >
                             <p
@@ -206,6 +224,18 @@ const confirmCancel = () => {
                                 on {{ formatDate(application.updated_at) }}
                             </p>
                         </div>
+                        <div
+                            v-if="application.status === 'approved'"
+                            class="mt-1.5"
+                        >
+                            <Link
+                                :href="certificate(application.id).url"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-mint-soft px-3 py-1.5 text-xs font-semibold text-mint-ink transition-all hover:opacity-90 active:scale-[0.98]"
+                            >
+                                <Award class="size-3.5" />
+                                View Adoption Certificate
+                            </Link>
+                        </div>
                         <button
                             v-if="application.status === 'pending'"
                             type="button"
@@ -221,6 +251,7 @@ const confirmCancel = () => {
 
             <div
                 v-if="visible.length === 0"
+                key="empty-state"
                 class="rounded-xl border border-line bg-card p-12 text-center shadow-card"
             >
                 <p class="font-display text-lg font-semibold text-heading">
@@ -245,7 +276,7 @@ const confirmCancel = () => {
                     Browse Animals
                 </Link>
             </div>
-        </section>
+        </TransitionGroup>
 
         <Pagination
             class="mt-6"

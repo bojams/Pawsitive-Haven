@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Models\AdoptionApplication;
+use App\Models\Animal;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -138,5 +140,45 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect(route('profile.edit'));
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_user_with_adoption_applications_cannot_delete_account_and_stays_authenticated()
+    {
+        $adopter = User::factory()->create();
+        AdoptionApplication::factory()->create(['applicant_id' => $adopter->id]);
+
+        $response = $this
+            ->actingAs($adopter)
+            ->from(route('profile.edit'))
+            ->delete(route('profile.destroy'), [
+                'password' => 'password',
+            ]);
+
+        $response
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('error');
+
+        $this->assertAuthenticatedAs($adopter);
+        $this->assertNotNull($adopter->fresh());
+    }
+
+    public function test_staff_who_created_animals_cannot_delete_account_and_stays_authenticated()
+    {
+        $staff = User::factory()->staff()->create();
+        Animal::factory()->create(['created_by' => $staff->id]);
+
+        $response = $this
+            ->actingAs($staff)
+            ->from(route('profile.edit'))
+            ->delete(route('profile.destroy'), [
+                'password' => 'password',
+            ]);
+
+        $response
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('error');
+
+        $this->assertAuthenticatedAs($staff);
+        $this->assertNotNull($staff->fresh());
     }
 }

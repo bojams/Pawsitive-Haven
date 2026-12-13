@@ -1,0 +1,1 @@
+import{D as e,Ot as t,Y as n,_ as r,ct as i,j as a,w as o}from"./wayfinder-W4Nzd2LV.js";var s={class:`text-xs leading-4 text-danger`},c=a({__name:`InputError`,props:{message:{}},setup(a){return(c,l)=>i((n(),e(`div`,null,[o(`p`,s,t(a.message),1)],512)),[[r,a.message]])}});export{c as t};

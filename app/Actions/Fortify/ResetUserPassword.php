@@ -22,8 +22,14 @@ class ResetUserPassword implements ResetsUserPasswords
             'password' => $this->passwordRules(),
         ])->validate();
 
-        $user->forceFill([
+        $attributes = [
             'password' => $input['password'],
-        ])->save();
+        ];
+
+        if ($user->account_status === 'pending') {
+            $attributes['account_status'] = 'active';
+        }
+
+        $user->forceFill($attributes)->save();
     }
 }

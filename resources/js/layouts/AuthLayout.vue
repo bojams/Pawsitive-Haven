@@ -50,7 +50,6 @@ const subtitle = props.description ?? 'Pawsitive Haven shelter account.';
                         Sign In
                     </Link>
                 </template>
-
             </div>
         </div>
         <Toaster />

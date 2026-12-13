@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { ImagePlus, X } from '@lucide/vue';
+import { ImagePlus, Trash2, X } from '@lucide/vue';
 import { computed, onUnmounted, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import SelectField from '@/components/SelectField.vue';
@@ -63,11 +63,21 @@ const form = useForm({
     new_note: '',
 });
 
-const healthOptions = [
-    'Complete (Up to date)',
-    'Complete (Rabies & DHPP)',
-    'Pending vaccination',
-];
+const healthOptions = computed(() => {
+    const values = [
+        'Complete (Up to date)',
+        'Complete (Rabies & DHPP)',
+        'Complete (FVRCP & Rabies)',
+        'Pending vaccination',
+    ];
+    if (
+        props.animal?.health_status &&
+        !values.includes(props.animal.health_status)
+    ) {
+        values.unshift(props.animal.health_status);
+    }
+    return values;
+});
 
 const sterilizationOptions = [
     'Neutered & Microchipped',
@@ -85,7 +95,7 @@ const speciesOptions = computed(() => {
 
 const vaccinationModel = computed({
     get: () =>
-        healthOptions.includes(form.health_status)
+        healthOptions.value.includes(form.health_status)
             ? form.health_status
             : form.vaccinated
               ? 'Complete (Up to date)'
@@ -142,29 +152,69 @@ const removeExistingPhoto = (id: string) => {
     form.removed_photo_ids.push(id);
 };
 
+const removeMedicalNote = (index: number) => {
+    form.medical_notes.splice(index, 1);
+};
+
+const photoError = computed(() => {
+    const errors = form.errors as Record<string, string | undefined>;
+    if (errors.photos) return errors.photos;
+
+    const perFileKey = Object.keys(errors).find((key) =>
+        key.startsWith('photos.'),
+    );
+
+    return perFileKey ? errors[perFileKey] : undefined;
+});
+
+const medicalNoteError = computed(() => {
+    const errors = form.errors as Record<string, string | undefined>;
+    const key = Object.keys(errors).find((k) => k.startsWith('medical_notes'));
+
+    return key ? errors[key] : undefined;
+});
+
 const submit = () => {
     emit('saving', true);
-    const note = form.new_note.trim();
-
-    if (note) {
-        form.medical_notes.push({
-            note_date: new Date().toISOString().slice(0, 10),
-            note,
-        });
-        form.new_note = '';
-    }
+    const pendingNote = form.new_note.trim();
 
     const options = {
         forceFormData: true,
         preserveScroll: true,
-        onSuccess: () => emit('saved'),
+        onSuccess: () => {
+            form.new_note = '';
+            emit('saved');
+        },
         onFinish: () => emit('saving', false),
     };
 
+    const buildPayload = (data: typeof form) => {
+        const notes = pendingNote
+            ? [
+                  ...data.medical_notes,
+                  {
+                      note_date: new Date().toISOString().slice(0, 10),
+                      note: pendingNote,
+                  },
+              ]
+            : data.medical_notes;
+
+        return {
+            ...data,
+            medical_notes: notes,
+        };
+    };
+
     if (props.animal) {
-        form.put(update.url(props.animal.id), options);
+        // PHP does not parse multipart/form-data on HTTP PUT; use POST with _method spoofing.
+        form.transform((data) => ({
+            ...buildPayload(data as unknown as typeof form),
+            _method: 'PUT',
+        })).post(update.url(props.animal.id), options);
     } else {
-        form.post(store.url(), options);
+        form.transform((data) =>
+            buildPayload(data as unknown as typeof form),
+        ).post(store.url(), options);
     }
 };
 </script>
@@ -235,13 +285,37 @@ const submit = () => {
                         placeholder="Add a new veterinary note for this animal..."
                         class="min-h-[82px]"
                     />
-                    <p v-if="existingNotes.length" class="text-xs text-faint">
-                        {{ existingNotes.length }} existing medical note(s)
-                        retained.
-                    </p>
-                    <InputError
-                        :message="form.errors['medical_notes.0.note']"
-                    />
+                    <div
+                        v-if="form.medical_notes.length"
+                        class="mt-1 flex flex-col gap-2"
+                    >
+                        <p class="text-xs font-medium text-faint">
+                            Existing notes ({{ form.medical_notes.length }})
+                        </p>
+                        <div
+                            v-for="(item, idx) in form.medical_notes"
+                            :key="item.id ?? `note-${idx}`"
+                            class="flex items-start justify-between gap-3 rounded-lg border border-line bg-subtle px-3 py-2 text-xs"
+                        >
+                            <div class="min-w-0 flex-1">
+                                <span class="font-semibold text-heading">{{
+                                    item.note_date
+                                }}</span>
+                                <p class="mt-0.5 break-words text-body">
+                                    {{ item.note }}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                class="shrink-0 rounded p-1 text-faint transition-colors hover:bg-rose-soft hover:text-danger"
+                                aria-label="Remove medical note"
+                                @click="removeMedicalNote(idx)"
+                            >
+                                <Trash2 class="size-3.5" />
+                            </button>
+                        </div>
+                    </div>
+                    <InputError :message="medicalNoteError" />
                 </div>
             </div>
 
@@ -382,7 +456,7 @@ const submit = () => {
                                 @change="onPhotosSelected"
                             />
                         </div>
-                        <InputError :message="form.errors.photos" />
+                        <InputError :message="photoError" />
                     </div>
                 </div>
             </details>

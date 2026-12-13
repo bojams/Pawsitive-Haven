@@ -59,6 +59,9 @@ class HandleInertiaRequests extends Middleware
             'pendingApplicationsCount' => $user?->isStaff()
                 ? AdoptionApplication::where('status', AdoptionStatus::Pending)->count()
                 : 0,
+            'favoriteAnimalIds' => $user !== null
+                ? $user->favoriteAnimals()->pluck('animals.id')->all()
+                : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
                 'success' => $request->session()->get('success'),

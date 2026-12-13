@@ -18,7 +18,7 @@ class AnimalPhoto extends Model
 
     protected $fillable = ['animal_id', 'photo_url', 'photo_data', 'mime_type'];
 
-    /** @var array<int, string> */
+    /** @var list<string> */
     protected $hidden = ['photo_data'];
 
     /** @return BelongsTo<Animal, $this> */

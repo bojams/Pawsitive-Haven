@@ -53,6 +53,10 @@ class CatalogController extends Controller
                 'status' => $animal->status,
                 'vaccinated' => $animal->vaccinated,
                 'sterilized' => $animal->sterilized,
+                'microchipped' => $animal->microchipped,
+                'health_status' => $animal->health_status,
+                'shelter_location' => $animal->shelter_location,
+                'likes' => $animal->likes,
                 'photo_url' => $animal->primary_photo_url,
             ]);
 

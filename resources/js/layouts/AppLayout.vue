@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    ArrowRightLeft,
     ClipboardList,
     LayoutDashboard,
     LogOut,
     Menu,
     PawPrint,
+    Settings,
     Users,
     X,
 } from '@lucide/vue';
@@ -19,6 +21,8 @@ import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as adminAdoptions } from '@/routes/admin/adoptions';
 import { index as adminAnimals } from '@/routes/admin/animals';
 import { index as adminUsers } from '@/routes/admin/users';
+import { index as catalogIndex } from '@/routes/catalog';
+import { edit as profileEdit } from '@/routes/profile';
 import type { User } from '@/types';
 
 const props = withDefaults(
@@ -144,6 +148,26 @@ const itemClass = (active: boolean) =>
             </div>
 
             <div class="mt-auto border-t border-line p-5">
+                <div class="mb-3 flex flex-col gap-1">
+                    <Link
+                        :href="profileEdit().url"
+                        :class="
+                            itemClass(page.component.startsWith('settings/'))
+                        "
+                        @click="mobileOpen = false"
+                    >
+                        <Settings class="size-[18px] shrink-0" />
+                        <span>Settings</span>
+                    </Link>
+                    <Link
+                        :href="catalogIndex().url"
+                        :class="itemClass(false)"
+                        @click="mobileOpen = false"
+                    >
+                        <ArrowRightLeft class="size-[18px] shrink-0" />
+                        <span>Public Catalog</span>
+                    </Link>
+                </div>
                 <div class="mb-3 flex items-center gap-3 px-2">
                     <span
                         class="flex size-10 items-center justify-center rounded-full bg-leaf-soft font-display text-sm leading-5 font-semibold text-leaf"

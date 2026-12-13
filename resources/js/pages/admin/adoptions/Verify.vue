@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, PawPrint } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import InputError from '@/components/InputError.vue';
 import StatusPill from '@/components/StatusPill.vue';
@@ -31,18 +31,22 @@ const form = useForm({
     review_notes: props.application.review_notes ?? '',
 });
 
-const title = `Verify ${shortReference(props.application.id)}`;
+const title = computed(() => `Verify ${shortReference(props.application.id)}`);
 
-const photoUrl =
-    props.application.animal?.photos?.[0]?.photo_url ??
-    props.application.animal?.photo_url ??
-    null;
+const photoUrl = computed(
+    () =>
+        props.application.animal?.photos?.[0]?.photo_url ??
+        props.application.animal?.photo_url ??
+        null,
+);
 
-const contact =
-    props.application.contact_phone ??
-    props.application.applicant?.phone ??
-    props.application.applicant?.email ??
-    'Not provided';
+const contact = computed(
+    () =>
+        props.application.contact_phone ??
+        props.application.applicant?.phone ??
+        props.application.applicant?.email ??
+        'Not provided',
+);
 
 const confirmOpen = ref(false);
 const confirmAction = ref<'approved' | 'rejected' | null>(null);
@@ -230,6 +234,7 @@ const handleConfirm = () => {
                         class="min-h-[82px]"
                     />
                     <InputError :message="form.errors.review_notes" />
+                    <InputError :message="form.errors.status" />
                 </div>
 
                 <div class="flex flex-wrap justify-end gap-3">

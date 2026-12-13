@@ -16,7 +16,7 @@ const links = [
 </script>
 
 <template>
-    <footer class="border-t border-line bg-card">
+    <footer class="border-t border-line bg-card print:hidden">
         <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-6 py-8">
             <div
                 class="grid gap-8 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.3fr)]"

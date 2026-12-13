@@ -83,4 +83,30 @@ class AdoptionApplicationController extends Controller
 
         return back()->with('success', 'Your adoption request has been cancelled.');
     }
+
+    /**
+     * Sertifikat adopsi resmi & ringkasan rekam medis siap cetak untuk pengajuan yang disetujui.
+     */
+    public function certificate(Request $request, AdoptionApplication $application): Response
+    {
+        $user = $request->user();
+
+        if (
+            ! $application->isApproved()
+            || ($application->applicant_id !== $user->id && ! $user->isStaff())
+        ) {
+            abort(403, 'Adoption certificate is only available for approved applications.');
+        }
+
+        $application->load([
+            'animal.photos',
+            'animal.medicalNotes',
+            'applicant:id,name,email,phone,address',
+            'reviewer:id,name',
+        ]);
+
+        return Inertia::render('adopter/Certificate', [
+            'application' => $application,
+        ]);
+    }
 }

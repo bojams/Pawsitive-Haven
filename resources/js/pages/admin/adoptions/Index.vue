@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
-import { PawPrint } from '@lucide/vue';
+import { Download, PawPrint } from '@lucide/vue';
 import { reactive, watch } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import IconInput from '@/components/IconInput.vue';
@@ -19,6 +19,7 @@ import {
 import { adoptionStatusTone } from '@/lib/statusTone';
 import { formatDate, shortReference } from '@/lib/labels';
 import { index, show } from '@/routes/admin/adoptions';
+import { adoptions as exportAdoptions } from '@/routes/admin/export';
 import { show as catalogShow } from '@/routes/catalog';
 import type {
     AdoptionApplication,
@@ -69,9 +70,16 @@ const photoUrl = (application: AdoptionApplication) =>
 
     <AppLayout title="Adoption Applications">
         <template #actions>
-            <span class="text-sm leading-5 text-body">
+            <span class="hidden text-sm leading-5 text-body sm:inline">
                 {{ pendingCount }} pending review
             </span>
+            <a
+                :href="exportAdoptions().url"
+                class="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-card px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-subtle"
+            >
+                <Download class="size-4" />
+                Export CSV
+            </a>
         </template>
 
         <section
@@ -188,9 +196,7 @@ const photoUrl = (application: AdoptionApplication) =>
                                 </div>
                             </div>
                         </TableCell>
-                        <TableCell
-                            class="hidden px-4 py-4 xl:table-cell"
-                        >
+                        <TableCell class="hidden px-4 py-4 xl:table-cell">
                             {{ formatDate(application.created_at) }}
                         </TableCell>
                         <TableCell class="px-4 py-4">

@@ -149,6 +149,21 @@ test('already reviewed application cannot be reviewed again', function () {
     ])->assertSessionHasErrors('status');
 });
 
+test('approving an application fails when the animal is no longer available', function () {
+    $staff = User::factory()->staff()->create();
+    $animal = Animal::factory()->adopted()->create();
+    $application = AdoptionApplication::factory()->create([
+        'animal_id' => $animal->id,
+        'status' => AdoptionStatus::Pending,
+    ]);
+
+    $this->actingAs($staff)->patch(route('admin.adoptions.review', $application), [
+        'status' => 'approved',
+    ])->assertSessionHasErrors('status');
+
+    expect($application->fresh()->status)->toBe(AdoptionStatus::Pending);
+});
+
 test('adopters cannot review applications', function () {
     $adopter = User::factory()->create();
     $application = AdoptionApplication::factory()->create();

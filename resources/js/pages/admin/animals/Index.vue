@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { onMounted, ref } from 'vue';
-import { Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Download, Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AnimalFormPanel from './AnimalFormPanel.vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
@@ -23,6 +23,7 @@ import {
     TableRow,
 } from '@/components/ui';
 import { create, destroy, edit, index } from '@/routes/admin/animals';
+import { animals as exportAnimals } from '@/routes/admin/export';
 import { show as catalogShow } from '@/routes/catalog';
 import type { Animal, Paginated, SelectOption } from '@/types';
 
@@ -157,6 +158,13 @@ const handleDeleteConfirm = () => {
 
     <AppLayout title="Animal Registry">
         <template #actions>
+            <a
+                :href="exportAnimals().url"
+                class="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-card px-3.5 text-sm font-semibold text-heading transition-colors hover:bg-subtle"
+            >
+                <Download class="size-4" />
+                Export CSV
+            </a>
             <Button type="button" @click="openCreate">
                 <Plus class="size-[14px]" />
                 Add Animal

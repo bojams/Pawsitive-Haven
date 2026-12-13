@@ -64,10 +64,12 @@ const inviteOpen = ref(false);
 const inviteForm = useForm({
     name: '',
     email: '',
+    role: 'staff',
 });
 
 const openInvite = () => {
     inviteForm.reset();
+    inviteForm.role = 'staff';
     inviteForm.clearErrors();
     inviteOpen.value = true;
 };
@@ -111,15 +113,35 @@ const saveManage = () => {
     });
 };
 
+const resendTarget = ref<User | null>(null);
+const resendOpen = ref(false);
+const resending = ref(false);
+
 const resendInvite = (user: User) => {
-    // Confirm before resending invite
-    if (
-        window.confirm(
-            'Are you sure you want to resend the invitation to this user?',
-        )
-    ) {
-        router.post(resend(user.id).url, {}, { preserveScroll: true });
-    }
+    resendTarget.value = user;
+    resendOpen.value = true;
+};
+
+const closeResend = () => {
+    resendOpen.value = false;
+    resendTarget.value = null;
+};
+
+const confirmResend = () => {
+    if (!resendTarget.value || resending.value) return;
+
+    resending.value = true;
+    router.post(
+        resend(resendTarget.value.id).url,
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                resending.value = false;
+                closeResend();
+            },
+        },
+    );
 };
 
 const roleTone = (role: UserRole) =>
@@ -216,7 +238,9 @@ const statusTone = (status: 'active' | 'pending') =>
                                 :dot="false"
                             />
                         </TableCell>
-                        <TableCell class="hidden px-4 py-4 text-body xl:table-cell">
+                        <TableCell
+                            class="hidden px-4 py-4 text-body xl:table-cell"
+                        >
                             {{ formatDate(user.created_at) }}
                         </TableCell>
                         <TableCell class="px-4 py-4">
@@ -279,8 +303,8 @@ const statusTone = (status: 'active' | 'pending') =>
                 <DialogHeader>
                     <DialogTitle>Invite Staff</DialogTitle>
                     <DialogDescription>
-                        Create a pending staff account and email a link to set
-                        a password.
+                        Create a pending staff account and email a link to set a
+                        password.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -308,6 +332,8 @@ const statusTone = (status: 'active' | 'pending') =>
                         <InputError :message="inviteForm.errors.email" />
                     </div>
 
+                    <InputError :message="inviteForm.errors.role" />
+
                     <DialogFooter>
                         <Button
                             type="button"
@@ -316,10 +342,7 @@ const statusTone = (status: 'active' | 'pending') =>
                         >
                             Cancel
                         </Button>
-                        <Button
-                            type="submit"
-                            :disabled="inviteForm.processing"
-                        >
+                        <Button type="submit" :disabled="inviteForm.processing">
                             Send Invitation
                         </Button>
                     </DialogFooter>
@@ -364,6 +387,36 @@ const statusTone = (status: 'active' | 'pending') =>
                         </Button>
                     </DialogFooter>
                 </form>
+            </DialogContent>
+        </Dialog>
+
+        <Dialog v-model:open="resendOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Resend Invitation</DialogTitle>
+                    <DialogDescription>
+                        Send a fresh password setup link to
+                        <strong>{{ resendTarget?.name }}</strong>
+                        ({{ resendTarget?.email }})?
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        :disabled="resending"
+                        @click="closeResend"
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="button"
+                        :disabled="resending"
+                        @click="confirmResend"
+                    >
+                        {{ resending ? 'Sending...' : 'Resend Invitation' }}
+                    </Button>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     </AppLayout>

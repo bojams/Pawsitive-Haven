@@ -93,3 +93,11 @@ export type DashboardStats = {
     adoptions_this_month: number;
     adoptions_last_month: number;
 };
+
+export type DashboardAnalytics = {
+    monthly_adoptions: { month: string; count: number }[];
+    species_breakdown: { species: string; count: number }[];
+    status_breakdown: { status: AnimalStatus; label: string; count: number }[];
+    approval_rate: number;
+    reviewed_total: number;
+};

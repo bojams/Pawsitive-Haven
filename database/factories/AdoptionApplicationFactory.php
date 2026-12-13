@@ -37,4 +37,13 @@ class AdoptionApplicationFactory extends Factory
             'review_notes' => 'Application approved after home check.',
         ]);
     }
+
+    public function rejected(): static
+    {
+        return $this->state(fn () => [
+            'status' => AdoptionStatus::Rejected,
+            'reviewed_by' => User::factory(),
+            'review_notes' => 'Living arrangement does not meet companion needs.',
+        ]);
+    }
 }

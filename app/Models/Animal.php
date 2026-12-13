@@ -10,10 +10,13 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
+ * @property AnimalGender $gender
+ * @property AnimalSize|null $size
  * @property AnimalStatus $status
  * @property string $created_by
  */
@@ -79,6 +82,12 @@ class Animal extends Model
     public function adoptionApplications(): HasMany
     {
         return $this->hasMany(AdoptionApplication::class);
+    }
+
+    /** @return BelongsToMany<User, $this> */
+    public function favoritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'animal_favorites', 'animal_id', 'user_id');
     }
 
     public function isAvailable(): bool

@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -50,9 +52,33 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        Auth::logout();
+        $deleted = DB::transaction(function () use ($user): bool {
+            $locked = User::query()
+                ->whereKey($user->getKey())
+                ->lockForUpdate()
+                ->first();
 
-        $user->delete();
+            if (
+                $locked === null
+                || $locked->adoptionApplications()->exists()
+                || $locked->createdAnimals()->exists()
+            ) {
+                return false;
+            }
+
+            $locked->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return back()->with(
+                'error',
+                'Accounts with animal records or adoption history cannot be deleted.',
+            );
+        }
+
+        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -24,3 +24,10 @@ test('settings sidebar still exposes all four settings tabs', function () {
         ->and($layout)->toContain("title: 'Security'")
         ->and($layout)->toContain("title: 'Appearance'");
 });
+
+test('staff layout exposes links to settings and public catalog', function () {
+    $layout = file_get_contents(resource_path('js/layouts/AppLayout.vue'));
+
+    expect($layout)->toContain('profileEdit().url')
+        ->and($layout)->toContain('catalogIndex().url');
+});

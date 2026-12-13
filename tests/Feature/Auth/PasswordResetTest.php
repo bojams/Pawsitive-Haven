@@ -92,4 +92,26 @@ class PasswordResetTest extends TestCase
 
         $response->assertSessionHasErrors('email');
     }
+
+    public function test_pending_user_is_activated_when_resetting_password(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->staff()->create(['account_status' => 'pending']);
+
+        $this->post(route('password.email'), ['email' => $user->email]);
+
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            $this->post(route('password.update'), [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'new-password-123',
+                'password_confirmation' => 'new-password-123',
+            ])->assertSessionHasNoErrors();
+
+            return true;
+        });
+
+        $this->assertSame('active', $user->fresh()->account_status);
+    }
 }

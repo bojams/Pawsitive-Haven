@@ -234,28 +234,56 @@
    ============================================================ */
 
 @keyframes ph-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes ph-fade-up {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes ph-scale-in {
-    from { opacity: 0; transform: scale(0.96); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 @keyframes ph-slide-in-right {
-    from { opacity: 0; transform: translateX(18px); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 @keyframes ph-slide-in-down {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .animate-fade-in {
@@ -324,12 +352,98 @@
     transform: translateY(-6px);
 }
 
+/* Tactile heart-pop animation for favorites. */
+@keyframes ph-heart-pop {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(1.32);
+    }
+    70% {
+        transform: scale(0.92);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.animate-heart-pop {
+    animation: ph-heart-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Skeleton shimmer for async partial reloads. */
+@keyframes ph-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.skeleton-shimmer {
+    background: linear-gradient(
+        90deg,
+        var(--subtle) 25%,
+        var(--line) 50%,
+        var(--subtle) 75%
+    );
+    background-size: 200% 100%;
+    animation: ph-shimmer 1.4s ease-in-out infinite;
+}
+
+/* FLIP layout transition for filterable grids & lists. */
+.catalog-list-move,
+.catalog-list-enter-active,
+.catalog-list-leave-active {
+    transition:
+        opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.catalog-list-enter-from,
+.catalog-list-leave-to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+}
+
+.catalog-list-leave-active {
+    position: absolute;
+}
+
+/* Smooth photo gallery crossfade. */
+.gallery-fade-enter-active,
+.gallery-fade-leave-active {
+    transition:
+        opacity 0.24s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gallery-fade-enter-from {
+    opacity: 0;
+    transform: scale(1.02);
+}
+
+.gallery-fade-leave-to {
+    opacity: 0;
+    transform: scale(0.99);
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .animate-fade-in,
     .animate-fade-up,
     .animate-scale-in,
     .animate-slide-in-right,
-    .animate-slide-in-down {
+    .animate-slide-in-down,
+    .animate-heart-pop,
+    .skeleton-shimmer {
         animation: none !important;
     }
 

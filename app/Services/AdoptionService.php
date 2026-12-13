@@ -85,24 +85,33 @@ class AdoptionService
      */
     public function review(AdoptionApplication $application, User $reviewer, AdoptionStatus $status, ?string $notes): AdoptionApplication
     {
-        if (! $application->isPending()) {
-            throw ValidationException::withMessages([
-                'status' => 'This application has already been reviewed.',
-            ]);
-        }
-
         return DB::transaction(function () use ($application, $reviewer, $status, $notes) {
-            $application->update([
+            $animal = Animal::whereKey($application->animal_id)->lockForUpdate()->firstOrFail();
+            $lockedApplication = AdoptionApplication::whereKey($application->id)->lockForUpdate()->firstOrFail();
+
+            if (! $lockedApplication->isPending()) {
+                throw ValidationException::withMessages([
+                    'status' => 'This application has already been reviewed.',
+                ]);
+            }
+
+            if ($status === AdoptionStatus::Approved && ! $animal->isAvailable()) {
+                throw ValidationException::withMessages([
+                    'status' => 'This companion is no longer available for adoption.',
+                ]);
+            }
+
+            $lockedApplication->update([
                 'status' => $status,
                 'reviewed_by' => $reviewer->id,
                 'review_notes' => $notes,
             ]);
 
             if ($status === AdoptionStatus::Approved) {
-                $application->animal->update(['status' => AnimalStatus::Adopted]);
+                $animal->update(['status' => AnimalStatus::Adopted]);
 
-                AdoptionApplication::where('animal_id', $application->animal_id)
-                    ->where('id', '!=', $application->id)
+                AdoptionApplication::where('animal_id', $animal->id)
+                    ->where('id', '!=', $lockedApplication->id)
                     ->where('status', AdoptionStatus::Pending)
                     ->update([
                         'status' => AdoptionStatus::Rejected,
@@ -111,7 +120,7 @@ class AdoptionService
                     ]);
             }
 
-            return $application;
+            return $lockedApplication;
         });
     }
 
@@ -120,14 +129,16 @@ class AdoptionService
      */
     public function cancel(AdoptionApplication $application, User $applicant): AdoptionApplication
     {
-        if ($application->applicant_id !== $applicant->id || ! $application->isPending()) {
-            abort(403, 'This application cannot be cancelled.');
-        }
+        return DB::transaction(function () use ($application, $applicant) {
+            $lockedApplication = AdoptionApplication::whereKey($application->id)->lockForUpdate()->firstOrFail();
 
-        return DB::transaction(function () use ($application) {
-            $application->update(['status' => AdoptionStatus::Cancelled]);
+            if ($lockedApplication->applicant_id !== $applicant->id || ! $lockedApplication->isPending()) {
+                abort(403, 'This application cannot be cancelled.');
+            }
 
-            return $application;
+            $lockedApplication->update(['status' => AdoptionStatus::Cancelled]);
+
+            return $lockedApplication;
         });
     }
 }

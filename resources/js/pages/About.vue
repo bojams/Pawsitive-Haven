@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
+    ChevronDown,
     Clock,
     HeartHandshake,
     Mail,
@@ -10,29 +11,44 @@ import {
     ShieldCheck,
     Stethoscope,
 } from '@lucide/vue';
+import { ref } from 'vue';
+import AnimatedNumber from '@/components/AnimatedNumber.vue';
 import { index as catalogIndex } from '@/routes/catalog';
+
+const openFaq = ref<number | null>(0);
+const toggleFaq = (idx: number) => {
+    openFaq.value = openFaq.value === idx ? null : idx;
+};
 
 const impact = [
     {
         value: '1,240+',
+        numeric: 1240,
+        suffix: '+',
         label: 'Companions rehomed since 2019',
         icon: PawPrint,
         tone: 'bg-brand-soft text-brand',
     },
     {
         value: '100%',
+        numeric: 100,
+        suffix: '%',
         label: 'Vaccinated & vet-cleared before adoption',
         icon: ShieldCheck,
         tone: 'bg-mint-soft text-mint-ink',
     },
     {
         value: '45',
+        numeric: 45,
+        suffix: '',
         label: 'Dedicated caregivers & volunteers',
         icon: HeartHandshake,
         tone: 'bg-leaf-soft text-leaf',
     },
     {
         value: '24–48h',
+        numeric: null,
+        suffix: '',
         label: 'Average adoption application review',
         icon: Clock,
         tone: 'bg-logo text-logo-ink',
@@ -170,7 +186,12 @@ const faqs = [
                     <p
                         class="font-display text-[32px] leading-10 font-bold tracking-[-0.25px] text-heading"
                     >
-                        {{ item.value }}
+                        <AnimatedNumber
+                            v-if="item.numeric !== null"
+                            :value="item.numeric"
+                            :suffix="item.suffix"
+                        />
+                        <template v-else>{{ item.value }}</template>
                     </p>
                     <p class="text-sm leading-5 text-body">{{ item.label }}</p>
                 </div>
@@ -339,24 +360,40 @@ const faqs = [
                         post-adoption care.
                     </p>
                 </div>
-                <details
-                    v-for="faq in faqs"
+                <div
+                    v-for="(faq, idx) in faqs"
                     :key="faq.question"
-                    class="group rounded-lg bg-subtle p-4"
+                    class="rounded-lg bg-subtle transition-colors"
                 >
-                    <summary
-                        class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-sm leading-5 font-semibold text-heading [&::-webkit-details-marker]:hidden"
+                    <button
+                        type="button"
+                        class="flex w-full items-center justify-between gap-4 p-4 text-left font-display text-sm leading-5 font-semibold text-heading"
+                        :aria-expanded="openFaq === idx"
+                        @click="toggleFaq(idx)"
                     >
-                        {{ faq.question }}
-                        <span
-                            class="text-body transition-transform group-open:rotate-180"
-                            >⌄</span
-                        >
-                    </summary>
-                    <p class="mt-3 text-sm leading-[23px] text-body">
-                        {{ faq.answer }}
-                    </p>
-                </details>
+                        <span>{{ faq.question }}</span>
+                        <ChevronDown
+                            class="size-4 shrink-0 text-body transition-transform duration-300 ease-out"
+                            :class="openFaq === idx ? 'rotate-180' : ''"
+                        />
+                    </button>
+                    <div
+                        class="grid transition-[grid-template-rows] duration-300 ease-out"
+                        :class="
+                            openFaq === idx
+                                ? 'grid-rows-[1fr]'
+                                : 'grid-rows-[0fr]'
+                        "
+                    >
+                        <div class="overflow-hidden">
+                            <p
+                                class="px-4 pb-4 text-sm leading-[23px] text-body"
+                            >
+                                {{ faq.answer }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <aside

@@ -5,9 +5,11 @@ namespace App\Http\Requests\Admin;
 use App\Enums\AnimalGender;
 use App\Enums\AnimalSize;
 use App\Enums\AnimalStatus;
+use App\Models\Animal;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class AnimalRequest extends FormRequest
 {
@@ -42,6 +44,37 @@ class AnimalRequest extends FormRequest
             'medical_notes.*.id' => ['nullable', 'uuid'],
             'medical_notes.*.note_date' => ['required', 'date'],
             'medical_notes.*.note' => ['required', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $animal = $this->route('animal');
+
+                if (! $animal instanceof Animal) {
+                    return;
+                }
+
+                $removedIds = array_values(array_filter(
+                    (array) $this->input('removed_photo_ids', []),
+                    fn (mixed $id): bool => is_string($id),
+                ));
+
+                $remainingCount = $animal->photos()
+                    ->when($removedIds !== [], fn ($query) => $query->whereNotIn('id', $removedIds))
+                    ->count();
+
+                $newCount = count($this->file('photos', []));
+
+                if (($remainingCount + $newCount) > 6) {
+                    $validator->errors()->add('photos', 'An animal may have at most 6 photos in total.');
+                }
+            },
         ];
     }
 

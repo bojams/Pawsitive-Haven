@@ -1,7 +1,7 @@
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions intl zip pdo_sqlite bcmath
+    && install-php-extensions intl zip pdo_sqlite pdo_mysql bcmath gd
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -53,7 +53,7 @@ ENV PORT=80 \
     DB_CONNECTION=sqlite \
     DB_DATABASE=/app/database/database.sqlite \
     SESSION_DRIVER=cookie \
-    CACHE_STORE=array \
+    CACHE_STORE=database \
     QUEUE_CONNECTION=sync \
     FILESYSTEM_DISK=public \
     INERTIA_SSR_ENABLED=false

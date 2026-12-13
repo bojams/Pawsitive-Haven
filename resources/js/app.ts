@@ -23,6 +23,8 @@ void createInertiaApp({
             case name === 'About':
             case name.startsWith('catalog/'):
             case name === 'adopter/MyAdoptions':
+            case name === 'adopter/Saved':
+            case name === 'adopter/Certificate':
                 return [PublicLayout, PageTransition];
             case name === 'adopter/Apply':
                 return [ApplyLayout, PageTransition];

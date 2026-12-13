@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -19,6 +20,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 /**
  * @property string $id
  * @property UserRole|null $role
+ * @property string $account_status
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
@@ -63,5 +65,17 @@ class User extends Authenticatable implements PasskeyUser
     public function adoptionApplications(): HasMany
     {
         return $this->hasMany(AdoptionApplication::class, 'applicant_id');
+    }
+
+    /** @return HasMany<Animal, $this> */
+    public function createdAnimals(): HasMany
+    {
+        return $this->hasMany(Animal::class, 'created_by');
+    }
+
+    /** @return BelongsToMany<Animal, $this> */
+    public function favoriteAnimals(): BelongsToMany
+    {
+        return $this->belongsToMany(Animal::class, 'animal_favorites', 'user_id', 'animal_id');
     }
 }

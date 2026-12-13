@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\AdoptionStatus;
+use App\Enums\AnimalStatus;
 use App\Models\AdoptionApplication;
 use App\Models\Animal;
 use App\Models\User;
@@ -25,7 +26,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Dr. Maya Sari',
                 'email' => 'maya.sari@pawsitivehaven.org',
                 'role' => 'admin',
-                'phone' => '+62 21 719 4820',
+                'phone' => '62217194820',
                 'created_at' => Carbon::parse('2025-01-14 09:00'),
             ]);
 
@@ -40,7 +41,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Clara Wijaya',
                 'email' => 'clara.wijaya@example.com',
                 'role' => 'adopter',
-                'phone' => '+62 812 3456 7890',
+                'phone' => '6281234567890',
                 'address' => 'Jl. Kemang Utara No. 12, South Jakarta',
                 'created_at' => Carbon::parse('2026-11-10 10:00'),
             ]);
@@ -57,7 +58,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Raka Pratama',
                 'email' => 'raka.pratama@example.com',
                 'role' => 'adopter',
-                'phone' => '+62 813 9876 5432',
+                'phone' => '6281398765432',
                 'created_at' => Carbon::parse('2026-11-12 10:00'),
             ]);
 
@@ -65,7 +66,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Nadia Kusuma',
                 'email' => 'nadia.kusuma@example.com',
                 'role' => 'adopter',
-                'phone' => '+62 811 2233 4455',
+                'phone' => '6281122334455',
                 'created_at' => Carbon::parse('2026-11-13 10:00'),
             ]);
 
@@ -73,7 +74,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Sinta Dewi',
                 'email' => 'sinta.dewi@example.com',
                 'role' => 'adopter',
-                'phone' => '+62 817 6543 2109',
+                'phone' => '6281765432109',
                 'created_at' => Carbon::parse('2026-11-15 10:00'),
             ]);
 
@@ -81,7 +82,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Daniel Santoso',
                 'email' => 'daniel.santoso@example.com',
                 'role' => 'adopter',
-                'phone' => '+62 819 8877 6655',
+                'phone' => '6281988776655',
                 'created_at' => Carbon::parse('2026-11-16 10:00'),
             ]);
 
@@ -99,6 +100,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'name' => 'Mochi', 'registry_code' => 'PH-1043', 'species' => 'Cat', 'breed' => 'Domestic Shorthair Tabby',
                     'gender' => 'female', 'age_months' => 12, 'size' => 'small', 'weight_kg' => 3.5,
+                    'status' => AnimalStatus::Adopted,
                     'health_status' => 'Complete (FVRCP & Rabies)',
                     'description' => 'Mochi is a curious tabby who enjoys sunny windowsills and gentle chin scratches. She warms up quickly to new people and loves interactive feather toys.',
                     'photos' => ['mochi.jpg'],
@@ -119,6 +121,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'name' => 'Luna', 'registry_code' => 'PH-1045', 'species' => 'Cat', 'breed' => 'Tuxedo Shorthair',
                     'gender' => 'female', 'age_months' => 36, 'size' => 'small', 'weight_kg' => 4,
+                    'status' => AnimalStatus::Adopted,
                     'health_status' => 'Complete (FVRCP & Rabies)',
                     'description' => 'Luna is a calm tuxedo lady who prefers quiet company and soft blankets. She is affectionate once she trusts you and gets along with respectful children.',
                     'photos' => ['luna.jpg'],
@@ -155,6 +158,7 @@ class DatabaseSeeder extends Seeder
 
                 $animal->forceFill([
                     ...collect($data)->except(['photos', 'arrived', 'note', 'note_date', 'registry_code'])->all(),
+                    'status' => $data['status'] ?? AnimalStatus::Available,
                     'vaccinated' => true,
                     'sterilized' => true,
                     'microchipped' => true,
@@ -209,8 +213,8 @@ class DatabaseSeeder extends Seeder
                     'reason' => 'Our family would love to give Luna a warm lap to nap on.',
                     'living_condition' => 'Landed house with indoor-only cat policy',
                     'experience' => 'Two senior cats at home, experienced with shy rescues.',
-                    'status' => AdoptionStatus::Approved, 'submitted' => '2026-11-18', 'reviewed' => '2026-11-19',
-                    'review_notes' => 'Home check passed. Adoption paperwork ready.',
+                    'status' => AdoptionStatus::Rejected, 'submitted' => '2026-11-15', 'reviewed' => '2026-11-16',
+                    'review_notes' => 'This companion has been adopted by another applicant.',
                 ],
                 [
                     'animal' => 'Pippin', 'applicant' => $nadia,
@@ -239,12 +243,16 @@ class DatabaseSeeder extends Seeder
             ];
 
             foreach ($applications as $data) {
-                AdoptionApplication::query()->firstOrCreate(
-                    [
-                        'animal_id' => $byName[$data['animal']]->id,
-                        'applicant_id' => $data['applicant']->id,
-                    ],
-                    [
+                $application = AdoptionApplication::query()->firstOrNew([
+                    'animal_id' => $byName[$data['animal']]->id,
+                    'applicant_id' => $data['applicant']->id,
+                ]);
+
+                if (! $application->exists) {
+                    $submittedAt = Carbon::parse($data['submitted'].' 10:00');
+                    $reviewedAt = $data['reviewed'] ? Carbon::parse($data['reviewed'].' 14:00') : $submittedAt;
+
+                    $application->forceFill([
                         'reason' => $data['reason'],
                         'living_condition' => $data['living_condition'],
                         'experience' => $data['experience'],
@@ -252,8 +260,10 @@ class DatabaseSeeder extends Seeder
                         'status' => $data['status'],
                         'reviewed_by' => $data['reviewed'] ? $maya->id : null,
                         'review_notes' => $data['review_notes'],
-                    ],
-                );
+                        'created_at' => $submittedAt,
+                        'updated_at' => $reviewedAt,
+                    ])->save();
+                }
             }
         });
     }

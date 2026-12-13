@@ -116,3 +116,26 @@ test('animal with adoption history cannot be deleted', function () {
 
     $this->assertDatabaseHas('animals', ['id' => $application->animal_id]);
 });
+
+test('updating an animal rejects exceeding 6 total photos', function () {
+    $staff = User::factory()->staff()->create();
+    $animal = Animal::factory()->create(['created_by' => $staff->id]);
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+    for ($i = 0; $i < 5; $i++) {
+        $animal->photos()->create(['photo_url' => "/images/animals/photo-{$i}.jpg"]);
+    }
+
+    $this->actingAs($staff)->put(route('admin.animals.update', $animal), [
+        'name' => $animal->name,
+        'species' => $animal->species,
+        'gender' => $animal->gender->value,
+        'status' => $animal->status->value,
+        'photos' => [
+            UploadedFile::fake()->createWithContent('extra-1.png', $png),
+            UploadedFile::fake()->createWithContent('extra-2.png', $png),
+        ],
+    ])->assertSessionHasErrors('photos');
+
+    expect($animal->photos()->count())->toBe(5);
+});
