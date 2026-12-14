@@ -30,14 +30,14 @@ Aplikasi ini memakai database bernama `pawsitive-haven` di MySQL. Karena namanya
 Cara ini berlaku sama untuk Windows dan Linux, jadi tidak perlu perintah berbeda. Pasang Docker Desktop di Windows atau Docker Engine di Linux, lalu buka terminal dan jalankan:
 
 ```bash
-docker run --name mysql-pawsitive \
+docker run --name mysql-bojam \
   -e MYSQL_ALLOW_EMPTY_PASSWORD=yes \
   -e MYSQL_DATABASE=pawsitive-haven \
   -p 3306:3306 \
   -d mysql:8.4
 ```
 
-Tunggu sekitar 10 sampai 20 detik sampai MySQL benar-benar siap menerima koneksi. Cek dengan `docker ps`. Kalau container sudah pernah dibuat dan sedang mati, cukup jalankan `docker start mysql-pawsitive`, jangan menjalankan perintah `docker run` lagi.
+Tunggu sekitar 10 sampai 20 detik sampai MySQL benar-benar siap menerima koneksi. Cek dengan `docker ps`. Kalau container sudah pernah dibuat dan sedang mati, cukup jalankan `docker start mysql-bojam`, jangan menjalankan perintah `docker run` lagi.
 
 Container ini memakai akun root tanpa kata sandi supaya cocok dengan `.env.example`. Pengaturan seperti ini hanya untuk komputer sendiri, jangan dipakai di server yang bisa diakses orang lain. Kalau Anda lebih suka memakai kata sandi, ganti `MYSQL_ALLOW_EMPTY_PASSWORD=yes` dengan `MYSQL_ROOT_PASSWORD=kata-sandi-anda`, lalu isi `DB_PASSWORD` di `.env` dengan kata sandi itu. Kalau port 3306 sudah dipakai layanan lain di komputer, ganti bagian `-p 3306:3306` menjadi `-p 3307:3306`, lalu sesuaikan `DB_PORT=3307` di berkas `.env` supaya aplikasi tetap bisa terhubung ke database.
 
