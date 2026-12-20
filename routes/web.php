@@ -50,15 +50,15 @@ Route::middleware('auth')->group(function () {
         Route::get('adoptions', [AdoptionController::class, 'index'])->name('adoptions.index');
         Route::get('adoptions/{application}', [AdoptionController::class, 'show'])->whereUuid('application')->name('adoptions.show');
         Route::patch('adoptions/{application}/review', [AdoptionController::class, 'review'])->whereUuid('application')->name('adoptions.review');
-        Route::get('export/animals', [ExportController::class, 'animals'])->name('export.animals');
-        Route::get('export/adoptions', [ExportController::class, 'adoptions'])->name('export.adoptions');
+        Route::get('export/animals', [ExportController::class, 'animals'])->name('export.animals')->middleware('throttle:3,1');
+        Route::get('export/adoptions', [ExportController::class, 'adoptions'])->name('export.adoptions')->middleware('throttle:3,1');
 
         // Manajemen pengguna khusus admin.
         Route::middleware('role:admin')->group(function () {
             Route::get('users', [UserController::class, 'index'])->name('users.index');
-            Route::post('users', [UserController::class, 'store'])->name('users.store');
+            Route::post('users', [UserController::class, 'store'])->name('users.store')->middleware('throttle:5,1');
             Route::patch('users/{user}', [UserController::class, 'update'])->whereUuid('user')->name('users.update');
-            Route::post('users/{user}/resend', [UserController::class, 'resend'])->whereUuid('user')->name('users.resend');
+            Route::post('users/{user}/resend', [UserController::class, 'resend'])->whereUuid('user')->name('users.resend')->middleware('throttle:5,1');
         });
     });
 });
