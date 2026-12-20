@@ -1,11 +1,22 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { onMounted, ref } from 'vue';
-import { Download, Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { onMounted, reactive, ref, watch } from 'vue';
+import {
+    Download,
+    Eye,
+    Pencil,
+    Plus,
+    RefreshCw,
+    Search,
+    Trash2,
+} from '@lucide/vue';
+import { useDebounceFn } from '@vueuse/core';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AnimalFormPanel from './AnimalFormPanel.vue';
 import AnimalStatusBadge from '@/components/animals/AnimalStatusBadge.vue';
+import IconInput from '@/components/IconInput.vue';
 import Pagination from '@/components/Pagination.vue';
+import SelectField from '@/components/SelectField.vue';
 import {
     Button,
     Dialog,
@@ -38,6 +49,70 @@ const props = defineProps<{
     };
     editingAnimal?: Animal | null;
 }>();
+
+const normalizeFilters = (
+    raw: typeof props.filters | unknown[],
+): Record<string, string> => (Array.isArray(raw) ? {} : (raw ?? {}));
+
+const initialFilters = normalizeFilters(props.filters);
+
+const filterForm = reactive({
+    search: initialFilters.search ?? '',
+    status: initialFilters.status ?? '',
+});
+
+let syncingFromProps = false;
+
+const submitFilters = () => {
+    router.visit(index().url, {
+        data: {
+            search: filterForm.search || undefined,
+            status: filterForm.status || undefined,
+        },
+        preserveState: true,
+        preserveScroll: true,
+        only: ['animals', 'filters'],
+    });
+};
+
+const debouncedFilterSubmit = useDebounceFn(submitFilters, 300);
+
+watch(
+    () => ({ ...filterForm }),
+    () => {
+        if (syncingFromProps) return;
+        debouncedFilterSubmit();
+    },
+    { deep: true },
+);
+
+watch(
+    () => props.filters,
+    (next) => {
+        const parsed = normalizeFilters(next);
+        const nextSearch = parsed.search ?? '';
+        const nextStatus = parsed.status ?? '';
+
+        if (
+            filterForm.search === nextSearch &&
+            filterForm.status === nextStatus
+        ) {
+            return;
+        }
+
+        syncingFromProps = true;
+        filterForm.search = nextSearch;
+        filterForm.status = nextStatus;
+        queueMicrotask(() => {
+            syncingFromProps = false;
+        });
+    },
+);
+
+const clearFilters = () => {
+    filterForm.search = '';
+    filterForm.status = '';
+};
 
 const healthSummary = (animal: Animal) =>
     [
@@ -172,6 +247,33 @@ const handleDeleteConfirm = () => {
         </template>
 
         <section
+            class="mb-6 flex flex-wrap items-center gap-4 rounded-xl border border-line bg-card p-4 shadow-card"
+            aria-label="Filter animals"
+        >
+            <IconInput
+                v-model="filterForm.search"
+                :icon="Search"
+                class="min-w-[240px] flex-1"
+                placeholder="Search by name, code, species, or breed..."
+            />
+            <SelectField
+                v-model="filterForm.status"
+                :options="statusOptions"
+                placeholder="All Statuses"
+                class="w-[160px]"
+            />
+            <Button
+                v-if="filterForm.search || filterForm.status"
+                type="button"
+                variant="outline"
+                @click="clearFilters"
+            >
+                <RefreshCw class="size-4" />
+                Clear
+            </Button>
+        </section>
+
+        <section
             class="overflow-hidden rounded-xl border border-line bg-card shadow-card"
         >
             <Table>
@@ -266,7 +368,26 @@ const handleDeleteConfirm = () => {
                             colspan="5"
                             class="px-4 py-12 text-center text-body"
                         >
-                            <div class="flex flex-col items-center gap-3">
+                            <div
+                                v-if="filterForm.search || filterForm.status"
+                                class="flex flex-col items-center gap-3"
+                            >
+                                <p class="text-body">
+                                    No animals match your filters.
+                                </p>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    @click="clearFilters"
+                                >
+                                    <RefreshCw class="size-[14px]" />
+                                    Clear filters
+                                </Button>
+                            </div>
+                            <div
+                                v-else
+                                class="flex flex-col items-center gap-3"
+                            >
                                 <p class="text-body">
                                     No animals in the registry yet.
                                 </p>

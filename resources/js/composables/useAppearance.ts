@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref } from 'vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { Appearance, ResolvedAppearance } from '@/types';
 
 export type { Appearance, ResolvedAppearance };
@@ -15,7 +15,9 @@ function readCookie(name: string): string | null {
     if (typeof document === 'undefined') {
         return null;
     }
-    const match = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+    const match = document.cookie.match(
+        new RegExp('(^|;\\s*)' + name + '=([^;]*)'),
+    );
     return match ? decodeURIComponent(match[2]) : null;
 }
 
@@ -88,14 +90,6 @@ function safeSetThemeStorage(value: Appearance): void {
     }
 }
 
-function safeRemoveThemeStorage(): void {
-    try {
-        localStorage.removeItem('theme');
-    } catch {
-        // ignore
-    }
-}
-
 const prefersDark = (): boolean => {
     if (typeof window === 'undefined') {
         return false;
@@ -103,18 +97,59 @@ const prefersDark = (): boolean => {
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
-const handleSystemThemeChange = () => {
+const systemPrefersDark = ref<boolean>(prefersDark());
+
+const handleSystemThemeChange = (event?: MediaQueryListEvent) => {
+    systemPrefersDark.value = event ? event.matches : prefersDark();
     if (appearance.value === 'system') {
         updateTheme('system');
     }
 };
 
+function readServerAppearance(): {
+    appearance: Appearance | null;
+    source: 'user' | 'guest' | null;
+} {
+    if (typeof document === 'undefined') {
+        return { appearance: null, source: null };
+    }
+
+    const rawAppearance = document.documentElement.dataset.appearance;
+    const rawSource = document.documentElement.dataset.appearanceSource;
+
+    const parsedAppearance: Appearance | null =
+        rawAppearance === 'light' ||
+        rawAppearance === 'dark' ||
+        rawAppearance === 'system'
+            ? rawAppearance
+            : null;
+
+    const parsedSource: 'user' | 'guest' | null =
+        rawSource === 'user' || rawSource === 'guest' ? rawSource : null;
+
+    return {
+        appearance: parsedAppearance,
+        source: parsedSource,
+    };
+}
+
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {
         return;
     }
-    const saved = safeGetThemeStorage();
-    const initial: Appearance = saved ?? 'system';
+
+    systemPrefersDark.value = prefersDark();
+    const server = readServerAppearance();
+
+    let initial: Appearance;
+    if (server.source === 'user' && server.appearance) {
+        initial = server.appearance;
+        safeSetThemeStorage(initial);
+        setCookie('appearance', initial);
+    } else {
+        initial = safeGetThemeStorage() ?? server.appearance ?? 'system';
+    }
+
     appearance.value = initial;
     updateTheme(initial);
     mediaQuery()?.removeEventListener('change', handleSystemThemeChange);
@@ -124,40 +159,18 @@ export function initializeTheme(): void {
 const appearance = ref<Appearance>('system');
 
 export function useAppearance(): UseAppearanceReturn {
-    onMounted(() => {
-        const saved = safeGetThemeStorage();
-        if (saved) {
-            appearance.value = saved;
-        } else {
-            appearance.value = 'system';
-        }
-        updateTheme(appearance.value);
-    });
-
     const resolvedAppearance = computed<ResolvedAppearance>(() => {
         if (appearance.value === 'system') {
-            return prefersDark() ? 'dark' : 'light';
+            return systemPrefersDark.value ? 'dark' : 'light';
         }
         return appearance.value;
     });
 
     function syncFromServer(theme: string | null | undefined) {
-        let next: Appearance = 'system';
-        if (theme === 'light' || theme === 'dark') {
-            next = theme;
-        } else {
-            // null/system -> use local/cookie/system
-            const saved = safeGetThemeStorage();
-            next = saved ?? 'system';
-        }
-        appearance.value = next;
-        safeSetThemeStorage(next);
-        setCookie('appearance', next);
-        updateTheme(next);
+        syncFromServerTheme(theme);
     }
 
     async function updateAppearance(value: Appearance) {
-        const prev = appearance.value;
         appearance.value = value;
         safeSetThemeStorage(value);
         setCookie('appearance', value);
@@ -171,7 +184,7 @@ export function useAppearance(): UseAppearanceReturn {
                 credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json',
+                    Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
                     ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}),
                 },

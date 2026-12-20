@@ -57,13 +57,13 @@ class AdoptionService
                 ]);
             }
 
-            $activeCount = $applicant->adoptionApplications()
-                ->whereIn('status', [AdoptionStatus::Pending, AdoptionStatus::Approved])
+            $pendingCount = $applicant->adoptionApplications()
+                ->where('status', AdoptionStatus::Pending)
                 ->count();
 
-            if ($activeCount >= 3) {
+            if ($pendingCount >= 3) {
                 throw ValidationException::withMessages([
-                    'animal' => 'You have reached the maximum of 3 active adoption applications. Cancel or wait for a review before applying again.',
+                    'animal' => 'You have reached the maximum of 3 pending adoption applications. Cancel or wait for a review before applying again.',
                 ]);
             }
 

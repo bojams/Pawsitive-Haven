@@ -1,3 +1,5 @@
+import type { Appearance } from './ui';
+
 export type User = {
     id: string;
     name: string;
@@ -7,6 +9,7 @@ export type User = {
     phone?: string | null;
     address?: string | null;
     avatar?: string;
+    theme?: Appearance | null;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;

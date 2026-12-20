@@ -33,6 +33,7 @@ class AnimalController extends Controller
             ->withCount(['adoptionApplications as pending_applications_count' => fn ($query) => $query->where('status', 'pending')])
             ->when($request->input('search'), fn ($query, $search) => $query->where(fn ($q) => $q
                 ->where('name', 'like', "%{$search}%")
+                ->orWhere('registry_code', 'like', "%{$search}%")
                 ->orWhere('species', 'like', "%{$search}%")
                 ->orWhere('breed', 'like', "%{$search}%")))
             ->when($request->input('status'), fn ($query, $status) => $query->where('status', $status))

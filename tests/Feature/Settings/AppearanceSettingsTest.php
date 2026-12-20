@@ -78,4 +78,49 @@ class AppearanceSettingsTest extends TestCase
         $this->assertSame('dark', $other->theme);
         $this->assertSame('Bob', $other->name);
     }
+
+    public function test_authenticated_user_with_system_theme_ignores_appearance_cookie(): void
+    {
+        $user = User::factory()->create(['theme' => null]);
+
+        $response = $this->actingAs($user)
+            ->withUnencryptedCookie('appearance', 'dark')
+            ->get(route('catalog.index'));
+
+        $response->assertOk();
+        $response->assertSee('data-appearance="system"', false);
+        $response->assertSee('data-appearance-source="user"', false);
+    }
+
+    public function test_authenticated_user_with_dark_theme_overrides_appearance_cookie(): void
+    {
+        $user = User::factory()->create(['theme' => 'dark']);
+
+        $response = $this->actingAs($user)
+            ->withUnencryptedCookie('appearance', 'light')
+            ->get(route('catalog.index'));
+
+        $response->assertOk();
+        $response->assertSee('data-appearance="dark"', false);
+        $response->assertSee('data-appearance-source="user"', false);
+    }
+
+    public function test_guest_respects_appearance_cookie(): void
+    {
+        $cookieResponse = $this->withUnencryptedCookie('appearance', 'dark')
+            ->get(route('catalog.index'));
+
+        $cookieResponse->assertOk();
+        $cookieResponse->assertSee('data-appearance="dark"', false);
+        $cookieResponse->assertSee('data-appearance-source="guest"', false);
+    }
+
+    public function test_guest_defaults_to_system_without_appearance_cookie(): void
+    {
+        $defaultResponse = $this->get(route('catalog.index'));
+
+        $defaultResponse->assertOk();
+        $defaultResponse->assertSee('data-appearance="system"', false);
+        $defaultResponse->assertSee('data-appearance-source="guest"', false);
+    }
 }

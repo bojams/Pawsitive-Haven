@@ -117,7 +117,7 @@ defineProps<{
 
     <Link
         :href="catalogIndex().url"
-        class="-mt-2 block text-center text-sm leading-5 font-semibold tracking-[0.1px] text-brand hover:underline"
+        class="block text-center text-sm leading-5 font-semibold tracking-[0.1px] text-brand hover:underline"
     >
         Back to Animal Catalog
     </Link>

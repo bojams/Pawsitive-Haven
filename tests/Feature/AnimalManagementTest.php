@@ -4,6 +4,7 @@ use App\Models\AdoptionApplication;
 use App\Models\Animal;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests cannot access animal management', function () {
     $this->get(route('admin.animals.index'))->assertRedirect(route('login'));
@@ -138,4 +139,37 @@ test('updating an animal rejects exceeding 6 total photos', function () {
     ])->assertSessionHasErrors('photos');
 
     expect($animal->photos()->count())->toBe(5);
+});
+
+test('animal registry filters by search including registry code and status', function () {
+    $staff = User::factory()->staff()->create();
+    $match = Animal::factory()->create([
+        'name' => 'Barnaby',
+        'registry_code' => 'PH-9901',
+        'status' => 'available',
+    ]);
+    Animal::factory()->create([
+        'name' => 'Mochi',
+        'registry_code' => 'PH-9902',
+        'status' => 'adopted',
+    ]);
+
+    $this->actingAs($staff)
+        ->get(route('admin.animals.index', ['search' => 'PH-9901']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('animals.data', 1)
+            ->where('animals.data.0.id', $match->id)
+            ->where('filters.search', 'PH-9901'));
+
+    $this->actingAs($staff)
+        ->get(route('admin.animals.index', ['status' => 'adopted']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('animals.data', 1)
+            ->where('animals.data.0.name', 'Mochi')
+            ->where('filters.status', 'adopted'));
+
+    $indexVue = file_get_contents(resource_path('js/pages/admin/animals/Index.vue'));
+    expect($indexVue)->toContain('Search by name, code, species, or breed...');
 });

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Models\User;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,13 +22,21 @@ Route::middleware(['auth'])->group(function () {
             'theme' => ['nullable', Rule::in(['light', 'dark', 'system'])],
         ]);
 
-        $request->user()->forceFill([
-            'theme' => $validated['theme'] ?? null,
+        $rawTheme = $validated['theme'] ?? null;
+        $theme = in_array($rawTheme, ['light', 'dark'], true) ? $rawTheme : null;
+
+        $user = $request->user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
+        $user->forceFill([
+            'theme' => $theme,
         ])->save();
 
         if ($request->expectsJson()) {
             // Return fresh user so frontend can sync
-            return response()->json(['ok' => true, 'theme' => $request->user()->theme]);
+            return response()->json(['ok' => true, 'theme' => $user->theme]);
         }
 
         return back();

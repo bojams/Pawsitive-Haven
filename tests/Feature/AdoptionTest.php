@@ -90,6 +90,29 @@ test('adopter is limited to 3 active applications', function () {
     expect(AdoptionApplication::where('applicant_id', $adopter->id)->count())->toBe(3);
 });
 
+test('adopter with 3 approved applications can still apply for another animal', function () {
+    $adopter = User::factory()->create();
+
+    for ($i = 0; $i < 3; $i++) {
+        $animal = Animal::factory()->adopted()->create();
+        AdoptionApplication::factory()->approved()->create([
+            'applicant_id' => $adopter->id,
+            'animal_id' => $animal->id,
+        ]);
+    }
+
+    $availableAnimal = Animal::factory()->create();
+
+    $this->actingAs($adopter)->post(route('adoptions.store'), [
+        'animal_id' => $availableAnimal->id,
+        'reason' => 'Ingin mengadopsi lagi.',
+        'living_condition' => 'Rumah berpagar.',
+        'contact_phone' => '081234567890',
+    ])->assertRedirect(route('adoptions.index'));
+
+    expect(AdoptionApplication::where('applicant_id', $adopter->id)->count())->toBe(4);
+});
+
 test('unavailable animal cannot be applied for', function () {
     $adopter = User::factory()->create();
     $animal = Animal::factory()->adopted()->create();

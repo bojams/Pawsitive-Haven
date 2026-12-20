@@ -1,5 +1,8 @@
-import { createInertiaApp, router, usePage } from '@inertiajs/vue3';
-import { initializeTheme, syncFromServerTheme } from '@/composables/useAppearance';
+import { createInertiaApp, router } from '@inertiajs/vue3';
+import {
+    initializeTheme,
+    syncFromServerTheme,
+} from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import ApplyLayout from '@/layouts/ApplyLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -56,8 +59,13 @@ initializeTheme();
 
 router.on('success', (event) => {
     const page = event.detail.page;
-    const theme = (page.props as { auth?: { user?: { theme?: string | null } } })?.auth?.user?.theme;
-    syncFromServerTheme(theme);
+    const user = (
+        page.props as { auth?: { user?: { theme?: string | null } | null } }
+    )?.auth?.user;
+
+    if (user) {
+        syncFromServerTheme(user.theme);
+    }
 });
 
 // This will listen for flash toast data from the server...

@@ -31,3 +31,11 @@ test('staff layout exposes links to settings and public catalog', function () {
     expect($layout)->toContain('profileEdit().url')
         ->and($layout)->toContain('catalogIndex().url');
 });
+
+test('mobile header menu exposes a settings link for authenticated users', function () {
+    $header = file_get_contents(resource_path('js/components/PublicHeader.vue'));
+    $mobileSection = strstr($header, 'md:hidden');
+
+    expect($mobileSection)->not->toBeFalse()
+        ->and($mobileSection)->toContain('profileEdit().url');
+});

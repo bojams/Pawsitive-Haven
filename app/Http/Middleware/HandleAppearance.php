@@ -16,28 +16,14 @@ class HandleAppearance
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $appearance = 'system';
+        $user = $request->user();
 
-        if ($request->user()) {
-            $theme = $request->user()->theme; // null or 'light'|'dark'|'system'
-            if ($theme === 'light' || $theme === 'dark') {
-                $appearance = $theme;
-            } else {
-                // theme is null or 'system' -> follow system, but also allow cookie/local fallback hint
-                $cookie = $request->cookie('appearance');
-                if (in_array($cookie, ['light', 'dark', 'system'], true)) {
-                    $appearance = $cookie;
-                } else {
-                    $appearance = 'system';
-                }
-            }
+        if ($user !== null) {
+            $theme = $user->theme;
+            $appearance = in_array($theme, ['light', 'dark'], true) ? $theme : 'system';
         } else {
             $cookie = $request->cookie('appearance');
-            if (in_array($cookie, ['light', 'dark', 'system'], true)) {
-                $appearance = $cookie;
-            } else {
-                $appearance = 'system';
-            }
+            $appearance = in_array($cookie, ['light', 'dark', 'system'], true) ? $cookie : 'system';
         }
 
         View::share('appearance', $appearance);

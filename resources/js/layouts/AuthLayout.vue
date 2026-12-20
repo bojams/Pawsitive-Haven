@@ -33,7 +33,7 @@ const subtitle = props.description ?? 'Pawsitive Haven shelter account.';
             </div>
 
             <section
-                class="mx-auto flex w-full max-w-[400px] flex-col gap-6 rounded-2xl border border-line bg-card p-8 shadow-card"
+                class="mx-auto flex w-full max-w-[400px] flex-col gap-6 rounded-2xl border border-line bg-card p-8 shadow-card [&>.page-transition-root]:flex [&>.page-transition-root]:flex-col [&>.page-transition-root]:gap-6"
             >
                 <slot />
             </section>

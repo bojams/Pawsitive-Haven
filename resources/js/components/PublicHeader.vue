@@ -237,6 +237,12 @@ const itemClass = (active: boolean) =>
                             Admin
                         </Link>
                         <Link
+                            :href="profileEdit().url"
+                            class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-body hover:bg-subtle"
+                        >
+                            <Settings class="size-[18px]" /> Settings
+                        </Link>
+                        <Link
                             :href="logout().url"
                             method="post"
                             class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-danger hover:bg-subtle"
