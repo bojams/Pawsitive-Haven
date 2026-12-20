@@ -11,13 +11,20 @@ Sistem Informasi Manajemen Shelter dan Adopsi Hewan Rescue berbasis web, dibangu
 | Laporan Proyek SRS & SDS (DOCX) | [Docs/Pawsitive_Haven_SRS_SDS_Revisi_Hitam_Putih-v2.docx](Docs/Pawsitive_Haven_SRS_SDS_Revisi_Hitam_Putih-v2.docx) |
 | Ketentuan / Soal Proyek (PDF)   | [Docs/Soal-UAS-SI23C0601-MLM1.pdf](Docs/Soal-UAS-SI23C0601-MLM1.pdf)                                               |
 
+## Ringkasan Perubahan & Perbaikan (Audit 20 Des 2026)
+
+- **Keamanan (NIM Masking)**: NIM pada tabel Tim Proyek telah disamarkan (hanya tampil 2 digit terakhir) untuk menjaga privasi di repositori publik.
+- **Notifikasi (Flash Toast Fix)**: Memperbaiki bug di mana notifikasi sukses/error tidak muncul. Listener sekarang memantau props Inertia secara reaktif.
+- **Linting & Formatting**: Seluruh berkas (PHP & Vue/TS) telah dirapikan menggunakan `Laravel Pint` dan `Vite+` formatter agar konsisten.
+- **Optimasi Build**: Menambahkan `ZiggyVue` otomatis pada setup (internal Laravel) dan memastikan build multi-stage Docker tetap bersih.
+
 ## Tim Proyek
 
-| NIM        | Nama Lengkap                               | Peran                           |
-| ---------- | ------------------------------------------ | ------------------------------- |
-| ******30   | Anak Agung Gede Mayun Putera Natha Widjaya | Project Lead & Integrasi Sistem |
-| ******66   | Ida Bagus Putu Angga Lesmana               | Pengembang Backend & Database   |
-| ******98   | Mas Bagus Khrisna Adinata                  | Pengembang Frontend & UI/UX     |
+| NIM      | Nama Lengkap                               | Peran                           |
+| -------- | ------------------------------------------ | ------------------------------- |
+| ******30 | Anak Agung Gede Mayun Putera Natha Widjaya | Project Lead & Integrasi Sistem |
+| ******66 | Ida Bagus Putu Angga Lesmana               | Pengembang Backend & Database   |
+| ******98 | Mas Bagus Khrisna Adinata                  | Pengembang Frontend & UI/UX     |
 
 ## Fitur
 

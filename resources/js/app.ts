@@ -10,7 +10,7 @@ import PageTransition from '@/layouts/PageTransition.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import SettingsShell from '@/layouts/settings/Shell.vue';
-import { initializeFlashToast } from '@/lib/flashToast';
+import { syncFlashToasts } from '@/lib/flashToast';
 import { registerMotion } from '@/lib/motion';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -66,7 +66,6 @@ router.on('success', (event) => {
     if (user) {
         syncFromServerTheme(user.theme);
     }
-});
 
-// This will listen for flash toast data from the server...
-initializeFlashToast();
+    syncFlashToasts();
+});
