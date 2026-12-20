@@ -15,9 +15,9 @@ Sistem Informasi Manajemen Shelter dan Adopsi Hewan Rescue berbasis web, dibangu
 
 | NIM        | Nama Lengkap                               | Peran                           |
 | ---------- | ------------------------------------------ | ------------------------------- |
-| 2501010030 | Anak Agung Gede Mayun Putera Natha Widjaya | Project Lead & Integrasi Sistem |
-| 2501010066 | Ida Bagus Putu Angga Lesmana               | Pengembang Backend & Database   |
-| 2501010098 | Mas Bagus Khrisna Adinata                  | Pengembang Frontend & UI/UX     |
+| ******30   | Anak Agung Gede Mayun Putera Natha Widjaya | Project Lead & Integrasi Sistem |
+| ******66   | Ida Bagus Putu Angga Lesmana               | Pengembang Backend & Database   |
+| ******98   | Mas Bagus Khrisna Adinata                  | Pengembang Frontend & UI/UX     |
 
 ## Fitur
 
