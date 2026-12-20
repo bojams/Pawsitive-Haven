@@ -6,6 +6,7 @@ database/database.sqlite
 node_modules
 tests
 vendor
+/public/build
 /public/hot
 /public/fonts-manifest.dev.json
 /resources/js/actions
@@ -14,3 +15,4 @@ vendor
 /bootstrap/cache/*.php
 .playwright-mcp
 docs/superpowers
+Docs/

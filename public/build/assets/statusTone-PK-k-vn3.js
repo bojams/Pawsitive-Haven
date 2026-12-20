@@ -1,1 +1,0 @@
-function e(e){return e===`pending`?`amber`:e===`approved`?`mint`:e===`rejected`?`rose`:`neutral`}export{e as t};

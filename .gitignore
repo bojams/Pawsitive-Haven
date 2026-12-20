@@ -1,8 +1,7 @@
 /.phpunit.cache
 /bootstrap/ssr
 /node_modules
-# public/build sengaja di-track: Dockerfile Vercel tidak menjalankan `npm run build`,
-# jadi bundle JS/CSS harus ikut ter-commit agar ter-deploy dari GitHub.
+/public/build
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
@@ -45,3 +44,4 @@ yarn-error.log
 /opencode.json
 /opencode.jsonc
 /.playwright-mcp
+.~lock.*#
